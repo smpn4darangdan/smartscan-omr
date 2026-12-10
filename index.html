@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartScan OMR Pro V4 — Mesin Bubble-Graph Presisi (Kunci PG + ID &amp; Jawaban Siswa)</title>
+  <title>SmartScan OMR Pro V5 — Koreksi LJK &amp; Scan Daftar Hadir Otomatis</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -32,7 +32,7 @@
       --radius: 12px;
       --radius-sm: 8px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.22);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.24);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,7 +50,7 @@
 
     /* Header */
     .app-header {
-      background: linear-gradient(135deg, #0f172a 0%, #3730a3 55%, #047857 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #3730a3 52%, #047857 100%);
       color: #ffffff;
       padding: 10px 14px;
       position: sticky;
@@ -69,38 +69,45 @@
     }
     .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 13px; flex-shrink: 0;
     }
     .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
     .brand p { font-size: 11px; color: #e0e7ff; margin-top: 1px; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .local-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.22); color: #d1fae5;
+      border: 1px solid rgba(167, 243, 208, 0.45);
+    }
 
     /* Navigation Tabs */
     .nav-bar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
-      top: 56px;
+      top: 58px;
       z-index: 30;
     }
     .nav-inner {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 4px 8px;
+      padding: 5px 8px;
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
     }
     .nav-tab {
       border: 1px solid transparent; background: transparent;
-      padding: 8px 11px; font-size: 12.5px; font-weight: 700;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 700;
       color: var(--text-muted); border-radius: 8px;
       cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
       display: inline-flex; align-items: center; gap: 5px;
+      min-height: 40px;
     }
     .nav-tab:hover { color: var(--primary); background: var(--surface-alt); }
     .nav-tab.active {
@@ -115,7 +122,7 @@
     /* Main Container */
     .main-container {
       max-width: 1320px; width: 100%; margin: 0 auto;
-      padding: 14px 10px 44px; flex: 1;
+      padding: 14px 10px 48px; flex: 1;
     }
     .tab-pane { display: none; animation: fadeIn 0.15s ease; }
     .tab-pane.active { display: block; }
@@ -138,10 +145,11 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
     .inspector-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
 
-    @media (max-width: 920px) {
-      .grid-2, .grid-3, .grid-4, .inspector-layout { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .grid-4, .grid-5, .inspector-layout { grid-template-columns: 1fr; }
       .nav-bar { position: relative; top: 0; }
     }
 
@@ -151,10 +159,10 @@
       text-transform: uppercase; letter-spacing: 0.04em;
       color: var(--text-muted); margin-bottom: 5px;
     }
-    input[type="text"], input[type="number"], select, textarea {
-      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
       border-radius: var(--radius-sm); font-size: 13px; font-family: inherit;
-      color: var(--text); background: #ffffff; outline: none;
+      color: var(--text); background: #ffffff; outline: none; min-height: 40px;
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
@@ -165,15 +173,15 @@
       display: inline-flex; align-items: center; gap: 7px;
       font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none;
     }
-    .check-row input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0; }
 
-    /* Buttons */
+    /* Buttons (touch-friendly 44px on primary actions) */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 8px 12px; border-radius: var(--radius-sm);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 13px; border-radius: var(--radius-sm);
       font-size: 12.5px; font-weight: 700; font-family: inherit;
       cursor: pointer; border: 1px solid transparent;
-      transition: all 0.14s ease; white-space: nowrap; min-height: 36px;
+      transition: all 0.14s ease; white-space: nowrap; min-height: 40px;
     }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -191,14 +199,14 @@
     .btn-soft-success:hover { background: #d1fae5; }
     .btn-soft-danger { background: var(--danger-light); color: var(--danger); border-color: var(--danger-border); }
     .btn-soft-danger:hover { background: #fee2e2; }
-    .btn-sm { padding: 5px 9px; font-size: 11.5px; min-height: 30px; }
-    .btn-lg { padding: 10px 14px; font-size: 13.5px; min-height: 42px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; min-height: 34px; }
+    .btn-lg { padding: 11px 16px; font-size: 13.5px; min-height: 44px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
     /* Badges */
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
     }
     .badge-success { background: var(--emerald-light); color: var(--emerald); border: 1px solid var(--emerald-border); }
     .badge-danger { background: var(--danger); color: #ffffff; }
@@ -209,7 +217,7 @@
     /* Dropzone */
     .dropzone {
       border: 2px dashed #94a3b8; border-radius: var(--radius);
-      padding: 16px 12px; text-align: center; background: var(--surface-alt);
+      padding: 18px 12px; text-align: center; background: var(--surface-alt);
       cursor: pointer; transition: all 0.15s ease;
     }
     .dropzone:hover, .dropzone.drag-over { border-color: var(--primary); background: var(--primary-light); }
@@ -218,7 +226,7 @@
 
     /* File List */
     .file-list {
-      max-height: 185px; overflow-y: auto; border: 1px solid var(--border);
+      max-height: 200px; overflow-y: auto; border: 1px solid var(--border);
       border-radius: var(--radius-sm); background: #ffffff; margin-top: 10px;
     }
     .file-item {
@@ -227,7 +235,7 @@
     }
     .file-item:last-child { border-bottom: none; }
     .file-thumb {
-      width: 32px; height: 42px; object-fit: cover;
+      width: 34px; height: 44px; object-fit: cover;
       border-radius: 4px; border: 1px solid var(--border); background: #e2e8f0; flex-shrink: 0;
     }
     .file-meta { flex: 1; min-width: 0; }
@@ -237,21 +245,21 @@
     /* Key Verification Strip */
     .key-strip {
       display: flex; flex-wrap: wrap; gap: 5px;
-      max-height: 170px; overflow-y: auto;
+      max-height: 175px; overflow-y: auto;
       padding: 8px; border: 1px solid var(--border);
       border-radius: var(--radius-sm); background: var(--surface-alt);
     }
     .key-chip {
       display: inline-flex; align-items: center; gap: 3px;
-      padding: 4px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
+      padding: 5px 8px; border-radius: 6px; font-size: 12px; font-weight: 800;
       border: 1px solid var(--primary-border); background: #ffffff; color: var(--primary);
-      cursor: pointer; transition: all 0.12s;
+      cursor: pointer; transition: all 0.12s; min-height: 32px;
     }
     .key-chip:hover { background: var(--primary-light); }
     .key-chip.empty { border-color: var(--warning-border); background: var(--warning-light); color: #92400e; }
     .key-opt-btn {
-      width: 24px; height: 24px; border-radius: 5px; border: 1px solid #cbd5e1;
-      background: #ffffff; font-size: 11px; font-weight: 800; cursor: pointer; color: #475569;
+      width: 30px; height: 30px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #ffffff; font-size: 12px; font-weight: 800; cursor: pointer; color: #475569;
     }
     .key-opt-btn.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
@@ -262,7 +270,7 @@
     }
     .progress-box.show { display: block; }
     .progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
-    .progress-track { height: 7px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .progress-track { height: 8px; background: #334155; border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); width: 0%; transition: width 0.15s; }
 
     /* Stats */
@@ -281,7 +289,7 @@
     thead th { background: var(--surface-alt); font-weight: 800; color: #334155; white-space: nowrap; }
     tbody tr:hover { background: #f8fafc; }
     tr.row-dup { background: #fef2f2 !important; }
-    tr.row-unv { background: #fffbeb !important; }
+    tr.row-unv, tr.row-warn { background: #fffbeb !important; }
 
     .ans-pill {
       display: inline-flex; align-items: center; justify-content: center;
@@ -295,13 +303,16 @@
     .alert-banner { padding: 11px 13px; border-radius: var(--radius); border: 2px solid; margin-bottom: 12px; font-size: 12.5px; }
     .alert-danger { background: var(--danger-light); border-color: var(--danger); color: #7f1d1d; }
     .alert-warning { background: var(--warning-light); border-color: var(--warning); color: #78350f; }
+    .alert-info { background: var(--primary-light); border-color: var(--primary-border); color: #312e81; }
 
     /* Canvas & Loupe */
     .canvas-stage {
       position: relative; background: #0f172a; border-radius: var(--radius-sm);
       overflow: hidden; border: 1px solid #334155; text-align: center;
     }
-    #inspectorCanvas { max-width: 100%; height: auto; display: block; margin: 0 auto; cursor: crosshair; touch-action: none; }
+    #inspectorCanvas, #ocrCropCanvas { max-width: 100%; height: auto; display: block; margin: 0 auto; touch-action: none; }
+    #inspectorCanvas { cursor: crosshair; }
+    #ocrCropCanvas { cursor: move; max-height: 54vh; }
     #loupeCanvas {
       display: none; position: absolute; z-index: 25; pointer-events: none;
       border-radius: 50%; border: 4px solid #4f46e5; box-shadow: var(--shadow-lg); background: #ffffff;
@@ -318,13 +329,14 @@
     /* Modals */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 100;
-      background: rgba(15, 23, 42, 0.78); align-items: center; justify-content: center; padding: 12px;
+      background: rgba(15, 23, 42, 0.78); align-items: center; justify-content: center; padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #ffffff; border-radius: var(--radius); max-width: 640px; width: 100%;
-      max-height: 90vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow-lg);
+      background: #ffffff; border-radius: var(--radius); max-width: 680px; width: 100%;
+      max-height: 92vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow-lg);
     }
+    .modal-box-lg { max-width: 920px; }
 
     /* Camera Fullscreen Modal */
     .camera-modal {
@@ -340,16 +352,16 @@
       position: relative; flex: 1; background: #000000;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-    #camVideo { width: 100%; height: 100%; object-fit: contain; display: block; }
+    #camVideo, #ocrCamVideo { width: 100%; height: 100%; object-fit: contain; display: block; }
     .cam-guide-box {
-      position: absolute; inset: 7%; border: 2px dashed rgba(129, 140, 248, 0.85);
+      position: absolute; inset: 7%; border: 2px dashed rgba(129, 140, 248, 0.88);
       border-radius: 12px; pointer-events: none;
     }
     .cam-status-pill {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
       z-index: 15; padding: 6px 12px; border-radius: 999px;
       font-size: 11.5px; font-weight: 800; text-align: center;
-      background: rgba(15, 23, 42, 0.88); border: 1.5px solid #475569;
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid #475569;
       color: #f8fafc; max-width: 92%; pointer-events: none;
     }
     .cam-fallback-box {
@@ -404,13 +416,14 @@
   <header class="app-header no-print">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-icon">V4</div>
+        <div class="brand-icon">V5</div>
         <div>
-          <h1>SmartScan OMR Pro V4</h1>
-          <p>Mesin Bubble-Graph Presisi • Kunci PG (Tanpa ID) + Siswa (ID &amp; PG)</p>
+          <h1>SmartScan OMR Pro V5</h1>
+          <p>Koreksi LJK Presisi &amp; Scan Daftar Hadir Otomatis (OCR)</p>
         </div>
       </div>
       <div class="header-actions">
+        <span class="local-pill" title="Semua data tersimpan otomatis hanya di browser perangkat Anda">🔒 Data Lokal Perangkat Ini</span>
         <button id="btnHeaderCamStudent" type="button" class="btn btn-success btn-sm">📷 Scan Siswa</button>
         <span id="headerMasterCount" class="badge" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3);">0 Siswa Master</span>
       </div>
@@ -427,19 +440,33 @@
     </div>
   </nav>
 
-  <!-- ==================== TOAST & INPUT NATIVE CAM ==================== -->
+  <!-- ==================== TOAST & HIDDEN NATIVE INPUTS ==================== -->
   <div id="toastWrap" class="toast-wrap no-print"></div>
   <input id="inputNativeCamStudent" type="file" accept="image/*" capture="environment" class="hidden" />
   <input id="inputNativeCamKey" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="inputOcrNativeCam" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="inputOcrGallery" type="file" accept="image/*" class="hidden" />
 
-  <!-- ==================== MODAL KONFIRMASI EKSPOR ==================== -->
+  <!-- ==================== MODAL KONFIRMASI UMUM (PENGGANTI CONFIRM) ==================== -->
+  <div id="confirmModal" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 id="confirmModalTitle" style="color:var(--danger);font-size:15px;font-weight:800;margin-bottom:8px;">Konfirmasi</h3>
+      <p id="confirmModalMsg" style="font-size:13px;color:#334155;margin-bottom:14px;"></p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="btnConfirmCancel" type="button" class="btn btn-outline btn-sm">Batal</button>
+        <button id="btnConfirmOk" type="button" class="btn btn-danger btn-sm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI EKSPOR (ZERO-SWAP GUARD) ==================== -->
   <div id="exportGuardModal" class="modal-backdrop no-print">
     <div class="modal-box" style="max-width:440px;">
       <h3 style="color:var(--danger);font-size:15px;font-weight:800;margin-bottom:8px;">⚠ Peringatan Keamanan Identitas (Zero-Swap Guard)</h3>
       <p id="exportGuardMsg" style="font-size:13px;color:#334155;margin-bottom:14px;"></p>
       <div class="btn-row" style="justify-content:flex-end;">
         <button id="btnCancelExport" type="button" class="btn btn-outline btn-sm">Batal &amp; Periksa</button>
-        <button id="btnConfirmExport" type="button" class="btn btn-danger btn-sm">Tetap Ekspor CSV</button>
+        <button id="btnConfirmExport" type="button" class="btn btn-danger btn-sm">Tetap Ekspor</button>
       </div>
     </div>
   </div>
@@ -483,12 +510,160 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL KAMERA LIVE OMR ==================== -->
+  <!-- ==================== MODAL BARU V5: SCAN DAFTAR HADIR (OCR CERDAS) ==================== -->
+  <div id="ocrModal" class="modal-backdrop no-print">
+    <div class="modal-box modal-box-lg">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <div>
+          <h3 style="font-size:15.5px;font-weight:800;color:var(--primary);">📷 Scan Daftar Hadir Peserta (OCR Cerdas)</h3>
+          <p style="font-size:11.5px;color:var(--text-muted);">Foto atau pilih gambar daftar hadir untuk menyalin No Peserta &amp; Nama secara otomatis.</p>
+        </div>
+        <button id="btnCloseOcrModal" type="button" class="btn btn-outline btn-sm">Tutup ✕</button>
+      </div>
+
+      <!-- STAGE 1: CAPTURE / UPLOAD -->
+      <div id="ocrStageCapture">
+        <div class="alert-banner alert-info" style="border-width:1px;margin-bottom:12px;">
+          <strong>Tips Hasil 100% Bersih:</strong> Foto tegak lurus di tempat terang, lalu pada tahap berikutnya geser kotak biru agar hanya membingkai kolom <strong>No Peserta</strong> &amp; <strong>Nama Peserta</strong>.
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <button id="btnOcrOpenLiveCam" type="button" class="btn btn-success btn-lg" style="flex-direction:column;height:auto;padding:16px 12px;white-space:normal;text-align:center;">
+            <span style="font-size:22px;">📸</span>
+            <span>Buka Kamera Live Daftar Hadir</span>
+          </button>
+          <button id="btnOcrOpenNativeCam" type="button" class="btn btn-primary btn-lg" style="flex-direction:column;height:auto;padding:16px 12px;white-space:normal;text-align:center;">
+            <span style="font-size:22px;">📱</span>
+            <span>Kamera HP (Mode Native)</span>
+          </button>
+          <button id="btnOcrOpenGallery" type="button" class="btn btn-soft-primary btn-lg" style="flex-direction:column;height:auto;padding:16px 12px;white-space:normal;text-align:center;">
+            <span style="font-size:22px;">🖼️</span>
+            <span>Pilih Foto dari Galeri</span>
+          </button>
+        </div>
+
+        <!-- Inline Live Camera Container for Daftar Hadir -->
+        <div id="ocrLiveCamWrap" class="hidden" style="background:#020617;border-radius:10px;overflow:hidden;border:1px solid #334155;">
+          <div style="position:relative;height:52vh;background:#000;display:flex;align-items:center;justify-content:center;">
+            <video id="ocrCamVideo" autoplay playsinline muted></video>
+            <div style="position:absolute;inset:8% 6%;border:2px dashed #38bdf8;border-radius:10px;pointer-events:none;"></div>
+            <div class="cam-status-pill">Arahkan ke kolom No Peserta &amp; Nama Peserta — usahakan tegak &amp; terang</div>
+          </div>
+          <div style="padding:10px;background:#0f172a;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+            <button id="btnOcrCamTorch" type="button" class="btn btn-outline btn-sm hidden" style="background:#1e293b;color:#fde68a;border-color:#334155;">🔦 Senter</button>
+            <button id="btnOcrCamSnap" type="button" class="btn btn-success btn-lg">📸 Ambil Foto Daftar Hadir</button>
+            <button id="btnOcrCamCancel" type="button" class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#334155;">Batal Kamera</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 2: INTERACTIVE CROP & ENHANCE -->
+      <div id="ocrStageCrop" class="hidden">
+        <div class="alert-banner alert-info" style="border-width:1px;padding:9px 11px;margin-bottom:10px;font-size:12px;">
+          <strong>Panduan Potong:</strong> Geser 4 sudut/tepi kotak biru agar hanya membingkai kolom <strong>No Peserta &amp; Nama Peserta</strong> (potong kop surat &amp; kolom tanda tangan agar hasil 100% bersih).
+        </div>
+
+        <div class="canvas-stage" style="margin-bottom:10px;">
+          <canvas id="ocrCropCanvas"></canvas>
+        </div>
+
+        <div class="btn-row" style="justify-content:space-between;margin-bottom:10px;">
+          <div class="btn-row">
+            <button id="btnOcrRotCCW" type="button" class="btn btn-outline btn-sm">↺ Putar Kiri 90°</button>
+            <button id="btnOcrRotCW" type="button" class="btn btn-outline btn-sm">↻ Putar Kanan 90°</button>
+            <button id="btnOcrResetCrop" type="button" class="btn btn-outline btn-sm">Reset Kotak</button>
+          </div>
+          <label class="check-row" style="font-size:12px;">
+            <input id="chkOcrPreprocess" type="checkbox" checked /> Tingkatkan Kontras Teks (Preprocess)
+          </label>
+        </div>
+
+        <!-- OCR Engine Selector -->
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;">
+          <label class="field-label">Pilih Mesin Pembaca Teks (OCR)</label>
+          <div class="btn-row" style="margin-bottom:6px;">
+            <label class="check-row" style="font-size:12.5px;">
+              <input type="radio" name="ocrEngine" value="tesseract" checked /> Mode Gratis Otomatis (OCR Browser - Tesseract.js)
+            </label>
+            <label class="check-row" style="font-size:12.5px;">
+              <input type="radio" name="ocrEngine" value="gemini" /> Mode AI Vision Super Akurat (API Key Gemini Pribadi)
+            </label>
+          </div>
+          <div id="ocrGeminiKeyBox" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+            <label class="field-label" for="inputGeminiKey">Gemini API Key Pribadi (Hanya disimpan di localStorage perangkat ini)</label>
+            <input id="inputGeminiKey" type="password" placeholder="Tempel AIzaSy... milik Anda sendiri" />
+          </div>
+        </div>
+
+        <div id="ocrProgressBox" class="progress-box" style="margin-bottom:10px;">
+          <div class="progress-top">
+            <span id="ocrProgressText">Menyiapkan mesin OCR...</span>
+            <span id="ocrProgressPct" class="mono">0%</span>
+          </div>
+          <div class="progress-track"><div id="ocrProgressFill" class="progress-fill"></div></div>
+        </div>
+
+        <div class="btn-row" style="justify-content:space-between;">
+          <button id="btnOcrBackToCapture" type="button" class="btn btn-outline">← Ganti Foto</button>
+          <button id="btnOcrRunExtract" type="button" class="btn btn-success btn-lg">⚡ Baca Daftar Hadir Sekarang</button>
+        </div>
+      </div>
+
+      <!-- STAGE 3: VERIFICATION & IMPORT TABLE -->
+      <div id="ocrStageVerify" class="hidden">
+        <details style="margin-bottom:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:8px;">
+          <summary style="font-size:12px;font-weight:800;cursor:pointer;color:var(--primary);">🖼️ Lihat Foto Potongan Daftar Hadir (Untuk Pencocokan Visual)</summary>
+          <div style="margin-top:8px;text-align:center;">
+            <img id="ocrCroppedPreviewImg" alt="Potongan Daftar Hadir" style="max-width:100%;max-height:240px;border-radius:6px;border:1px solid var(--border);" />
+          </div>
+        </details>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <span id="ocrParsedSummary" class="badge badge-primary">0 Siswa Terdeteksi</span>
+          <button id="btnOcrAddRow" type="button" class="btn btn-soft-primary btn-sm">+ Tambah Baris Manual</button>
+        </div>
+
+        <div class="table-wrap" style="max-height:280px;overflow-y:auto;margin-bottom:10px;">
+          <table id="ocrVerifyTable">
+            <thead>
+              <tr>
+                <th style="width:42px;">No</th>
+                <th style="width:140px;">No Peserta</th>
+                <th>Nama Peserta</th>
+                <th style="width:110px;">Status</th>
+                <th style="width:54px;">Hapus</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <details style="margin-bottom:12px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:8px;">
+          <summary style="font-size:11.5px;font-weight:700;cursor:pointer;color:var(--text-muted);">📄 Lihat Teks Mentah OCR</summary>
+          <pre id="ocrRawTextPre" class="mono" style="margin-top:6px;font-size:11px;white-space:pre-wrap;max-height:140px;overflow-y:auto;color:#334155;"></pre>
+        </details>
+
+        <div class="btn-row" style="justify-content:space-between;">
+          <div class="btn-row">
+            <button id="btnOcrScanNextPage" type="button" class="btn btn-outline">📷 Scan Lembar Berikutnya</button>
+            <button id="btnOcrBackToCrop" type="button" class="btn btn-outline btn-sm">← Potong Ulang</button>
+          </div>
+          <div class="btn-row">
+            <button id="btnOcrImportReplace" type="button" class="btn btn-soft-danger">🔄 Ganti Seluruh Daftar</button>
+            <button id="btnOcrImportMerge" type="button" class="btn btn-success btn-lg">➕ Tambahkan ke Daftar Siswa (Gabung)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KAMERA LIVE OMR (KUNCI & SISWA) ==================== -->
   <div id="cameraModal" class="camera-modal no-print">
     <div class="cam-header">
       <div class="btn-row">
         <span id="camTargetBadge" class="badge badge-success">MODE SISWA (ID + PG)</span>
         <span id="camSessionCount" class="badge" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;">Tersimpan: 0</span>
+        <span id="camQualityBadge" class="badge" style="background:#1e293b;color:#93c5fd;border:1px solid #334155;">Cahaya: Cek...</span>
       </div>
       <button id="btnCloseCam" type="button" class="btn btn-danger btn-sm">Tutup ✕</button>
     </div>
@@ -498,11 +673,11 @@
       <div class="cam-guide-box"></div>
       <div id="camStatusPill" class="cam-status-pill">Arahkan kamera tegak lurus ke lembar jawaban</div>
 
-      <!-- Fallback Native jika getUserMedia dibatasi (Google Sites / Iframe) -->
+      <!-- Fallback Native jika getUserMedia dibatasi -->
       <div id="camFallbackBox" class="cam-fallback-box">
         <div style="font-size:36px;">📷</div>
-        <h3 style="font-size:16px;font-weight:800;">Kamera Live Dibatasi Browser / Iframe</h3>
-        <p style="font-size:12.5px;color:#cbd5e1;max-width:420px;">Gunakan tombol di bawah untuk memotret langsung memakai aplikasi kamera bawaan HP Anda — foto akan langsung dipindai &amp; dinilai otomatis!</p>
+        <h3 style="font-size:16px;font-weight:800;">Kamera Live Tidak Tersedia / Dibatasi</h3>
+        <p style="font-size:12.5px;color:#cbd5e1;max-width:420px;">Gunakan tombol di bawah untuk memotret langsung memakai kamera bawaan HP Anda — foto langsung dinilai otomatis!</p>
         <button id="btnCamFallbackNative" type="button" class="btn btn-success btn-lg">📱 Kamera HP (Mode Native)</button>
       </div>
 
@@ -518,7 +693,7 @@
             <canvas id="camInstantCanvas" style="width:100%;height:auto;display:block;max-height:54vh;object-fit:contain;"></canvas>
             <div style="padding:8px 11px;background:#1e293b;display:flex;justify-content:space-between;align-items:center;font-size:11px;flex-wrap:wrap;gap:6px;">
               <span><span style="color:#34d399;">● Benar</span> <span style="color:#f87171;margin-left:6px;">● Salah</span> <span style="color:#60a5fa;margin-left:6px;">◌ Kunci</span> <span style="color:#a78bfa;margin-left:6px;">● ID</span></span>
-              <button id="btnCamOpenCalib" type="button" class="btn btn-soft-primary btn-sm">🎯 Sesuaikan Grid / Inspektor</button>
+              <button id="btnCamOpenCalib" type="button" class="btn btn-soft-primary btn-sm">🎯 Sesuaikan Grid</button>
             </div>
           </div>
 
@@ -544,9 +719,9 @@
               </div>
               <div id="camInstantId" class="mono" style="font-size:14px;font-weight:800;color:#93c5fd;">ID: -</div>
               <div id="camInstantName" style="font-size:14.5px;font-weight:800;color:#ffffff;">-</div>
-              <img id="camHandwrittenImg" alt="Nama Tulisan Tangan" class="hidden" style="margin-top:6px;max-width:100%;max-height:52px;border-radius:4px;border:1px solid #475569;background:#fff;" />
+              <img id="camHandwrittenImg" alt="Nama Tulisan Tangan" class="hidden" style="margin-top:6px;max-width:100%;max-height:54px;border-radius:4px;border:1px solid #475569;background:#fff;" />
 
-              <div id="camDupAlert" class="hidden" style="margin-top:8px;padding:8px;border-radius:6px;background:rgba(220,38,38,0.25);border:1.5px solid #ef4444;font-size:12px;">
+              <div id="camDupAlert" class="hidden" style="margin-top:8px;padding:8px;border-radius:6px;background:rgba(220,38,38,0.28);border:1.5px solid #ef4444;font-size:12px;">
                 <div style="font-weight:800;color:#fecaca;">⚠ DUPLIKAT ID! Siswa ini sudah pernah dinilai.</div>
                 <label class="check-row" style="margin-top:5px;color:#fff;font-size:12px;">
                   <input id="chkCamOverwriteDup" type="checkbox" /> Timpa nilai lama siswa ini
@@ -603,32 +778,113 @@
 
     <!-- ==================== TAB 1: INPUT & SCAN ==================== -->
     <section id="tabInput" class="tab-pane active">
-      <!-- Langkah 1: Kunci Jawaban & Jumlah Soal -->
+      <!-- Bar Pengaturan Global: Jumlah Soal & Sensitivitas -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Langkah 1. Kunci Jawaban (Khusus PG, Tanpa ID) &amp; Jumlah Soal</div>
-          <span id="keyStatusBadge" class="badge badge-warning">0 / 40 Terisi</span>
+          <div class="card-title">Pengaturan Ujian &amp; Sensitivitas Pemindai</div>
+          <button id="btnResetAll" type="button" class="btn btn-soft-danger btn-sm">🗑 Reset Semua Data</button>
         </div>
         <div class="card-body">
           <div class="grid-2">
             <div>
               <label class="field-label" for="numQuestions">Jumlah Soal Diperiksa (1–100)</label>
-              <div class="btn-row" style="margin-bottom:8px;">
-                <input id="numQuestions" type="number" min="1" max="100" value="40" style="width:74px;text-align:center;font-weight:900;color:var(--primary);" />
-                <button type="button" class="btn btn-outline btn-sm q-preset" data-n="20">20</button>
+              <div class="btn-row">
+                <input id="numQuestions" type="number" min="1" max="100" value="40" style="width:76px;text-align:center;font-weight:900;color:var(--primary);" />
                 <button type="button" class="btn btn-outline btn-sm q-preset" data-n="25">25</button>
                 <button type="button" class="btn btn-outline btn-sm q-preset" data-n="30">30</button>
                 <button type="button" class="btn btn-primary btn-sm q-preset" data-n="40">40</button>
                 <button type="button" class="btn btn-outline btn-sm q-preset" data-n="50">50</button>
                 <button type="button" class="btn btn-outline btn-sm q-preset" data-n="100">100</button>
               </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <label class="field-label" style="margin:0;">Sensitivitas Arsiran Pensil</label>
+                <span id="sensValBadge" class="badge badge-primary">Seimbang (Delta 14)</span>
+              </div>
+              <div class="btn-row" style="margin-bottom:6px;">
+                <button type="button" class="btn btn-outline btn-sm sens-preset" data-delta="10">Ultra Sensitif</button>
+                <button type="button" class="btn btn-primary btn-sm sens-preset" data-delta="14">Seimbang</button>
+                <button type="button" class="btn btn-outline btn-sm sens-preset" data-delta="20">Ketat</button>
+              </div>
+              <input id="sensSlider" type="range" min="8" max="26" step="1" value="14" />
+            </div>
+          </div>
+        </div>
+      </div>
 
-              <label class="field-label">Input Kunci Jawaban (3 Cara — Semua Bebas ID):</label>
+      <!-- CARD 1: MASTER SISWA (+ SCAN DAFTAR HADIR OCR) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Master Siswa (Proteksi Anti-Tertukar ID &amp; Nama)</div>
+          <div class="btn-row">
+            <span id="masterCountBadge" class="badge badge-primary">0 Siswa</span>
+            <button id="btnDownloadMasterTpl" type="button" class="btn btn-outline btn-sm">Template CSV</button>
+            <button id="btnClearMaster" type="button" class="btn btn-soft-danger btn-sm">Kosongkan</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Tombol Aksi Utama Scan Daftar Hadir -->
+          <div class="btn-row" style="margin-bottom:12px;">
+            <button id="btnOpenOcrModal" type="button" class="btn btn-success btn-lg" style="flex:1;min-width:240px;">📷 Scan Daftar Hadir (Kamera / Foto)</button>
+            <button id="btnUploadMasterCsv" type="button" class="btn btn-soft-primary btn-lg">📂 Upload CSV</button>
+            <input id="inputMasterCsv" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="pasteMasterText">Atau Tempel (Copy-Paste) dari Excel / Google Sheets</label>
+              <textarea id="pasteMasterText" rows="3" placeholder="090301	Ahmad Hasbi Mukafi&#10;090307	Ervina Septia Putri"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                <label class="check-row" style="font-size:11.5px;">
+                  <input id="chkIgnoreLeadingZero" type="checkbox" checked /> Abaikan angka 0 di depan saat cocokkan ID
+                </label>
+                <button id="btnImportMasterText" type="button" class="btn btn-primary btn-sm">📋 Impor Teks</button>
+              </div>
+
+              <div class="btn-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+                <input id="manualMasterId" type="text" placeholder="No Peserta" style="width:115px;" class="mono" />
+                <input id="manualMasterName" type="text" placeholder="Nama Lengkap Siswa" style="flex:1;" />
+                <button id="btnAddMasterManual" type="button" class="btn btn-soft-success btn-sm">+ Tambah</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <label class="field-label" style="margin:0;">Daftar Master Siswa Tersimpan</label>
+                <input id="searchMasterInput" type="text" placeholder="Cari No Peserta / Nama..." style="max-width:190px;min-height:32px;padding:4px 8px;font-size:12px;" />
+              </div>
+              <div class="table-wrap" style="max-height:190px;overflow-y:auto;">
+                <table id="masterTable">
+                  <thead>
+                    <tr>
+                      <th style="width:105px;">No Peserta</th>
+                      <th>Nama Lengkap</th>
+                      <th style="width:70px;text-align:center;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: KUNCI JAWABAN (KHUSUS PG, TANPA ID) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">2. Kunci Jawaban (Khusus PG 1–N, Tanpa ID)</div>
+          <span id="keyStatusBadge" class="badge badge-warning">0 / 40 Terisi</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div>
               <div class="btn-row" style="margin-bottom:8px;">
-                <button id="btnUploadKey" type="button" class="btn btn-primary btn-sm">📁 Upload Foto Kunci</button>
+                <button id="btnCamKey" type="button" class="btn btn-primary btn-sm">📸 Kamera Kunci</button>
+                <button id="btnNativeKey" type="button" class="btn btn-soft-primary btn-sm">📱 Kamera HP</button>
+                <button id="btnUploadKey" type="button" class="btn btn-outline btn-sm">📂 Upload Foto Kunci</button>
                 <input id="inputKeyFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-                <button id="btnCamKey" type="button" class="btn btn-soft-primary btn-sm">📷 Kamera Live Kunci</button>
-                <button id="btnNativeKey" type="button" class="btn btn-outline btn-sm">📱 Native HP</button>
                 <button id="btnClearKey" type="button" class="btn btn-soft-danger btn-sm">Kosongkan</button>
               </div>
 
@@ -637,124 +893,60 @@
                 <button id="btnApplyQuickKey" type="button" class="btn btn-outline btn-sm">Terapkan</button>
               </div>
 
-              <div id="keyFileInfo" style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">Belum ada foto kunci. Mesin Bubble-Graph otomatis mengabaikan wilayah ID &amp; angka nomor soal.</div>
+              <div id="keyFileInfo" style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">Belum ada foto kunci. Mesin otomatis mengabaikan wilayah ID &amp; angka nomor soal.</div>
 
-              <label class="field-label">Strip Verifikasi Kunci Instan (Klik nomor untuk ganti huruf):</label>
+              <label class="field-label">Strip Verifikasi Kunci (Ketuk nomor untuk ubah huruf):</label>
               <div id="keyVerificationStrip" class="key-strip"></div>
             </div>
 
-            <!-- Canvas Mini Pratinjau Kunci -->
             <div>
               <label class="field-label">Pratinjau Visual Kunci Jawaban Terbaca</label>
               <div id="keyPreviewWrap" class="hidden" style="background:#0f172a;border-radius:8px;padding:8px;text-align:center;">
-                <canvas id="keyPreviewCanvas" style="max-width:100%;max-height:260px;border-radius:4px;"></canvas>
+                <canvas id="keyPreviewCanvas" style="max-width:100%;max-height:245px;border-radius:4px;"></canvas>
                 <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
                   <span id="keyDiagBadge" class="badge badge-success">Bubble-Graph OK</span>
-                  <button id="btnInspectKey" type="button" class="btn btn-soft-primary btn-sm">🎯 Buka di Inspektor / Kalibrasi Kunci</button>
+                  <button id="btnInspectKey" type="button" class="btn btn-soft-primary btn-sm">🎯 Buka di Inspektor</button>
                 </div>
               </div>
               <div id="keyPreviewPlaceholder" style="border:1.5px dashed #cbd5e1;border-radius:8px;padding:34px 14px;text-align:center;color:var(--text-muted);font-size:12px;background:var(--surface-alt);">
-                Unggah atau foto Lembar Kunci Jawaban untuk melihat pratinjau lingkaran biru tepat di atas setiap bulatan kunci yang terbaca.
+                Unggah atau foto Lembar Kunci Jawaban untuk melihat pratinjau lingkaran biru tepat di atas setiap bulatan kunci.
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Langkah 2: Master Data Siswa -->
+      <!-- CARD 3: LEMBAR JAWABAN SISWA -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Langkah 2. Master Data Siswa (Proteksi Anti-Tertukar ID &amp; Nama)</div>
-          <div class="btn-row">
-            <span id="masterCountBadge" class="badge badge-primary">0 Siswa</span>
-            <button id="btnDownloadMasterTpl" type="button" class="btn btn-outline btn-sm">Template CSV</button>
-            <button id="btnClearMaster" type="button" class="btn btn-soft-danger btn-sm">Kosongkan</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="grid-2">
-            <div>
-              <div class="btn-row" style="margin-bottom:7px;">
-                <button id="btnUploadMasterCsv" type="button" class="btn btn-soft-primary btn-sm">📁 Upload CSV / TXT</button>
-                <input id="inputMasterCsv" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
-                <label class="check-row" style="font-size:11.5px;">
-                  <input id="chkIgnoreLeadingZero" type="checkbox" checked /> Abaikan 0 di depan saat cocokkan ID
-                </label>
-              </div>
-              <textarea id="pasteMasterText" rows="3" placeholder="Tempel (Copy-Paste) 2 kolom dari Excel / Google Sheets:&#10;090307	Ervina Septia Putri&#10;090308	Ahmad Fauzi"></textarea>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-                <span class="help-text" style="margin:0;">Pemisah Tab, koma (,), atau titik koma (;).</span>
-                <button id="btnImportMasterText" type="button" class="btn btn-primary btn-sm">Impor Teks</button>
-              </div>
-            </div>
-            <div>
-              <div class="btn-row" style="margin-bottom:7px;">
-                <input id="manualMasterId" type="text" placeholder="Nomor ID" style="width:105px;" />
-                <input id="manualMasterName" type="text" placeholder="Nama Lengkap Siswa" style="flex:1;" />
-                <button id="btnAddMasterManual" type="button" class="btn btn-success btn-sm">+ Tambah</button>
-              </div>
-              <div id="masterListPreview" class="file-list" style="max-height:125px;">
-                <div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12px;">Belum ada data siswa terdaftar.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Langkah 3: Pindai Lembar Jawaban Siswa & Sensitivitas -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Langkah 3. Pindai Lembar Jawaban Siswa (Nomor ID + Jawaban PG)</div>
+          <div class="card-title">3. Lembar Jawaban Siswa (Baca Nomor ID + Jawaban PG)</div>
           <button id="btnClearStudents" type="button" class="btn btn-soft-danger btn-sm hidden">Hapus Antrean</button>
         </div>
         <div class="card-body">
-          <div class="grid-2">
-            <div>
-              <div class="btn-row" style="margin-bottom:10px;">
-                <button id="btnCamStudent" type="button" class="btn btn-success btn-lg" style="flex:1;">📷 Kamera Live OMR</button>
-                <button id="btnNativeCamStudentBtn" type="button" class="btn btn-soft-primary btn-lg" style="flex:1;">📱 Kamera HP (Native)</button>
-              </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button id="btnCamStudent" type="button" class="btn btn-success btn-lg" style="flex:1;min-width:210px;">📸 Kamera Live Nilai Langsung</button>
+            <button id="btnNativeCamStudentBtn" type="button" class="btn btn-soft-primary btn-lg" style="flex:1;min-width:180px;">📱 Kamera HP (Native)</button>
+          </div>
 
-              <div id="studentDropzone" class="dropzone">
-                <input id="inputStudentFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
-                <div class="dropzone-title">Klik di sini atau Seret &amp; Lepas Banyak Foto LJK Siswa</div>
-                <div class="dropzone-sub">Mendukung PNG, JPG, JPEG, WEBP • Otomatis Auto-Deskew &amp; Baca ID + PG</div>
-              </div>
+          <div id="studentDropzone" class="dropzone">
+            <input id="inputStudentFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+            <div class="dropzone-title">📂 Upload Banyak Foto (Batch) — Klik atau Seret &amp; Lepas di Sini</div>
+            <div class="dropzone-sub">PNG, JPG, JPEG, WEBP • Otomatis Auto-Deskew, Baca Nomor ID 10-Digit &amp; PG 1–100</div>
+          </div>
 
-              <div id="studentFileList" class="file-list hidden"></div>
+          <div id="studentFileList" class="file-list hidden"></div>
+
+          <div class="btn-row" style="margin-top:12px;">
+            <button id="btnProcessAll" type="button" class="btn btn-primary btn-lg" style="flex:1;">⚡ Proses &amp; Nilai Semua Antrean</button>
+            <button id="btnReevalAll" type="button" class="btn btn-outline btn-lg">↻ Proses Ulang Sensitivitas</button>
+          </div>
+
+          <div id="progressBox" class="progress-box">
+            <div class="progress-top">
+              <span id="progressText">Memproses...</span>
+              <span id="progressPct" class="mono">0%</span>
             </div>
-
-            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-              <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                  <label class="field-label" style="margin:0;">Sensitivitas Arsiran Pensil</label>
-                  <span id="sensValBadge" class="badge badge-primary">Cerdas (Delta 14)</span>
-                </div>
-                <div class="btn-row" style="margin-bottom:8px;">
-                  <button type="button" class="btn btn-outline btn-sm sens-preset" data-delta="10">Ultra Tipis</button>
-                  <button type="button" class="btn btn-primary btn-sm sens-preset" data-delta="14">Cerdas (Default)</button>
-                  <button type="button" class="btn btn-outline btn-sm sens-preset" data-delta="20">Standar Ketat</button>
-                </div>
-                <input id="sensSlider" type="range" min="8" max="26" step="1" value="14" />
-                <p class="help-text">Makin kecil nilai Delta, makin sensitif terhadap arsiran tipis/parsial.</p>
-              </div>
-
-              <div>
-                <div class="btn-row">
-                  <button id="btnProcessAll" type="button" class="btn btn-primary btn-lg" style="flex:1;">⚡ Proses &amp; Nilai Semua</button>
-                  <button id="btnReevalAll" type="button" class="btn btn-outline btn-lg">↻ Proses Ulang</button>
-                  <button id="btnResetAll" type="button" class="btn btn-soft-danger btn-lg">Reset</button>
-                </div>
-
-                <div id="progressBox" class="progress-box">
-                  <div class="progress-top">
-                    <span id="progressText">Memproses...</span>
-                    <span id="progressPct" class="mono">0%</span>
-                  </div>
-                  <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-                </div>
-              </div>
-            </div>
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
           </div>
         </div>
       </div>
@@ -764,14 +956,14 @@
     <section id="tabResults" class="tab-pane">
       <div id="zeroSwapBanner" class="alert-banner hidden no-print"></div>
 
-      <div class="grid-4 no-print" style="margin-bottom:13px;">
+      <div class="grid-5 no-print" style="margin-bottom:13px;">
         <div class="stat-card">
-          <div class="stat-label">Jumlah Peserta</div>
+          <div class="stat-label">Total Dinilai</div>
           <div id="statTotal" class="stat-value">0</div>
           <div id="statSubQ" class="stat-sub">40 soal diperiksa</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Rata-Rata Nilai</div>
+          <div class="stat-label">Rata-Rata</div>
           <div id="statAvg" class="stat-value" style="color:var(--primary);">0.00</div>
           <div class="stat-sub">Skala 0 – 100</div>
         </div>
@@ -784,6 +976,11 @@
           <div class="stat-label" style="color:var(--danger);">Nilai Terendah</div>
           <div id="statMin" class="stat-value" style="color:var(--danger);">0.00</div>
           <div id="statMinName" class="stat-sub">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Verifikasi Identitas</div>
+          <div id="statVerifySummary" style="font-size:13px;font-weight:800;margin-top:4px;">0 Valid</div>
+          <div id="statVerifySub" class="stat-sub">0 Belum Cocok • 0 Duplikat</div>
         </div>
       </div>
 
@@ -799,7 +996,8 @@
             </select>
           </div>
           <div class="btn-row">
-            <button id="btnExportResultsCsv" type="button" class="btn btn-success btn-sm">⬇ Ekspor CSV Hasil</button>
+            <button id="btnCopyExcelResults" type="button" class="btn btn-soft-primary btn-sm">📋 Salin ke Excel/Sheets</button>
+            <button id="btnExportResultsCsv" type="button" class="btn btn-success btn-sm">⬇ Unduh CSV Hasil</button>
             <button id="btnPrintResults" type="button" class="btn btn-outline btn-sm">🖨 Cetak</button>
           </div>
         </div>
@@ -812,7 +1010,7 @@
           </div>
 
           <div id="missingMasterBox" class="hidden no-print" style="margin-top:12px;padding:11px;border-radius:8px;background:var(--warning-light);border:1px solid var(--warning-border);">
-            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">Siswa Master Belum Terdeteksi (<span id="missingMasterCount">0</span>):</div>
+            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">Siswa Belum Dinilai (<span id="missingMasterCount">0</span>):</div>
             <div id="missingMasterList" class="btn-row" style="gap:5px;"></div>
           </div>
         </div>
@@ -865,13 +1063,13 @@
                   <span id="inspDiagBadge" class="badge badge-success">-</span>
                 </div>
                 <div class="btn-row">
-                  <select id="inspPinTargetSelect" style="width:auto;padding:5px 8px;font-size:11.5px;">
+                  <select id="inspPinTargetSelect" style="width:auto;padding:5px 8px;font-size:11.5px;min-height:34px;">
                     <option value="none">Mode: Overlay Hasil</option>
-                    <option value="blk:0">Kalibrasi Pin: Blok 1 (1–25)</option>
-                    <option value="blk:1">Kalibrasi Pin: Blok 2 (26–50)</option>
-                    <option value="blk:2">Kalibrasi Pin: Blok 3 (51–75)</option>
-                    <option value="blk:3">Kalibrasi Pin: Blok 4 (76–100)</option>
-                    <option value="id">Kalibrasi Pin: Grid ID (0–9)</option>
+                    <option value="blk:0">Mode Geser Pin: Blok 1 (1–25)</option>
+                    <option value="blk:1">Mode Geser Pin: Blok 2 (26–50)</option>
+                    <option value="blk:2">Mode Geser Pin: Blok 3 (51–75)</option>
+                    <option value="blk:3">Mode Geser Pin: Blok 4 (76–100)</option>
+                    <option value="id">Mode Geser Pin: Grid ID (0–9)</option>
                   </select>
                 </div>
               </div>
@@ -880,14 +1078,13 @@
                 <canvas id="inspectorCanvas"></canvas>
                 <canvas id="loupeCanvas" width="144" height="144"></canvas>
               </div>
-              <p class="help-text" style="text-align:center;">Pilih target di dropdown "Kalibrasi Pin" untuk menggeser 4 sudut blok dengan kaca pembesar 2.5x jika foto ekstrem.</p>
+              <p class="help-text" style="text-align:center;">Pilih target di dropdown "Mode Geser Pin" untuk menggeser 4 sudut blok dengan kaca pembesar 2.5x.</p>
             </div>
           </div>
         </div>
 
         <!-- Kanan: Identitas + Transparansi Skor + Tabel Soal 1..N -->
         <div style="display:flex;flex-direction:column;gap:12px;">
-          <!-- Identitas Siswa (Disembunyikan jika Kunci) -->
           <div id="inspIdentityCard" class="card" style="margin-bottom:0;">
             <div class="card-header">
               <div class="card-title">Identitas &amp; Nama Tulisan Tangan</div>
@@ -915,7 +1112,6 @@
             </div>
           </div>
 
-          <!-- Panel Transparansi Skor Soal Aktif -->
           <div class="card" style="margin-bottom:0;">
             <div class="card-header">
               <div class="card-title" id="inspScorePanelTitle">Transparansi Skor Soal #1</div>
@@ -930,7 +1126,6 @@
             </div>
           </div>
 
-          <!-- Tabel Rincian Soal 1..N -->
           <div class="card" style="margin-bottom:0;">
             <div class="card-header">
               <div class="card-title">Daftar Soal 1–<span id="inspDetailN">40</span> (Klik Baris untuk Debug Skor)</div>
@@ -958,11 +1153,13 @@
       'use strict';
 
       const LETTERS = ['A', 'B', 'C', 'D'];
+      const STORAGE_KEY = 'smartscan_omr_v5_state';
 
       const state = {
         numQuestions: 40,
-        minDelta: 14,          // dikontrol slider & preset
+        minDelta: 14,
         ignoreLeadingZero: true,
+        geminiApiKey: '',
 
         masterStudents: [],
         manualKey: Array(100).fill(''),
@@ -972,27 +1169,86 @@
         analysis: [],
 
         inspTarget: '',
-        inspPinTarget: 'none', // 'none' | 'blk:0'..'blk:3' | 'id'
+        inspPinTarget: 'none',
         inspQIdx: 0,
         draggingPin: null,
         editingKeyIdx: -1,
         pendingExportFn: null,
+        pendingConfirmFn: null,
 
-        // Camera state
+        // OMR Camera state
         camStream: null,
         camTrack: null,
         camFacing: 'environment',
         camTorch: false,
         camTarget: 'student',
         camPending: null,
-        camSavedCount: 0
+        camSavedCount: 0,
+        camQualityTimer: null,
+
+        // OCR Daftar Hadir state
+        ocrStream: null,
+        ocrTrack: null,
+        ocrTorch: false,
+        ocrImg: null,
+        ocrRot: 0,
+        ocrWorkCanvas: null,
+        ocrCrop: { x: 0.08, y: 0.16, w: 0.72, h: 0.70 }, // normalized 0..1
+        ocrDragMode: null, // 'move' | 'tl' | 'tr' | 'bl' | 'br'
+        ocrDragStart: null,
+        ocrParsedRows: [],
+        ocrRawText: '',
+        ocrCroppedDataUrl: ''
       };
 
       const $ = (id) => document.getElementById(id);
       const getMinAbs = () => Math.max(17, state.minDelta + 9);
 
       // =========================================================================
-      // 1. UTILITAS: TOAST, BEEP, PROGRESS, DECODE GAMBAR ANTI-GAGAL
+      // 1. PERSISTENSI LOCALSTORAGE (PRIVAT DI PERANGKAT INI)
+      // =========================================================================
+      function saveLocalState() {
+        try {
+          const payload = {
+            numQuestions: state.numQuestions,
+            minDelta: state.minDelta,
+            ignoreLeadingZero: state.ignoreLeadingZero,
+            geminiApiKey: state.geminiApiKey,
+            masterStudents: state.masterStudents,
+            manualKey: state.manualKey
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (typeof data.numQuestions === 'number' && data.numQuestions >= 1 && data.numQuestions <= 100) {
+            state.numQuestions = data.numQuestions;
+          }
+          if (typeof data.minDelta === 'number' && data.minDelta >= 8 && data.minDelta <= 26) {
+            state.minDelta = data.minDelta;
+          }
+          if (typeof data.ignoreLeadingZero === 'boolean') {
+            state.ignoreLeadingZero = data.ignoreLeadingZero;
+          }
+          if (typeof data.geminiApiKey === 'string') {
+            state.geminiApiKey = data.geminiApiKey;
+          }
+          if (Array.isArray(data.masterStudents)) {
+            state.masterStudents = data.masterStudents.filter(s => s && s.id && s.name);
+          }
+          if (Array.isArray(data.manualKey) && data.manualKey.length === 100) {
+            state.manualKey = data.manualKey;
+          }
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 2. UTILITAS: TOAST, CONFIRM MODAL, BEEP, PROGRESS, DECODE GAMBAR
       // =========================================================================
       function showToast(msg, type = 'info') {
         const wrap = $('toastWrap');
@@ -1005,6 +1261,13 @@
           el.style.opacity = '0'; el.style.transition = 'opacity 0.25s';
           setTimeout(() => el.remove(), 260);
         }, 3200);
+      }
+
+      function openConfirmModal(title, msg, onOk) {
+        $('confirmModalTitle').textContent = title;
+        $('confirmModalMsg').textContent = msg;
+        state.pendingConfirmFn = onOk;
+        $('confirmModal').classList.add('open');
       }
 
       function playBeep(freq = 920, dur = 0.09) {
@@ -1027,6 +1290,15 @@
         $('progressText').textContent = text;
         $('progressPct').textContent = `${Math.round(pct)}%`;
         $('progressFill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+
+      function setOcrProgress(show, text = '', pct = 0) {
+        const box = $('ocrProgressBox');
+        if (!show) { box.classList.remove('show'); return; }
+        box.classList.add('show');
+        $('ocrProgressText').textContent = text;
+        $('ocrProgressPct').textContent = `${Math.round(pct)}%`;
+        $('ocrProgressFill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
       }
 
       function decodeImageFile(file) {
@@ -1065,7 +1337,7 @@
       }
 
       // =========================================================================
-      // 2. MASTER DATA SISWA & NORMALISASI ID
+      // 3. MASTER DATA SISWA & NORMALISASI ID
       // =========================================================================
       function normId(raw) {
         const s = String(raw || '').trim();
@@ -1096,15 +1368,17 @@
         return out;
       }
 
-      function mergeMasterStudents(list) {
+      function mergeMasterStudents(list, replaceAll = false) {
+        if (replaceAll) state.masterStudents = [];
         const map = new Map(state.masterStudents.map(s => [normId(s.id), s]));
         let added = 0;
         list.forEach(item => {
           const k = normId(item.id);
-          if (!k) return;
+          if (!k || !item.name) return;
           if (map.has(k)) { map.get(k).id = item.id; map.get(k).name = item.name; }
           else { const o = { id: item.id, name: item.name }; state.masterStudents.push(o); map.set(k, o); added++; }
         });
+        saveLocalState();
         renderMasterUI();
         if (state.results.length > 0) { reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); }
         return added;
@@ -1114,27 +1388,60 @@
         const n = state.masterStudents.length;
         $('headerMasterCount').textContent = `${n} Siswa Master`;
         $('masterCountBadge').textContent = `${n} Siswa`;
-        const box = $('masterListPreview');
-        if (n === 0) {
-          box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12px;">Belum ada data siswa terdaftar.</div>';
+        const q = ($('searchMasterInput').value || '').trim().toLowerCase();
+        const tbody = $('masterTable').querySelector('tbody');
+
+        const filtered = state.masterStudents
+          .map((s, idx) => ({ ...s, idx }))
+          .filter(s => !q || `${s.id} ${s.name}`.toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:18px;">${n === 0 ? 'Belum ada data siswa. Gunakan tombol Scan Daftar Hadir di atas!' : 'Tidak ada siswa yang cocok dengan pencarian.'}</td></tr>`;
         } else {
-          box.innerHTML = state.masterStudents.map((s, idx) => `
-            <div class="file-item" style="justify-content:space-between;padding:5px 9px;">
-              <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                <span class="mono" style="font-weight:800;color:var(--primary);margin-right:7px;">${s.id}</span>
-                <span style="font-weight:600;">${s.name}</span>
-              </div>
-              <button type="button" data-del-m="${idx}" style="border:none;background:none;color:var(--danger);font-weight:800;cursor:pointer;">✕</button>
-            </div>
+          tbody.innerHTML = filtered.map(s => `
+            <tr>
+              <td class="mono" style="font-weight:800;color:var(--primary);">
+                <input type="text" data-edit-mid="${s.idx}" value="${s.id.replace(/"/g, '&quot;')}" style="min-height:28px;padding:3px 6px;font-size:11.5px;" class="mono" />
+              </td>
+              <td>
+                <input type="text" data-edit-mname="${s.idx}" value="${s.name.replace(/"/g, '&quot;')}" style="min-height:28px;padding:3px 6px;font-size:12px;" />
+              </td>
+              <td style="text-align:center;">
+                <button type="button" class="btn btn-soft-danger btn-sm" style="min-height:28px;padding:3px 7px;" data-del-m="${s.idx}">✕</button>
+              </td>
+            </tr>
           `).join('');
-          box.querySelectorAll('[data-del-m]').forEach(btn => {
+
+          tbody.querySelectorAll('[data-edit-mid]').forEach(inp => {
+            inp.addEventListener('change', () => {
+              const i = parseInt(inp.dataset.editMid, 10);
+              if (state.masterStudents[i]) {
+                state.masterStudents[i].id = inp.value.trim();
+                saveLocalState();
+                if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
+              }
+            });
+          });
+          tbody.querySelectorAll('[data-edit-mname]').forEach(inp => {
+            inp.addEventListener('change', () => {
+              const i = parseInt(inp.dataset.editMname, 10);
+              if (state.masterStudents[i]) {
+                state.masterStudents[i].name = inp.value.trim();
+                saveLocalState();
+                if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
+              }
+            });
+          });
+          tbody.querySelectorAll('[data-del-m]').forEach(btn => {
             btn.addEventListener('click', () => {
               state.masterStudents.splice(parseInt(btn.dataset.delM, 10), 1);
+              saveLocalState();
               renderMasterUI();
               if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
             });
           });
         }
+
         const opts = '<option value="">-- Pilih Siswa Master --</option>' +
           state.masterStudents.map((s, i) => `<option value="${i}">[${s.id}] ${s.name}</option>`).join('');
         $('inspAssignMasterSelect').innerHTML = opts;
@@ -1142,7 +1449,376 @@
       }
 
       // =========================================================================
-      // 3. DIRECT BUBBLE-GRAPH OMR ENGINE (PURE JS CANVAS)
+      // 4. CORE FEATURE 1 (V5): SCAN DAFTAR HADIR OTOMATIS (OCR CERDAS)
+      // =========================================================================
+      let tesseractLoadPromise = null;
+      function loadTesseractLazy() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (tesseractLoadPromise) return tesseractLoadPromise;
+        tesseractLoadPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Tesseract gagal dimuat'));
+          s.onerror = () => { tesseractLoadPromise = null; reject(new Error('Gagal mengunduh Tesseract.js — pastikan perangkat terhubung internet.')); };
+          document.head.appendChild(s);
+        });
+        return tesseractLoadPromise;
+      }
+
+      function stopOcrCam() {
+        if (state.ocrStream) { state.ocrStream.getTracks().forEach(t => t.stop()); state.ocrStream = null; state.ocrTrack = null; }
+        $('ocrCamVideo').srcObject = null;
+        $('ocrLiveCamWrap').classList.add('hidden');
+        state.ocrTorch = false;
+      }
+
+      function showOcrStage(stage) {
+        $('ocrStageCapture').classList.toggle('hidden', stage !== 'capture');
+        $('ocrStageCrop').classList.toggle('hidden', stage !== 'crop');
+        $('ocrStageVerify').classList.toggle('hidden', stage !== 'verify');
+        if (stage !== 'capture') stopOcrCam();
+      }
+
+      function openOcrModal() {
+        $('inputGeminiKey').value = state.geminiApiKey || '';
+        showOcrStage('capture');
+        $('ocrModal').classList.add('open');
+      }
+
+      function closeOcrModal() {
+        stopOcrCam();
+        $('ocrModal').classList.remove('open');
+      }
+
+      function initOcrCropWithImage(img) {
+        state.ocrImg = img;
+        state.ocrRot = 0;
+        state.ocrCrop = { x: 0.08, y: 0.16, w: 0.72, h: 0.70 };
+        rebuildOcrWorkCanvas();
+        showOcrStage('crop');
+        drawOcrCropCanvas();
+      }
+
+      function rebuildOcrWorkCanvas() {
+        if (!state.ocrImg) return;
+        const iw = state.ocrImg.naturalWidth || state.ocrImg.width;
+        const ih = state.ocrImg.naturalHeight || state.ocrImg.height;
+        const sc = Math.min(1, 1400 / Math.max(iw, ih));
+        const bw = Math.round(iw * sc), bh = Math.round(ih * sc);
+        const r = ((state.ocrRot % 360) + 360) % 360;
+        const cw = (r === 90 || r === 270) ? bh : bw;
+        const ch = (r === 90 || r === 270) ? bw : bh;
+        const c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+        ctx.translate(cw / 2, ch / 2);
+        ctx.rotate((r * Math.PI) / 180);
+        ctx.drawImage(state.ocrImg, -bw / 2, -bh / 2, bw, bh);
+        state.ocrWorkCanvas = c;
+      }
+
+      function drawOcrCropCanvas() {
+        const wc = state.ocrWorkCanvas;
+        if (!wc) return;
+        const c = $('ocrCropCanvas'), ctx = c.getContext('2d');
+        c.width = wc.width; c.height = wc.height;
+        ctx.drawImage(wc, 0, 0);
+
+        const rx = state.ocrCrop.x * c.width;
+        const ry = state.ocrCrop.y * c.height;
+        const rw = state.ocrCrop.w * c.width;
+        const rh = state.ocrCrop.h * c.height;
+
+        // Dim outside crop area
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.56)';
+        ctx.fillRect(0, 0, c.width, ry);
+        ctx.fillRect(0, ry + rh, c.width, c.height - (ry + rh));
+        ctx.fillRect(0, ry, rx, rh);
+        ctx.fillRect(rx + rw, ry, c.width - (rx + rw), rh);
+
+        // Crop border
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = Math.max(3, c.width * 0.004);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        // 4 corner handles
+        const hr = Math.max(14, c.width * 0.018);
+        const corners = [
+          { x: rx, y: ry }, { x: rx + rw, y: ry },
+          { x: rx, y: ry + rh }, { x: rx + rw, y: ry + rh }
+        ];
+        corners.forEach(pt => {
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, hr, 0, Math.PI * 2);
+          ctx.fillStyle = '#4f46e5'; ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+        });
+      }
+
+      // Preprocess cropped attendance image for sharp Tesseract OCR
+      function buildCroppedOcrCanvas(applyEnhance) {
+        const wc = state.ocrWorkCanvas;
+        const sx = Math.max(0, Math.round(state.ocrCrop.x * wc.width));
+        const sy = Math.max(0, Math.round(state.ocrCrop.y * wc.height));
+        const sw = Math.max(20, Math.round(state.ocrCrop.w * wc.width));
+        const sh = Math.max(20, Math.round(state.ocrCrop.h * wc.height));
+
+        // Upscale 2x capped at ~2200px height
+        const scale = Math.min(2, 2200 / Math.max(sw, sh));
+        const dw = Math.round(sw * scale), dh = Math.round(sh * scale);
+
+        const out = document.createElement('canvas');
+        out.width = dw; out.height = dh;
+        const ctx = out.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(wc, sx, sy, sw, sh, 0, 0, dw, dh);
+
+        // Save visual preview before aggressive binarization
+        state.ocrCroppedDataUrl = out.toDataURL('image/jpeg', 0.88);
+        if (!applyEnhance) return out;
+
+        const imgData = ctx.getImageData(0, 0, dw, dh);
+        const d = imgData.data;
+        const gray = new Uint8Array(dw * dh);
+        let pMin = 255, pMax = 0;
+
+        for (let i = 0; i < dw * dh; i++) {
+          const g = (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) | 0;
+          gray[i] = g;
+          if (g < pMin) pMin = g;
+          if (g > pMax) pMax = g;
+        }
+
+        // Local contrast stretch + light-background whitening
+        const span = Math.max(30, pMax - pMin);
+        const stretched = new Uint8Array(dw * dh);
+        for (let i = 0; i < dw * dh; i++) {
+          let v = ((gray[i] - pMin) * 255) / span;
+          // Whiten gray paper background gently while darkening ink
+          if (v > 175) v = 255;
+          else if (v < 95) v = Math.max(0, v * 0.65);
+          stretched[i] = v | 0;
+        }
+
+        // Gently suppress thin full-width horizontal & vertical table border lines
+        for (let y = 0; y < dh; y++) {
+          let dark = 0, ro = y * dw;
+          for (let x = 0; x < dw; x++) if (stretched[ro + x] < 130) dark++;
+          if (dark > dw * 0.62) {
+            for (let x = 0; x < dw; x++) stretched[ro + x] = 255;
+          }
+        }
+        for (let x = 0; x < dw; x++) {
+          let dark = 0;
+          for (let y = 0; y < dh; y++) if (stretched[y * dw + x] < 130) dark++;
+          if (dark > dh * 0.55) {
+            for (let y = 0; y < dh; y++) stretched[y * dw + x] = 255;
+          }
+        }
+
+        for (let i = 0; i < dw * dh; i++) {
+          const v = stretched[i];
+          d[i * 4] = v; d[i * 4 + 1] = v; d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return out;
+      }
+
+      // Smart Indonesian Daftar Hadir Parser
+      function repairIdToken(tok) {
+        const cleaned = tok.replace(/[^0-9A-Za-z|]/g, '');
+        if (cleaned.length < 4 || cleaned.length > 12) return '';
+        const repaired = cleaned
+          .replace(/[OoD]/g, '0')
+          .replace(/[Il|]/g, '1')
+          .replace(/[Zz]/g, '2')
+          .replace(/[Ss]/g, '5')
+          .replace(/B/g, '8')
+          .replace(/G/g, '6');
+        if (!/^\d{4,12}$/.test(repaired)) return '';
+        // Ensure original token was mostly digits (at least 60%)
+        const origDigits = (cleaned.match(/\d/g) || []).length;
+        if (origDigits / cleaned.length < 0.6) return '';
+        return repaired;
+      }
+
+      function toTitleCaseName(str) {
+        return str
+          .split(/\s+/)
+          .filter(Boolean)
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(' ');
+      }
+
+      function parseDaftarHadirOCR(rawText) {
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const ignoreRe = /\b(DAFTAR\s*HADIR|SMP|SMA|SMK|MTS|NEGERI|SWASTA|MATA\s*PELAJARAN|PELAJARAN|RUANG|TANGGAL|NO\.?\s*PESERTA|NAMA\s*PESERTA|PENGAWAS|NIP|PURWAKARTA|KELAS|TANDA\s*TANGAN|PENILAIAN|SUMATIF|TAHUN\s*PELAJARAN|DESA|KEC|KAB)\b/i;
+        const rows = [];
+
+        lines.forEach(line => {
+          if (line.length < 6 || ignoreRe.test(line)) return;
+          // Strip leading row index like "1.", "01 ", "12)", "| 7."
+          let work = line.replace(/^[\|\[\(\s]*\d{1,2}[\.\)\]\|\s-]+/, '').trim();
+          const tokens = work.split(/\s+/);
+          let idIdx = -1, foundId = '';
+
+          for (let i = 0; i < Math.min(3, tokens.length); i++) {
+            const rep = repairIdToken(tokens[i]);
+            if (rep) { idIdx = i; foundId = rep; break; }
+          }
+          if (!foundId) return;
+
+          let namePart = tokens.slice(idIdx + 1).join(' ');
+          // Stop before trailing class codes (7A..9Z, VII-A..IX-D, X..XII, 9 C, IX C)
+          namePart = namePart.replace(/\b(VII|VIII|IX|XII|XI|X|[7-9])\s*[-/]?\s*[A-Z]\b.*$/i, '');
+          // Clean non-letter punctuation artifacts
+          namePart = namePart.replace(/[^A-Za-z'\.\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+          // Remove trailing 1-letter signature noise
+          namePart = namePart.replace(/(\s+[A-Za-z\.]){1,2}$/, '').trim();
+          const finalName = toTitleCaseName(namePart);
+
+          rows.push({
+            id: foundId,
+            name: finalName,
+            suspect: finalName.length < 3 || !/^[A-Za-z]/.test(finalName)
+          });
+        });
+
+        // Mark duplicate IDs inside parsed list
+        const counts = new Map();
+        rows.forEach(r => counts.set(normId(r.id), (counts.get(normId(r.id)) || 0) + 1));
+        rows.forEach(r => { if (counts.get(normId(r.id)) > 1) r.dup = true; });
+        return rows;
+      }
+
+      function renderOcrVerifyTable() {
+        const tbody = $('ocrVerifyTable').querySelector('tbody');
+        $('ocrParsedSummary').textContent = `${state.ocrParsedRows.length} Siswa Terdeteksi`;
+        $('ocrCroppedPreviewImg').src = state.ocrCroppedDataUrl;
+        $('ocrRawTextPre').textContent = state.ocrRawText || '(Kosong)';
+
+        if (state.ocrParsedRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--text-muted);">Belum ada baris terbaca. Coba potong lebih rapat ke kolom No Peserta &amp; Nama, atau tambah manual.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = state.ocrParsedRows.map((r, i) => {
+          const warn = r.dup || r.suspect || !r.id || !r.name;
+          const stBadge = r.dup
+            ? '<span class="badge badge-danger">Duplikat</span>'
+            : (warn ? '<span class="badge badge-warning">Cek Ulang</span>' : '<span class="badge badge-success">OK</span>');
+          return `
+            <tr class="${warn ? 'row-warn' : ''}">
+              <td style="font-weight:800;">${i + 1}</td>
+              <td><input type="text" data-ocr-id="${i}" value="${r.id.replace(/"/g, '&quot;')}" class="mono" style="min-height:32px;padding:4px 6px;font-size:12px;" /></td>
+              <td><input type="text" data-ocr-name="${i}" value="${r.name.replace(/"/g, '&quot;')}" style="min-height:32px;padding:4px 6px;font-size:12px;" /></td>
+              <td>${stBadge}</td>
+              <td style="text-align:center;"><button type="button" class="btn btn-soft-danger btn-sm" style="min-height:30px;padding:3px 7px;" data-ocr-del="${i}">✕</button></td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-ocr-id]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const idx = parseInt(inp.dataset.ocrId, 10);
+            state.ocrParsedRows[idx].id = inp.value.trim();
+            state.ocrParsedRows[idx].dup = false;
+            renderOcrVerifyTable();
+          });
+        });
+        tbody.querySelectorAll('[data-ocr-name]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const idx = parseInt(inp.dataset.ocrName, 10);
+            state.ocrParsedRows[idx].name = inp.value.trim();
+            state.ocrParsedRows[idx].suspect = state.ocrParsedRows[idx].name.length < 3;
+            renderOcrVerifyTable();
+          });
+        });
+        tbody.querySelectorAll('[data-ocr-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ocrParsedRows.splice(parseInt(btn.dataset.ocrDel, 10), 1);
+            renderOcrVerifyTable();
+          });
+        });
+      }
+
+      async function runOcrExtraction() {
+        const engine = document.querySelector('input[name="ocrEngine"]:checked').value;
+        const enhance = $('chkOcrPreprocess').checked;
+        const procCanvas = buildCroppedOcrCanvas(enhance);
+
+        $('btnOcrRunExtract').disabled = true;
+        try {
+          if (engine === 'gemini') {
+            const apiKey = ($('inputGeminiKey').value || '').trim();
+            if (!apiKey) {
+              showToast('Masukkan API Key Gemini Anda terlebih dahulu, atau gunakan Mode Gratis Tesseract.js.', 'warning');
+              $('btnOcrRunExtract').disabled = false;
+              return;
+            }
+            state.geminiApiKey = apiKey;
+            saveLocalState();
+            setOcrProgress(true, 'Mengirim potongan gambar ke Gemini Vision...', 45);
+            const b64 = procCanvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: 'Ekstrak semua baris No Peserta dan Nama Peserta dari gambar daftar hadir sekolah Indonesia ini. Pertahankan angka 0 di depan No Peserta (misal 090301). Balas HANYA JSON array valid tanpa markdown: [{"id":"090301","nama":"Ahmad Hasbi Mukafi"}]' },
+                    { inline_data: { mime_type: 'image/jpeg', data: b64 } }
+                  ]
+                }]
+              })
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status} — Periksa API Key Gemini Anda.`);
+            const json = await resp.json();
+            const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            state.ocrRawText = txt;
+            const match = txt.match(/\[[\s\S]*\]/);
+            if (!match) throw new Error('Format JSON tidak ditemukan dari respon AI.');
+            const arr = JSON.parse(match[0]);
+            state.ocrParsedRows = arr.map(x => ({
+              id: String(x.id || '').trim(),
+              name: String(x.nama || x.name || '').trim(),
+              suspect: false
+            })).filter(r => r.id || r.name);
+            setOcrProgress(false);
+            showOcrStage('verify');
+            renderOcrVerifyTable();
+            showToast(`Berhasil membaca ${state.ocrParsedRows.length} siswa via Gemini Vision!`, 'success');
+          } else {
+            setOcrProgress(true, 'Memuat pustaka Tesseract.js...', 12);
+            const Tesseract = await loadTesseractLazy();
+            setOcrProgress(true, 'Mengenali teks daftar hadir...', 30);
+            const res = await Tesseract.recognize(procCanvas, 'ind+eng', {
+              logger: (m) => {
+                if (m.status === 'recognizing text') {
+                  setOcrProgress(true, 'Membaca huruf & angka...', 35 + Math.round((m.progress || 0) * 60));
+                } else if (m.status) {
+                  setOcrProgress(true, `OCR: ${m.status}...`, 25);
+                }
+              }
+            });
+            state.ocrRawText = res?.data?.text || '';
+            state.ocrParsedRows = parseDaftarHadirOCR(state.ocrRawText);
+            setOcrProgress(false);
+            showOcrStage('verify');
+            renderOcrVerifyTable();
+            showToast(`OCR selesai: ${state.ocrParsedRows.length} baris siswa terdeteksi.`, 'success');
+          }
+        } catch (err) {
+          setOcrProgress(false);
+          showToast('OCR Gagal: ' + err.message, 'error');
+        } finally {
+          $('btnOcrRunExtract').disabled = false;
+        }
+      }
+
+      // =========================================================================
+      // 5. DIRECT BUBBLE-GRAPH OMR ENGINE (PURE JS CANVAS)
       // =========================================================================
       function createWorkingCanvas(img, rotDeg = 0, skewDeg = 0, maxSide = 1100) {
         const iw = img.naturalWidth || img.width;
@@ -1184,7 +1860,6 @@
         return { W, H, gray, integ };
       }
 
-      // Tahap 1: Deteksi Semua Kandidat Bulatan Nyata (Adaptive Binary + Fast BFS CCL)
       function detectRealBubbles(W, H, gray, integ) {
         const rad = Math.max(11, Math.round(W * 0.02));
         const bin = new Uint8Array(W * H);
@@ -1240,7 +1915,6 @@
 
         if (raw.length < 12) return { bubbles: raw, D_med: Math.max(16, W * 0.025) };
 
-        // Diameter Modus (bin 2px + jendela geser 3-bin)
         const maxBin = Math.ceil(maxSize / 2) + 2;
         const hist = new Int32Array(maxBin);
         raw.forEach(b => {
@@ -1254,13 +1928,11 @@
         }
         const D_med = (bestBin + 0.5) * 2;
 
-        // Saring ukuran & rasio aspek ketat
         const filtered = raw.filter(b =>
           b.d >= 0.72 * D_med && b.d <= 1.34 * D_med &&
           (b.w / b.h) >= 0.72 && (b.w / b.h) <= 1.38
         );
 
-        // Buang komponen bersarang di dalam komponen lain
         filtered.sort((a, b) => (b.w * b.h) - (a.w * a.h));
         const bubbles = [];
         for (let i = 0; i < filtered.length; i++) {
@@ -1278,7 +1950,6 @@
         return { bubbles, D_med };
       }
 
-      // Tahap 2: Estimasi Sudut Kemiringan (Auto-Deskew)
       function estimateSkewAngle(bubbles, D_med) {
         if (bubbles.length < 15) return 0;
         const angles = [];
@@ -1302,7 +1973,6 @@
         return median(angles);
       }
 
-      // Regresi Affine 2D (Least Squares 3x3, 2-pass dengan outlier rejection)
       function solve3x3(M, v) {
         const A = M.map((r, i) => [...r, v[i]]);
         for (let i = 0; i < 3; i++) {
@@ -1340,7 +2010,6 @@
         };
         const m1 = doFit(samples);
         if (!m1 || samples.length < 8) return m1;
-        // Pass 2: buang outlier
         const errs = samples.map(p => Math.hypot(
           (m1.ax[0] + m1.ax[1] * p.c + m1.ax[2] * p.r) - p.x,
           (m1.ay[0] + m1.ay[1] * p.c + m1.ay[2] * p.r) - p.y
@@ -1374,7 +2043,6 @@
         return best ? { x: best.cx, y: best.cy, snapped: true } : { x: px, y: py, snapped: false };
       }
 
-      // Kelompokkan bubbles menjadi baris horizontal
       function groupIntoRows(bubbles, D_med, minPerRow = 3) {
         const sorted = [...bubbles].sort((a, b) => a.cy - b.cy);
         const rows = [];
@@ -1394,7 +2062,6 @@
         });
       }
 
-      // Tahap 3: Pemisahan Otomatis Wilayah ID (Atas) vs Wilayah PG (Bawah)
       function splitIdAndPgRegions(bubbles, W, D_med) {
         const rows = groupIntoRows(bubbles, D_med, 3);
         if (rows.length < 4) return { idRows: [], pgRows: rows, gapY: 0 };
@@ -1407,7 +2074,6 @@
         for (let i = 1; i < rows.length; i++) {
           const g = rows[i].y - rows[i - 1].y;
           if (g > 1.75 * stepY && i <= 12) {
-            // Cek apakah baris-baris di atasnya berada di separuh kiri (pola ID)
             const upper = rows.slice(0, i);
             const upperBubbles = upper.flatMap(r => r.items);
             const leftRatio = upperBubbles.filter(b => b.cx < W * 0.62).length / Math.max(1, upperBubbles.length);
@@ -1428,11 +2094,9 @@
         return { idRows: [], pgRows: rows, gapY: 0 };
       }
 
-      // Tahap 4: Rekonstruksi Grid PG Per-Blok (Quad A-B-C-D + Regresi Affine 2D)
       function buildPgBlockQuads(pgRows, W, H, D_med) {
         const quads = [null, null, null, null];
         if (pgRows.length < 3) {
-          // Fallback proporsional rapi jika gambar sangat rusak
           const nBlk = Math.max(1, Math.min(4, Math.ceil(state.numQuestions / 25)));
           const margin = W * 0.12, bw = (W * 0.80) / nBlk;
           for (let b = 0; b < nBlk; b++) {
@@ -1442,7 +2106,6 @@
           return quads;
         }
 
-        // Hitung pgStepY
         const rowGaps = [];
         for (let i = 1; i < pgRows.length; i++) {
           const g = pgRows[i].y - pgRows[i - 1].y;
@@ -1451,7 +2114,6 @@
         const pgStepY = median(rowGaps) || (D_med * 1.4);
         const yTop = pgRows[0].y;
 
-        // Hitung intraStep (jarak antar opsi A->B->C->D)
         const dxs = [];
         pgRows.forEach(row => {
           for (let i = 1; i < row.items.length; i++) {
@@ -1462,7 +2124,6 @@
         const intraStep = median(dxs) || (D_med * 1.65);
         const interGapThr = intraStep * 1.52;
 
-        // Pecah setiap baris menjadi segmen blok (A-B-C-D)
         const allSegs = [];
         pgRows.forEach(row => {
           const rIdx = Math.round((row.y - yTop) / pgStepY);
@@ -1480,7 +2141,6 @@
           if (cur.length >= 2) allSegs.push({ r: rIdx, items: cur, x0: cur[0].cx });
         });
 
-        // Kelompokkan segmen menjadi klaster blok berdasarkan x0
         const blockClusters = [];
         const sortedSegs = [...allSegs].sort((a, b) => a.x0 - b.x0);
         sortedSegs.forEach(seg => {
@@ -1496,7 +2156,6 @@
         const validClusters = blockClusters.filter(c => c.segs.length >= 4).slice(0, 4);
 
         validClusters.forEach((cl, blkIdx) => {
-          // Estimasi xA blok dari segmen 4-bulatan
           const fullSegs = cl.segs.filter(s => s.items.length === 4);
           const refX0 = fullSegs.length >= 3 ? median(fullSegs.map(s => s.items[0].cx)) : cl.meanX;
           const samples = [];
@@ -1520,7 +2179,6 @@
         return quads;
       }
 
-      // Tahap 5: Rekonstruksi Grid Nomor ID (10x10) — JANGKAR BAWAH ANTI OFF-BY-ONE
       function buildIdGridQuad(idRows, D_med) {
         if (!idRows || idRows.length < 4) return null;
         const rowGaps = [];
@@ -1529,8 +2187,6 @@
           if (g > 0.7 * D_med && g < 2.2 * D_med) rowGaps.push(g);
         }
         const idStepY = median(rowGaps) || (D_med * 1.25);
-
-        // JANGKAR BAWAH: baris bulatan paling bawah di atas celah pemisah PG PASTI angka '9' (r = 9)
         const yBottom = idRows[idRows.length - 1].y;
 
         const dxs = [];
@@ -1563,9 +2219,7 @@
         ];
       }
 
-      // Tahap 6: Interior-Only Darkness Scoring (Kebal Bayangan & Garis Cincin)
       function scoreBubbleInterior(gray, W, H, cx, cy, R) {
-        // 1. Acuan putih kertas lokal: persentil ke-85 di area luar cincin (1.08R .. 1.45R)
         const r1 = (1.08 * R) * (1.08 * R), r2 = (1.45 * R) * (1.45 * R);
         const ox0 = Math.max(0, Math.floor(cx - 1.45 * R)), ox1 = Math.min(W - 1, Math.ceil(cx + 1.45 * R));
         const oy0 = Math.max(0, Math.floor(cy - 1.45 * R)), oy1 = Math.min(H - 1, Math.ceil(cy + 1.45 * R));
@@ -1585,7 +2239,6 @@
           for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= target) { paperRef = Math.max(80, v); break; } }
         }
 
-        // 2. Sampling HANYA inti dalam (innerR = 0.62 * R)
         const innerR = Math.max(3, 0.62 * R), innerR2 = innerR * innerR;
         const ix0 = Math.max(0, Math.floor(cx - innerR)), ix1 = Math.min(W - 1, Math.ceil(cx + innerR));
         const iy0 = Math.max(0, Math.floor(cy - innerR)), iy1 = Math.min(H - 1, Math.ceil(cy + innerR));
@@ -1604,19 +2257,15 @@
           }
         }
         const n = drops.length;
-        if (n === 0) return { x: cx, y: cy, r: R, fillScore: 0, meanDrop: 0, darkFrac: 0, topHalfDrop: 0 };
+        if (n === 0) return { x: cx, y: cy, r: R, fillScore: 0, meanDrop: 0, darkFrac: 0, p75Drop: 0 };
         const meanDrop = sumDrop / n;
         const darkFrac = darkCnt / n;
         drops.sort((a, b) => b - a);
-        const topN = Math.max(1, Math.round(n * 0.45));
-        let topSum = 0;
-        for (let i = 0; i < topN; i++) topSum += drops[i];
-        const topHalfDrop = topSum / topN;
-        const fillScore = 0.50 * meanDrop + 0.30 * (darkFrac * 100) + 0.20 * topHalfDrop;
-        return { x: cx, y: cy, r: R, fillScore: Number(fillScore.toFixed(1)), meanDrop, darkFrac, topHalfDrop };
+        const p75Drop = drops[Math.min(n - 1, Math.floor(n * 0.25))];
+        const fillScore = 0.50 * meanDrop + 0.30 * (darkFrac * 100) + 0.20 * p75Drop;
+        return { x: cx, y: cy, r: R, fillScore: Number(fillScore.toFixed(1)), meanDrop, darkFrac, p75Drop };
       }
 
-      // Evaluasi Grid (PG + ID) dari Canvas Kerja & Quads
       function readGridFromQuads(sheet) {
         const { W, H, gray, bubbles, D_med, pgQuads, idQuad, isKey, workCanvas } = sheet;
         const R = D_med * 0.5;
@@ -1624,7 +2273,7 @@
         const minDelta = state.minDelta;
         const minAbs = getMinAbs();
 
-        // 1. Baca Nomor ID (HANYA jika isKey === false dan idQuad tersedia!)
+        // 1. Baca Nomor ID (HANYA jika isKey === false!)
         let scannedId = '', idGrid = null, nameCropUrl = '';
         if (!isKey && idQuad) {
           idGrid = [];
@@ -1648,7 +2297,6 @@
             idGrid.push({ col, chosen, opts });
           }
 
-          // Potong area Nama Tulisan Tangan di sebelah kanan grid ID
           const idRightX = Math.max(idQuad[1].x, idQuad[3].x) + R * 1.5;
           const idTopY = Math.max(0, Math.min(idQuad[0].y, idQuad[1].y) - R * 3.5);
           const cropW = Math.max(60, Math.min(W - idRightX - 4, W * 0.44));
@@ -1689,7 +2337,6 @@
           let answer = '', status = 'KOSONG';
           if (pass1) {
             if (!isKey && pass2) {
-              // Anti salah vonis Ganda akibat bekas hapusan tipis
               if (top1.delta >= top2.delta * 1.95 && (top1.delta - top2.delta) >= 16) {
                 answer = top1.letter; status = 'TERISI';
               } else {
@@ -1705,8 +2352,7 @@
         sheet.scan = { scannedId, idGrid, nameCropUrl, questions };
       }
 
-      // Pipeline Utama Bubble-Graph V4
-      function buildSheetV4(fileName, img, isKey, forceRot = null) {
+      function buildSheetV5(fileName, img, isKey, forceRot = null) {
         const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
         const rot = forceRot !== null ? forceRot : (iw > ih * 1.25 ? 90 : 0);
 
@@ -1715,7 +2361,6 @@
         let det = detectRealBubbles(gi.W, gi.H, gi.gray, gi.integ);
         let skewAngle = estimateSkewAngle(det.bubbles, det.D_med);
 
-        // Tahap 2: Auto-Deskew jika miring antara 0.35° s/d 18°
         if (Math.abs(skewAngle) > 0.35 && Math.abs(skewAngle) < 18) {
           workCanvas = createWorkingCanvas(img, rot, skewAngle, 1100);
           gi = computeGrayAndIntegral(workCanvas);
@@ -1744,7 +2389,7 @@
       }
 
       // =========================================================================
-      // 4. ZERO-SWAP GUARD & EVALUASI NILAI STRICT
+      // 6. ZERO-SWAP GUARD & EVALUASI NILAI
       // =========================================================================
       function reconcileIdentities() {
         const masterMap = new Map();
@@ -1817,7 +2462,7 @@
       }
 
       // =========================================================================
-      // 5. OVERLAY RENDERER (KUNCI TANPA ID! SISWA DENGAN ID + PG!)
+      // 7. OVERLAY RENDERER & UI TABLES
       // =========================================================================
       function drawSheetOverlay(canvas, sheet, highlightQ = -1) {
         const ctx = canvas.getContext('2d');
@@ -1825,7 +2470,6 @@
         canvas.height = sheet.workCanvas.height;
         ctx.drawImage(sheet.workCanvas, 0, 0);
 
-        // HANYA gambar kotak & lingkaran ID pada Lembar Siswa (DILARANG KERAS pada Kunci Jawaban!)
         if (!sheet.isKey && sheet.scan.idGrid && sheet.idQuad) {
           sheet.scan.idGrid.forEach(col => {
             col.opts.forEach(o => {
@@ -1878,9 +2522,6 @@
         }
       }
 
-      // =========================================================================
-      // 6. RENDER UI (KUNCI, ANTREAN, HASIL, ANALISIS, INSPEKTOR)
-      // =========================================================================
       function renderKeyUI() {
         const N = state.numQuestions;
         const strip = $('keyVerificationStrip');
@@ -1941,28 +2582,32 @@
         $('statTotal').textContent = String(state.results.length);
         $('statSubQ').textContent = `${state.numQuestions} soal diperiksa`;
 
+        const ver = state.results.filter(r => r.identityStatus === 'VERIFIED').length;
+        const dup = state.results.filter(r => r.identityStatus === 'DUPLICATE').length;
+        const unv = state.results.filter(r => r.identityStatus === 'UNVERIFIED').length;
+        $('statVerifySummary').textContent = `${ver} Valid`;
+        $('statVerifySub').textContent = `${unv} Belum Cocok • ${dup} Duplikat`;
+
         if (state.results.length > 0) {
           const avg = state.results.reduce((a, b) => a + b.score, 0) / state.results.length;
           let maxR = state.results[0], minR = state.results[0];
           state.results.forEach(r => { if (r.score > maxR.score) maxR = r; if (r.score < minR.score) minR = r; });
           $('statAvg').textContent = avg.toFixed(2);
           $('statMax').textContent = maxR.score.toFixed(2);
-          $('statMaxName').textContent = `[${maxR.id}] ${maxR.name}`;
+          $('statMaxName').textContent = `${maxR.name} (${maxR.id})`;
           $('statMin').textContent = minR.score.toFixed(2);
-          $('statMinName').textContent = `[${minR.id}] ${minR.name}`;
+          $('statMinName').textContent = `${minR.name} (${minR.id})`;
         } else {
           $('statAvg').textContent = '0.00';
           $('statMax').textContent = '0.00'; $('statMaxName').textContent = '-';
           $('statMin').textContent = '0.00'; $('statMinName').textContent = '-';
         }
 
-        const dup = state.results.filter(r => r.identityStatus === 'DUPLICATE').length;
-        const unv = state.results.filter(r => r.identityStatus === 'UNVERIFIED').length;
         const banner = $('zeroSwapBanner');
         if (dup > 0 || unv > 0) {
           banner.classList.remove('hidden');
           banner.className = `alert-banner no-print ${dup > 0 ? 'alert-danger' : 'alert-warning'}`;
-          banner.innerHTML = `<strong>⚠ ZERO-SWAP GUARD:</strong> Ditemukan <b>${dup} Duplikat ID</b> dan <b>${unv} Belum Cocok Master</b>. Verifikasi langsung di tabel atau Tab 4.`;
+          banner.innerHTML = `<strong>⚠ ZERO-SWAP GUARD:</strong> Ditemukan <b>${dup} Duplikat ID</b> dan <b>${unv} Belum Cocok Master</b>. Verifikasi langsung di tabel atau Tab 4 sebelum ekspor.`;
         } else {
           banner.classList.add('hidden');
         }
@@ -1997,10 +2642,14 @@
           if (res.identityStatus === 'DUPLICATE') tr.className = 'row-dup';
           else if (res.identityStatus === 'UNVERIFIED') tr.className = 'row-unv';
 
-          let nameCell = `<strong>${res.name}</strong>`;
+          const thumbHtml = res.scan.nameCropUrl
+            ? `<img src="${res.scan.nameCropUrl}" alt="Tulisan Tangan" class="no-print" style="display:block;max-height:28px;max-width:130px;border:1px solid #cbd5e1;border-radius:3px;margin-top:3px;background:#fff;" />`
+            : '';
+
+          let nameCell = `<strong>${res.name}</strong>${thumbHtml}`;
           if (state.masterStudents.length > 0 && res.identityStatus !== 'VERIFIED') {
             const opts = state.masterStudents.map((s, mi) => `<option value="${mi}">[${s.id}] ${s.name}</option>`).join('');
-            nameCell = `<div style="min-width:155px;"><strong style="display:block;margin-bottom:3px;">${res.name}</strong><select data-qassign="${idx}" class="no-print" style="padding:4px 6px;font-size:11px;"><option value="">-- Pilih Master --</option>${opts}</select></div>`;
+            nameCell = `<div style="min-width:165px;"><strong style="display:block;margin-bottom:3px;">${res.name}</strong>${thumbHtml}<select data-qassign="${idx}" class="no-print" style="padding:4px 6px;font-size:11px;min-height:30px;margin-top:4px;"><option value="">-- Pilih Master --</option>${opts}</select></div>`;
           }
 
           let rowHtml = `
@@ -2054,7 +2703,7 @@
 
       function renderMissingMaster() {
         const box = $('missingMasterBox');
-        if (state.masterStudents.length === 0 || state.results.length === 0) { box.classList.add('hidden'); return; }
+        if (state.masterStudents.length === 0) { box.classList.add('hidden'); return; }
         const scanned = new Set(state.results.map(r => normId(r.id)).filter(Boolean));
         const missing = state.masterStudents.filter(s => !scanned.has(normId(s.id)));
         if (missing.length === 0) { box.classList.add('hidden'); return; }
@@ -2114,7 +2763,7 @@
       }
 
       // =========================================================================
-      // 7. TAB 4: INSPEKTOR VISUAL, DEBUG SKOR & KALIBRASI PIN BLOK + LOUPE 2.5x
+      // 8. TAB 4: INSPEKTOR VISUAL, DEBUG SKOR & KALIBRASI PIN + LOUPE 2.5x
       // =========================================================================
       function populateInspectorSelect() {
         const sel = $('inspSheetSelect');
@@ -2199,7 +2848,6 @@
         const canvas = $('inspectorCanvas'), ctx = canvas.getContext('2d');
         drawSheetOverlay(canvas, sheet, state.inspQIdx);
 
-        // Gambar 4 pin kalibrasi jika mode kalibrasi aktif
         const qd = getTargetQuad(sheet, state.inspPinTarget);
         if (qd) {
           ctx.save();
@@ -2248,7 +2896,7 @@
               <div class="score-bar-row">
                 <span class="mono" style="width:18px;font-weight:800;">${o.letter}</span>
                 <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%;background:${color};"></div></div>
-                <span class="mono" style="width:92px;text-align:right;font-size:11px;">Skor ${o.fillScore} (Δ${o.delta})</span>
+                <span class="mono" style="width:94px;text-align:right;font-size:11px;">Skor ${o.fillScore} (Δ${o.delta})</span>
               </div>
             `;
           }).join('');
@@ -2263,7 +2911,7 @@
             const val = btn.dataset.qfix;
             q.answer = val === '-' ? '' : val;
             q.status = val === '-' ? 'KOSONG' : 'MANUAL';
-            if (sheet.isKey) { state.manualKey[qi] = q.answer; renderKeyUI(); }
+            if (sheet.isKey) { state.manualKey[qi] = q.answer; saveLocalState(); renderKeyUI(); }
             if (state.results.length > 0) evaluateAll();
             renderResultsAndAnalysis(); renderInspector();
           });
@@ -2293,7 +2941,7 @@
             <td>${ansBadge}</td>
             <td style="font-weight:700;color:var(--primary);">${state.manualKey[i] || '-'}</td>
             <td class="mono" style="font-size:11px;">${dStr}</td>
-            <td><button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;min-height:24px;font-size:11px;">Debug</button></td>`;
+            <td><button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;min-height:26px;font-size:11px;">Debug</button></td>`;
           tr.addEventListener('click', () => {
             state.inspQIdx = i; renderInspector();
           });
@@ -2317,11 +2965,32 @@
       }
 
       // =========================================================================
-      // 8. KAMERA LIVE OMR + FALLBACK NATIVE HP
+      // 9. KAMERA LIVE OMR + INDIKATOR CAHAYA + FALLBACK NATIVE HP
       // =========================================================================
       function stopCamStream() {
+        if (state.camQualityTimer) { clearInterval(state.camQualityTimer); state.camQualityTimer = null; }
         if (state.camStream) { state.camStream.getTracks().forEach(t => t.stop()); state.camStream = null; state.camTrack = null; }
         $('camVideo').srcObject = null; state.camTorch = false;
+      }
+
+      function startQualityMonitor() {
+        if (state.camQualityTimer) clearInterval(state.camQualityTimer);
+        const probe = document.createElement('canvas');
+        probe.width = 96; probe.height = 96;
+        const pctx = probe.getContext('2d', { willReadFrequently: true });
+        state.camQualityTimer = setInterval(() => {
+          const v = $('camVideo');
+          if (!v || !v.videoWidth || $('camInstantOverlay').classList.contains('show')) return;
+          pctx.drawImage(v, 0, 0, 96, 96);
+          const d = pctx.getImageData(0, 0, 96, 96).data;
+          let sum = 0;
+          for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const avg = sum / (96 * 96);
+          const badge = $('camQualityBadge');
+          if (avg < 70) { badge.textContent = 'Cahaya: Terlalu Gelap'; badge.style.color = '#fca5a5'; }
+          else if (avg > 225) { badge.textContent = 'Cahaya: Terlalu Silau'; badge.style.color = '#fde68a'; }
+          else { badge.textContent = 'Cahaya: Optimal ✓'; badge.style.color = '#6ee7b7'; }
+        }, 650);
       }
 
       async function startCamStream() {
@@ -2350,6 +3019,7 @@
           $('camStatusPill').textContent = state.camTarget === 'key'
             ? `Arahkan ke Area PG Kunci (Soal 1–${state.numQuestions}) — Tanpa ID`
             : 'Arahkan ke Lembar Siswa (ID + PG) — Pencahayaan Merata';
+          startQualityMonitor();
         } catch (err) {
           $('camFallbackBox').classList.add('show');
         }
@@ -2388,6 +3058,7 @@
           state.manualKey[i] = LETTERS.includes(ans) ? ans : '';
           if (state.manualKey[i]) filled++;
         }
+        saveLocalState();
         $('keyFileInfo').textContent = `Kunci: ${label} • ${sheet.diagLabel} (${filled}/${state.numQuestions} terbaca)`;
         renderKeyUI();
         if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
@@ -2397,7 +3068,7 @@
       function processCameraImage(img, label) {
         try {
           const isKey = state.camTarget === 'key';
-          const sheet = buildSheetV4(label, img, isKey);
+          const sheet = buildSheetV5(label, img, isKey);
           if (isKey) {
             applyScannedKey(sheet, label);
             closeCamera();
@@ -2405,7 +3076,6 @@
             return;
           }
 
-          // Evaluasi instan siswa terhadap Kunci Jawaban
           const N = state.numQuestions;
           let keyedCount = 0;
           for (let i = 0; i < N; i++) if (LETTERS.includes(state.manualKey[i])) keyedCount++;
@@ -2488,11 +3158,17 @@
       }
 
       // =========================================================================
-      // 9. EVENT LISTENERS
+      // 10. EVENT LISTENERS (TAB, OCR MODAL, MASTER, KUNCI, BATCH, EKSPOR, INSP)
       // =========================================================================
       document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-      function setNumQ(val) {
+      $('btnConfirmCancel').addEventListener('click', () => { state.pendingConfirmFn = null; $('confirmModal').classList.remove('open'); });
+      $('btnConfirmOk').addEventListener('click', () => {
+        $('confirmModal').classList.remove('open');
+        if (state.pendingConfirmFn) { const fn = state.pendingConfirmFn; state.pendingConfirmFn = null; fn(); }
+      });
+
+      function setNumQ(val, persist = true) {
         let n = parseInt(val, 10);
         if (isNaN(n) || n < 1) n = 1;
         if (n > 100) n = 100;
@@ -2501,48 +3177,208 @@
         document.querySelectorAll('.q-preset').forEach(b => {
           b.className = `btn btn-sm q-preset ${parseInt(b.dataset.n, 10) === n ? 'btn-primary' : 'btn-outline'}`;
         });
+        if (persist) saveLocalState();
         renderKeyUI();
         if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
       }
       $('numQuestions').addEventListener('change', () => setNumQ($('numQuestions').value));
       document.querySelectorAll('.q-preset').forEach(b => b.addEventListener('click', () => setNumQ(b.dataset.n)));
 
-      function updateSensitivity(delta) {
+      function updateSensitivity(delta, persist = true) {
         state.minDelta = parseInt(delta, 10) || 14;
         $('sensSlider').value = String(state.minDelta);
-        const lbl = state.minDelta <= 11 ? 'Ultra Tipis' : (state.minDelta <= 16 ? 'Cerdas' : 'Standar Ketat');
+        const lbl = state.minDelta <= 11 ? 'Ultra Sensitif' : (state.minDelta <= 16 ? 'Seimbang' : 'Ketat');
         $('sensValBadge').textContent = `${lbl} (Delta ${state.minDelta})`;
         document.querySelectorAll('.sens-preset').forEach(b => {
           b.className = `btn btn-sm sens-preset ${parseInt(b.dataset.delta, 10) === state.minDelta ? 'btn-primary' : 'btn-outline'}`;
         });
+        if (persist) saveLocalState();
       }
       $('sensSlider').addEventListener('input', () => updateSensitivity($('sensSlider').value));
       document.querySelectorAll('.sens-preset').forEach(b => b.addEventListener('click', () => updateSensitivity(b.dataset.delta)));
 
-      function reevalAllSheets() {
+      $('btnReevalAll').addEventListener('click', () => {
         if (state.keySheet) {
           readGridFromQuads(state.keySheet);
           applyScannedKey(state.keySheet, state.keySheet.fileName);
         }
         state.results.forEach(r => readGridFromQuads(r));
         reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); renderInspector();
-        showToast('Semua lembar berhasil diproses ulang dengan sensitivitas terbaru.', 'info');
-      }
-      $('btnReevalAll').addEventListener('click', reevalAllSheets);
+        showToast('Semua lembar diproses ulang dengan sensitivitas terbaru.', 'info');
+      });
 
       $('chkIgnoreLeadingZero').addEventListener('change', () => {
         state.ignoreLeadingZero = $('chkIgnoreLeadingZero').checked;
+        saveLocalState();
         if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
       });
 
-      // Master Data
+      // --- OCR Daftar Hadir Modal Events ---
+      $('btnOpenOcrModal').addEventListener('click', openOcrModal);
+      $('btnCloseOcrModal').addEventListener('click', closeOcrModal);
+      $('btnOcrOpenNativeCam').addEventListener('click', () => $('inputOcrNativeCam').click());
+      $('btnOcrOpenGallery').addEventListener('click', () => $('inputOcrGallery').click());
+      $('btnOcrBackToCapture').addEventListener('click', () => showOcrStage('capture'));
+      $('btnOcrBackToCrop').addEventListener('click', () => showOcrStage('crop'));
+      $('btnOcrScanNextPage').addEventListener('click', () => showOcrStage('capture'));
+
+      $('btnOcrOpenLiveCam').addEventListener('click', async () => {
+        stopOcrCam();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Kamera Live tidak didukung browser ini. Gunakan Kamera HP (Mode Native).', 'warning');
+          $('inputOcrNativeCam').click();
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          });
+          state.ocrStream = stream;
+          state.ocrTrack = stream.getVideoTracks()[0];
+          $('ocrCamVideo').srcObject = stream;
+          $('ocrLiveCamWrap').classList.remove('hidden');
+          await $('ocrCamVideo').play();
+          const caps = state.ocrTrack.getCapabilities ? state.ocrTrack.getCapabilities() : {};
+          $('btnOcrCamTorch').classList.toggle('hidden', !caps.torch);
+        } catch (err) {
+          showToast('Izin kamera dibatasi. Membuka Kamera HP (Mode Native)...', 'warning');
+          $('inputOcrNativeCam').click();
+        }
+      });
+
+      $('btnOcrCamCancel').addEventListener('click', stopOcrCam);
+      $('btnOcrCamTorch').addEventListener('click', async () => {
+        if (!state.ocrTrack) return;
+        state.ocrTorch = !state.ocrTorch;
+        try { await state.ocrTrack.applyConstraints({ advanced: [{ torch: state.ocrTorch }] }); } catch (e) {}
+      });
+      $('btnOcrCamSnap').addEventListener('click', () => {
+        const v = $('ocrCamVideo');
+        if (!v.videoWidth) return;
+        playBeep(960, 0.08);
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        const img = new Image();
+        img.onload = () => initOcrCropWithImage(img);
+        img.src = c.toDataURL('image/jpeg', 0.94);
+      });
+
+      async function handleOcrFileSelect(file) {
+        if (!file) return;
+        try {
+          const { img } = await decodeImageFile(file);
+          initOcrCropWithImage(img);
+        } catch (err) {
+          showToast('Gagal memuat gambar daftar hadir.', 'error');
+        }
+      }
+      $('inputOcrNativeCam').addEventListener('change', (e) => { handleOcrFileSelect(e.target.files[0]); e.target.value = ''; });
+      $('inputOcrGallery').addEventListener('change', (e) => { handleOcrFileSelect(e.target.files[0]); e.target.value = ''; });
+
+      $('btnOcrRotCCW').addEventListener('click', () => { state.ocrRot = (state.ocrRot + 270) % 360; rebuildOcrWorkCanvas(); drawOcrCropCanvas(); });
+      $('btnOcrRotCW').addEventListener('click', () => { state.ocrRot = (state.ocrRot + 90) % 360; rebuildOcrWorkCanvas(); drawOcrCropCanvas(); });
+      $('btnOcrResetCrop').addEventListener('click', () => { state.ocrCrop = { x: 0.06, y: 0.14, w: 0.78, h: 0.74 }; drawOcrCropCanvas(); });
+
+      document.querySelectorAll('input[name="ocrEngine"]').forEach(r => {
+        r.addEventListener('change', () => {
+          $('ocrGeminiKeyBox').classList.toggle('hidden', r.value !== 'gemini' || !r.checked);
+        });
+      });
+
+      // Draggable & Resizable Crop Box (Touch + Mouse)
+      function getOcrCanvasNormPt(e) {
+        const c = $('ocrCropCanvas'), rect = c.getBoundingClientRect();
+        return {
+          nx: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          ny: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+      }
+      $('ocrCropCanvas').addEventListener('pointerdown', (e) => {
+        const pt = getOcrCanvasNormPt(e);
+        const cr = state.ocrCrop;
+        const tol = 0.065;
+        const corners = [
+          { k: 'tl', x: cr.x, y: cr.y },
+          { k: 'tr', x: cr.x + cr.w, y: cr.y },
+          { k: 'bl', x: cr.x, y: cr.y + cr.h },
+          { k: 'br', x: cr.x + cr.w, y: cr.y + cr.h }
+        ];
+        let mode = null;
+        for (const c of corners) {
+          if (Math.hypot(pt.nx - c.x, pt.ny - c.y) <= tol) { mode = c.k; break; }
+        }
+        if (!mode && pt.nx >= cr.x && pt.nx <= cr.x + cr.w && pt.ny >= cr.y && pt.ny <= cr.y + cr.h) {
+          mode = 'move';
+        }
+        if (mode) {
+          state.ocrDragMode = mode;
+          state.ocrDragStart = { nx: pt.nx, ny: pt.ny, orig: { ...cr } };
+          $('ocrCropCanvas').setPointerCapture(e.pointerId);
+        }
+      });
+      $('ocrCropCanvas').addEventListener('pointermove', (e) => {
+        if (!state.ocrDragMode || !state.ocrDragStart) return;
+        const pt = getOcrCanvasNormPt(e);
+        const dx = pt.nx - state.ocrDragStart.nx, dy = pt.ny - state.ocrDragStart.ny;
+        const o = state.ocrDragStart.orig;
+        const minS = 0.10;
+        let { x, y, w, h } = o;
+
+        if (state.ocrDragMode === 'move') {
+          x = Math.max(0, Math.min(1 - w, o.x + dx));
+          y = Math.max(0, Math.min(1 - h, o.y + dy));
+        } else if (state.ocrDragMode === 'tl') {
+          x = Math.max(0, Math.min(o.x + o.w - minS, o.x + dx));
+          y = Math.max(0, Math.min(o.y + o.h - minS, o.y + dy));
+          w = (o.x + o.w) - x; h = (o.y + o.h) - y;
+        } else if (state.ocrDragMode === 'tr') {
+          y = Math.max(0, Math.min(o.y + o.h - minS, o.y + dy));
+          w = Math.max(minS, Math.min(1 - o.x, o.w + dx));
+          h = (o.y + o.h) - y;
+        } else if (state.ocrDragMode === 'bl') {
+          x = Math.max(0, Math.min(o.x + o.w - minS, o.x + dx));
+          w = (o.x + o.w) - x;
+          h = Math.max(minS, Math.min(1 - o.y, o.h + dy));
+        } else if (state.ocrDragMode === 'br') {
+          w = Math.max(minS, Math.min(1 - o.x, o.w + dx));
+          h = Math.max(minS, Math.min(1 - o.y, o.h + dy));
+        }
+        state.ocrCrop = { x, y, w, h };
+        drawOcrCropCanvas();
+      });
+      $('ocrCropCanvas').addEventListener('pointerup', () => { state.ocrDragMode = null; state.ocrDragStart = null; });
+
+      $('btnOcrRunExtract').addEventListener('click', runOcrExtraction);
+      $('btnOcrAddRow').addEventListener('click', () => {
+        state.ocrParsedRows.push({ id: '', name: '', suspect: true });
+        renderOcrVerifyTable();
+      });
+      $('btnOcrImportMerge').addEventListener('click', () => {
+        const valid = state.ocrParsedRows.filter(r => r.id && r.name);
+        if (valid.length === 0) { showToast('Tidak ada baris valid (No Peserta & Nama wajib terisi).', 'warning'); return; }
+        const added = mergeMasterStudents(valid, false);
+        closeOcrModal();
+        showToast(`${valid.length} siswa diproses (${added} siswa baru ditambahkan ke Master).`, 'success');
+      });
+      $('btnOcrImportReplace').addEventListener('click', () => {
+        const valid = state.ocrParsedRows.filter(r => r.id && r.name);
+        if (valid.length === 0) { showToast('Tidak ada baris valid untuk diimpor.', 'warning'); return; }
+        mergeMasterStudents(valid, true);
+        closeOcrModal();
+        showToast(`Daftar Master Siswa diganti dengan ${valid.length} siswa baru.`, 'success');
+      });
+
+      // --- Master Data Events ---
+      $('searchMasterInput').addEventListener('input', renderMasterUI);
       $('btnUploadMasterCsv').addEventListener('click', () => $('inputMasterCsv').click());
       $('inputMasterCsv').addEventListener('change', (e) => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = () => {
           const list = parseMasterText(r.result);
-          const added = mergeMasterStudents(list);
+          const added = mergeMasterStudents(list, false);
           showToast(`Master CSV dimuat: ${list.length} baris (${added} baru).`, 'success');
           $('inputMasterCsv').value = '';
         };
@@ -2551,33 +3387,36 @@
       $('btnImportMasterText').addEventListener('click', () => {
         const list = parseMasterText($('pasteMasterText').value);
         if (list.length === 0) { showToast('Format teks tidak valid.', 'warning'); return; }
-        const added = mergeMasterStudents(list);
+        const added = mergeMasterStudents(list, false);
         $('pasteMasterText').value = '';
         showToast(`Impor ${list.length} siswa berhasil (${added} baru).`, 'success');
       });
       $('btnAddMasterManual').addEventListener('click', () => {
         const id = $('manualMasterId').value.trim(), name = $('manualMasterName').value.trim();
-        if (!id || !name) { showToast('Isi Nomor ID dan Nama Siswa.', 'warning'); return; }
-        mergeMasterStudents([{ id, name }]);
+        if (!id || !name) { showToast('Isi No Peserta dan Nama Siswa.', 'warning'); return; }
+        mergeMasterStudents([{ id, name }], false);
         $('manualMasterId').value = ''; $('manualMasterName').value = '';
       });
       $('btnClearMaster').addEventListener('click', () => {
-        state.masterStudents = []; renderMasterUI();
-        if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
+        openConfirmModal('Kosongkan Master Siswa?', 'Semua daftar Master Siswa yang tersimpan di perangkat ini akan dihapus.', () => {
+          state.masterStudents = []; saveLocalState(); renderMasterUI();
+          if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
+          showToast('Master Siswa dikosongkan.', 'info');
+        });
       });
       $('btnDownloadMasterTpl').addEventListener('click', () => {
-        downloadCsv('Template_Master_Siswa.csv', [['Nomor_ID', 'Nama_Siswa'], ['090307', 'Ervina Septia Putri'], ['090308', 'Ahmad Fauzi']]);
+        downloadCsv('Template_Master_Siswa.csv', [['Nomor_Peserta', 'Nama_Siswa'], ['090301', 'Ahmad Hasbi Mukafi'], ['090307', 'Ervina Septia Putri']]);
       });
 
-      // Kunci Jawaban
+      // --- Kunci Jawaban Events ---
       $('btnUploadKey').addEventListener('click', () => $('inputKeyFile').click());
       $('inputKeyFile').addEventListener('change', async (e) => {
         const f = e.target.files[0]; if (!f) return;
         $('inputKeyFile').value = '';
         try {
-          setProgress(true, 'Memindai Foto Kunci Jawaban (Bubble-Graph PG, Tanpa ID)...', 50);
+          setProgress(true, 'Memindai Foto Kunci Jawaban (PG Tanpa ID)...', 50);
           const { img } = await decodeImageFile(f);
-          const sheet = buildSheetV4(f.name, img, true);
+          const sheet = buildSheetV5(f.name, img, true);
           applyScannedKey(sheet, f.name);
           setProgress(false);
           showToast('Foto Kunci Jawaban berhasil dipindai!', 'success');
@@ -2588,12 +3427,13 @@
         const raw = ($('quickKeyInput').value || '').toUpperCase().replace(/[^ABCD-]/g, '');
         if (!raw) { showToast('Masukkan huruf A, B, C, atau D.', 'warning'); return; }
         for (let i = 0; i < Math.min(100, raw.length); i++) state.manualKey[i] = raw[i] === '-' ? '' : raw[i];
-        renderKeyUI();
+        saveLocalState(); renderKeyUI();
         if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
         showToast(`${Math.min(100, raw.length)} kunci jawaban diterapkan.`, 'success');
       });
       $('btnClearKey').addEventListener('click', () => {
         state.keySheet = null; state.manualKey = Array(100).fill('');
+        saveLocalState();
         $('quickKeyInput').value = ''; $('keyFileInfo').textContent = 'Belum ada foto kunci.';
         renderKeyUI(); if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
       });
@@ -2602,7 +3442,7 @@
         btn.addEventListener('click', () => {
           if (state.editingKeyIdx >= 0) {
             state.manualKey[state.editingKeyIdx] = btn.dataset.val;
-            renderKeyUI();
+            saveLocalState(); renderKeyUI();
             if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
           }
           $('quickKeyEditModal').classList.remove('open');
@@ -2610,7 +3450,7 @@
       });
       $('btnCloseQuickKeyModal').addEventListener('click', () => $('quickKeyEditModal').classList.remove('open'));
 
-      // Upload Batch Siswa
+      // --- Batch Upload Siswa ---
       function addStudentFiles(fileList) {
         const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
         if (files.length === 0) { showToast('Pilih file gambar (PNG, JPG, WEBP).', 'warning'); return; }
@@ -2638,7 +3478,7 @@
           await new Promise(r => setTimeout(r, 20));
           try {
             const { img } = await decodeImageFile(item.file);
-            state.results.push(buildSheetV4(item.name, img, false));
+            state.results.push(buildSheetV5(item.name, img, false));
             item.status = 'Selesai';
           } catch (err) { item.status = 'Gagal'; showToast(`Gagal memindai ${item.name}`, 'error'); }
           renderStudentQueue();
@@ -2649,15 +3489,18 @@
       });
 
       $('btnResetAll').addEventListener('click', () => {
-        state.keySheet = null; state.manualKey = Array(100).fill('');
-        state.studentQueue.forEach(i => URL.revokeObjectURL(i.thumbUrl));
-        state.studentQueue = []; state.results = []; state.analysis = [];
-        $('keyFileInfo').textContent = 'Belum ada foto kunci.'; $('quickKeyInput').value = '';
-        renderKeyUI(); renderStudentQueue(); renderResultsAndAnalysis();
-        showToast('Semua data berhasil direset.', 'info');
+        openConfirmModal('Reset Semua Data Perangkat Ini?', 'Seluruh Master Siswa, Kunci Jawaban, hasil penilaian, dan pengaturan lokal akan dihapus bersih.', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state.masterStudents = []; state.keySheet = null; state.manualKey = Array(100).fill('');
+          state.studentQueue.forEach(i => URL.revokeObjectURL(i.thumbUrl));
+          state.studentQueue = []; state.results = []; state.analysis = [];
+          $('keyFileInfo').textContent = 'Belum ada foto kunci.'; $('quickKeyInput').value = '';
+          renderMasterUI(); renderKeyUI(); renderStudentQueue(); renderResultsAndAnalysis();
+          showToast('Semua data lokal berhasil direset.', 'info');
+        });
       });
 
-      // Filter, Ekspor & Modal
+      // --- Ekspor & Salin Excel (dengan Zero-Swap Guard) ---
       $('searchResults').addEventListener('input', renderResultsTable);
       $('filterStatus').addEventListener('change', renderResultsTable);
       $('btnCloseAnalysisModal').addEventListener('click', () => $('analysisDetailModal').classList.remove('open'));
@@ -2670,31 +3513,52 @@
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
       }
 
-      function doExportResults() {
+      function buildResultsMatrix(forExcelTab = false) {
         const N = state.numQuestions;
         const head = ['Nama File', 'Nomor ID', 'Nama Siswa', 'Status', 'Jumlah Benar', 'Jumlah Salah', 'Nilai'];
         for (let i = 1; i <= N; i++) head.push(`No_${i}`);
         const rows = [head];
         state.results.forEach(r => {
-          const safeId = /^\d+$/.test(r.id) ? `="${r.id}"` : r.id;
+          const safeId = (!forExcelTab && /^\d+$/.test(r.id)) ? `="${r.id}"` : r.id;
           const row = [r.fileName, safeId, r.name, r.identityStatus, r.correct, r.wrong, r.score.toFixed(2)];
           for (let i = 0; i < N; i++) row.push(r.scan.questions[i].answer || '-');
           rows.push(row);
         });
-        downloadCsv('SmartScan_V4_Hasil_Pemeriksaan.csv', rows);
-        showToast('CSV Hasil Pemeriksaan berhasil diunduh.', 'success');
+        return rows;
       }
 
-      $('btnExportResultsCsv').addEventListener('click', () => {
+      function guardExport(actionFn) {
         if (state.results.length === 0) { showToast('Belum ada data hasil.', 'warning'); return; }
         const dup = state.results.filter(r => r.identityStatus === 'DUPLICATE').length;
         const unv = state.results.filter(r => r.identityStatus === 'UNVERIFIED').length;
         if (dup > 0 || unv > 0) {
-          state.pendingExportFn = doExportResults;
-          $('exportGuardMsg').innerHTML = `Masih ada <b>${dup} Duplikat ID</b> dan <b>${unv} Belum Cocok Master</b>. Yakin tetap ingin mengekspor CSV sekarang?`;
+          state.pendingExportFn = actionFn;
+          $('exportGuardMsg').innerHTML = `Masih ada <b>${dup} Duplikat ID</b> dan <b>${unv} Belum Cocok Master</b>. Yakin tetap ingin mengekspor sekarang?`;
           $('exportGuardModal').classList.add('open');
-        } else doExportResults();
+        } else {
+          actionFn();
+        }
+      }
+
+      $('btnExportResultsCsv').addEventListener('click', () => {
+        guardExport(() => {
+          downloadCsv('SmartScan_V5_Hasil_Pemeriksaan.csv', buildResultsMatrix(false));
+          showToast('CSV Hasil Pemeriksaan berhasil diunduh.', 'success');
+        });
       });
+
+      $('btnCopyExcelResults').addEventListener('click', () => {
+        guardExport(() => {
+          const tsv = buildResultsMatrix(true).map(r => r.join('\t')).join('\n');
+          const ta = document.createElement('textarea');
+          ta.value = tsv; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Tabel hasil disalin! Tinggal Ctrl+V / Tempel di Excel atau Google Sheets.', 'success');
+        });
+      });
+
       $('btnCancelExport').addEventListener('click', () => { state.pendingExportFn = null; $('exportGuardModal').classList.remove('open'); });
       $('btnConfirmExport').addEventListener('click', () => {
         $('exportGuardModal').classList.remove('open');
@@ -2705,17 +3569,17 @@
         if (state.analysis.length === 0) { showToast('Belum ada data analisis.', 'warning'); return; }
         const rows = [['No_Soal', 'Kunci', 'A', '%A', 'B', '%B', 'C', '%C', 'D', '%D', 'Kosong/Ganda', '%Benar', '%Salah', 'Kesukaran']];
         state.analysis.forEach(a => rows.push([a.qNum, a.keyAnswer, a.cnt.A, `${a.pcts.A}%`, a.cnt.B, `${a.pcts.B}%`, a.cnt.C, `${a.pcts.C}%`, a.cnt.D, `${a.pcts.D}%`, a.cnt.OTHER, `${a.pctCorrect}%`, `${a.pctWrong}%`, a.diff]));
-        downloadCsv('SmartScan_V4_Analisis_Butir_Soal.csv', rows);
+        downloadCsv('SmartScan_V5_Analisis_Butir_Soal.csv', rows);
       });
 
-      // Tab 4 Inspektor Events
+      // --- Tab 4 Inspektor Events ---
       $('inspSheetSelect').addEventListener('change', () => { state.inspTarget = $('inspSheetSelect').value; renderInspector(); });
       $('inspPinTargetSelect').addEventListener('change', () => { state.inspPinTarget = $('inspPinTargetSelect').value; renderInspector(); });
 
       function redetectInspSheet(deltaRot) {
         const s = getActiveInspSheet(); if (!s) return;
         const nextRot = ((s.rotation + deltaRot) % 360 + 360) % 360;
-        const fresh = buildSheetV4(s.fileName, s.img, s.isKey, nextRot);
+        const fresh = buildSheetV5(s.fileName, s.img, s.isKey, nextRot);
         Object.assign(s, fresh);
         if (s.isKey) applyScannedKey(s, s.fileName);
         reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); renderInspector();
@@ -2743,7 +3607,6 @@
         showToast(`Identitas dikunci: [${m.id}] ${m.name}`, 'success');
       });
 
-      // Pointer Drag untuk Pin Kalibrasi + Kaca Pembesar 2.5x
       function getCanvasPt(e) {
         const c = $('inspectorCanvas'), rect = c.getBoundingClientRect();
         return {
@@ -2784,7 +3647,7 @@
         reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); renderInspector();
       });
 
-      // Kamera Events
+      // --- OMR Camera Events ---
       $('btnHeaderCamStudent').addEventListener('click', () => openCamera('student'));
       $('btnCamStudent').addEventListener('click', () => openCamera('student'));
       $('btnCamKey').addEventListener('click', () => openCamera('key'));
@@ -2800,7 +3663,6 @@
       });
       $('btnCamCapture').addEventListener('click', captureFromLiveVideo);
 
-      // Native Cam Fallback
       const triggerNative = () => (state.camTarget === 'key' ? $('inputNativeCamKey') : $('inputNativeCamStudent')).click();
       $('btnNativeCamStudentBtn').addEventListener('click', () => { state.camTarget = 'student'; $('inputNativeCamStudent').click(); });
       $('btnNativeKey').addEventListener('click', () => { state.camTarget = 'key'; $('inputNativeCamKey').click(); });
@@ -2858,9 +3720,16 @@
         if (!state.camStream) startCamStream();
       });
 
-      // Inisialisasi Awal
-      renderKeyUI();
+      // =========================================================================
+      // 11. INISIALISASI AWAL (MUAT DATA LOKAL)
+      // =========================================================================
+      loadLocalState();
+      $('chkIgnoreLeadingZero').checked = state.ignoreLeadingZero;
+      setNumQ(state.numQuestions, false);
+      updateSensitivity(state.minDelta, false);
       renderMasterUI();
+      renderKeyUI();
+      renderResultsAndAnalysis();
     });
   </script>
 </body>
