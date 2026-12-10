@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SmartScan OMR Pro V4 — Mesin Bubble-Graph Presisi (Kunci PG + ID &amp; Jawaban Siswa)</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --primary-border: #c7d2fe;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-light: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-light: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --warning-border: #fde68a;
+      --purple: #7c3aed;
+      --purple-light: #f5f3ff;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #3730a3 55%, #047857 100%);
+      color: #ffffff;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand p { font-size: 11px; color: #e0e7ff; margin-top: 1px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 30;
+    }
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 4px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .nav-tab {
+      border: 1px solid transparent; background: transparent;
+      padding: 8px 11px; font-size: 12.5px; font-weight: 700;
+      color: var(--text-muted); border-radius: 8px;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .nav-tab:hover { color: var(--primary); background: var(--surface-alt); }
+    .nav-tab.active {
+      color: var(--primary); background: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+    .nav-badge {
+      background: var(--primary); color: #ffffff;
+      font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1320px; width: 100%; margin: 0 auto;
+      padding: 14px 10px 44px; flex: 1;
+    }
+    .tab-pane { display: none; animation: fadeIn 0.15s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      margin-bottom: 14px; overflow: hidden;
+    }
+    .card-header {
+      padding: 11px 13px; background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-title { font-size: 13.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .card-body { padding: 13px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .inspector-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3, .grid-4, .inspector-layout { grid-template-columns: 1fr; }
+      .nav-bar { position: relative; top: 0; }
+    }
+
+    /* Form Controls */
+    label.field-label {
+      display: block; font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm); font-size: 13px; font-family: inherit;
+      color: var(--text); background: #ffffff; outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .help-text { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+    .check-row {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 12px; border-radius: var(--radius-sm);
+      font-size: 12.5px; font-weight: 700; font-family: inherit;
+      cursor: pointer; border: 1px solid transparent;
+      transition: all 0.14s ease; white-space: nowrap; min-height: 36px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--emerald); color: #ffffff; }
+    .btn-success:hover { background: var(--emerald-hover); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-outline { background: #ffffff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn-soft-primary { background: var(--primary-light); color: var(--primary); border-color: var(--primary-border); }
+    .btn-soft-primary:hover { background: #e0e7ff; }
+    .btn-soft-success { background: var(--emerald-light); color: var(--emerald); border-color: var(--emerald-border); }
+    .btn-soft-success:hover { background: #d1fae5; }
+    .btn-soft-danger { background: var(--danger-light); color: var(--danger); border-color: var(--danger-border); }
+    .btn-soft-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; min-height: 30px; }
+    .btn-lg { padding: 10px 14px; font-size: 13.5px; min-height: 42px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .badge-success { background: var(--emerald-light); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .badge-danger { background: var(--danger); color: #ffffff; }
+    .badge-warning { background: var(--warning-light); color: #92400e; border: 1px solid var(--warning-border); }
+    .badge-primary { background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #94a3b8; border-radius: var(--radius);
+      padding: 16px 12px; text-align: center; background: var(--surface-alt);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.drag-over { border-color: var(--primary); background: var(--primary-light); }
+    .dropzone-title { font-size: 13px; font-weight: 800; color: var(--text); }
+    .dropzone-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+    /* File List */
+    .file-list {
+      max-height: 185px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); background: #ffffff; margin-top: 10px;
+    }
+    .file-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 9px; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .file-item:last-child { border-bottom: none; }
+    .file-thumb {
+      width: 32px; height: 42px; object-fit: cover;
+      border-radius: 4px; border: 1px solid var(--border); background: #e2e8f0; flex-shrink: 0;
+    }
+    .file-meta { flex: 1; min-width: 0; }
+    .file-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 11px; color: var(--text-muted); }
+
+    /* Key Verification Strip */
+    .key-strip {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      max-height: 170px; overflow-y: auto;
+      padding: 8px; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); background: var(--surface-alt);
+    }
+    .key-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 4px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid var(--primary-border); background: #ffffff; color: var(--primary);
+      cursor: pointer; transition: all 0.12s;
+    }
+    .key-chip:hover { background: var(--primary-light); }
+    .key-chip.empty { border-color: var(--warning-border); background: var(--warning-light); color: #92400e; }
+    .key-opt-btn {
+      width: 24px; height: 24px; border-radius: 5px; border: 1px solid #cbd5e1;
+      background: #ffffff; font-size: 11px; font-weight: 800; cursor: pointer; color: #475569;
+    }
+    .key-opt-btn.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    /* Progress */
+    .progress-box {
+      display: none; background: #0f172a; color: #ffffff;
+      padding: 10px 12px; border-radius: var(--radius-sm); margin-top: 10px;
+    }
+    .progress-box.show { display: block; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .progress-track { height: 7px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); width: 0%; transition: width 0.15s; }
+
+    /* Stats */
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 13px; box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .stat-value { font-size: 20px; font-weight: 900; margin-top: 2px; color: var(--text); }
+    .stat-sub { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    thead th { background: var(--surface-alt); font-weight: 800; color: #334155; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+    tr.row-dup { background: #fef2f2 !important; }
+    tr.row-unv { background: #fffbeb !important; }
+
+    .ans-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 11px;
+    }
+    .ans-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .ans-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .ans-dbl { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .ans-blk { background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
+
+    .alert-banner { padding: 11px 13px; border-radius: var(--radius); border: 2px solid; margin-bottom: 12px; font-size: 12.5px; }
+    .alert-danger { background: var(--danger-light); border-color: var(--danger); color: #7f1d1d; }
+    .alert-warning { background: var(--warning-light); border-color: var(--warning); color: #78350f; }
+
+    /* Canvas & Loupe */
+    .canvas-stage {
+      position: relative; background: #0f172a; border-radius: var(--radius-sm);
+      overflow: hidden; border: 1px solid #334155; text-align: center;
+    }
+    #inspectorCanvas { max-width: 100%; height: auto; display: block; margin: 0 auto; cursor: crosshair; touch-action: none; }
+    #loupeCanvas {
+      display: none; position: absolute; z-index: 25; pointer-events: none;
+      border-radius: 50%; border: 4px solid #4f46e5; box-shadow: var(--shadow-lg); background: #ffffff;
+    }
+    .insp-detail-scroll { max-height: 310px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .insp-detail-row { cursor: pointer; }
+    .insp-detail-row.active-q { background: #eef2ff !important; }
+
+    /* Score Bars */
+    .score-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; }
+    .score-bar-track { flex: 1; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.78); align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff; border-radius: var(--radius); max-width: 640px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow-lg);
+    }
+
+    /* Camera Fullscreen Modal */
+    .camera-modal {
+      display: none; position: fixed; inset: 0; z-index: 110;
+      background: #020617; color: #ffffff; flex-direction: column;
+    }
+    .camera-modal.open { display: flex; }
+    .cam-header {
+      padding: 9px 12px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .cam-stage {
+      position: relative; flex: 1; background: #000000;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    #camVideo { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .cam-guide-box {
+      position: absolute; inset: 7%; border: 2px dashed rgba(129, 140, 248, 0.85);
+      border-radius: 12px; pointer-events: none;
+    }
+    .cam-status-pill {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 15; padding: 6px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; text-align: center;
+      background: rgba(15, 23, 42, 0.88); border: 1.5px solid #475569;
+      color: #f8fafc; max-width: 92%; pointer-events: none;
+    }
+    .cam-fallback-box {
+      display: none; position: absolute; inset: 0; z-index: 20;
+      background: rgba(2, 6, 23, 0.96); flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px; text-align: center; gap: 12px;
+    }
+    .cam-fallback-box.show { display: flex; }
+    .cam-instant-overlay {
+      display: none; position: absolute; inset: 0; z-index: 30;
+      background: #020617; overflow-y: auto; padding: 12px;
+    }
+    .cam-instant-overlay.show { display: block; }
+    .cam-footer {
+      padding: 9px 12px; background: #0f172a; border-top: 1px solid #1e293b;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; bottom: 14px; right: 14px; z-index: 200;
+      display: flex; flex-direction: column; gap: 7px; max-width: 340px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; padding: 10px 13px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; color: #ffffff;
+      box-shadow: var(--shadow-lg); animation: fadeIn 0.2s ease;
+    }
+    .toast-success { background: #059669; }
+    .toast-error { background: #dc2626; }
+    .toast-warning { background: #d97706; }
+    .toast-info { background: #1e293b; }
+
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .main-container { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: none; }
+      .tab-pane { display: none !important; }
+      #tabResults { display: block !important; }
+      table { font-size: 10px; }
+      th, td { border: 1px solid #94a3b8; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">V4</div>
+        <div>
+          <h1>SmartScan OMR Pro V4</h1>
+          <p>Mesin Bubble-Graph Presisi • Kunci PG (Tanpa ID) + Siswa (ID &amp; PG)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnHeaderCamStudent" type="button" class="btn btn-success btn-sm">📷 Scan Siswa</button>
+        <span id="headerMasterCount" class="badge" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3);">0 Siswa Master</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 4 TAB NAVIGASI ==================== -->
+  <nav class="nav-bar no-print">
+    <div class="nav-inner">
+      <button type="button" class="nav-tab active" data-tab="tabInput">1. Input &amp; Scan</button>
+      <button type="button" class="nav-tab" data-tab="tabResults">2. Hasil Pemeriksaan <span id="badgeTabResults" class="nav-badge">0</span></button>
+      <button type="button" class="nav-tab" data-tab="tabAnalysis">3. Analisis Butir Soal</button>
+      <button type="button" class="nav-tab" data-tab="tabInspector">4. Inspektor &amp; Kalibrasi</button>
+    </div>
+  </nav>
+
+  <!-- ==================== TOAST & INPUT NATIVE CAM ==================== -->
+  <div id="toastWrap" class="toast-wrap no-print"></div>
+  <input id="inputNativeCamStudent" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="inputNativeCamKey" type="file" accept="image/*" capture="environment" class="hidden" />
+
+  <!-- ==================== MODAL KONFIRMASI EKSPOR ==================== -->
+  <div id="exportGuardModal" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 style="color:var(--danger);font-size:15px;font-weight:800;margin-bottom:8px;">⚠ Peringatan Keamanan Identitas (Zero-Swap Guard)</h3>
+      <p id="exportGuardMsg" style="font-size:13px;color:#334155;margin-bottom:14px;"></p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="btnCancelExport" type="button" class="btn btn-outline btn-sm">Batal &amp; Periksa</button>
+        <button id="btnConfirmExport" type="button" class="btn btn-danger btn-sm">Tetap Ekspor CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDIT CEPAT 1 KUNCI ==================== -->
+  <div id="quickKeyEditModal" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:320px;text-align:center;">
+      <h3 id="quickKeyEditTitle" style="font-size:14.5px;font-weight:800;margin-bottom:12px;">Koreksi Kunci Soal #1</h3>
+      <div class="btn-row" style="justify-content:center;margin-bottom:12px;">
+        <button type="button" class="btn btn-soft-primary quick-key-pick" data-val="A">A</button>
+        <button type="button" class="btn btn-soft-primary quick-key-pick" data-val="B">B</button>
+        <button type="button" class="btn btn-soft-primary quick-key-pick" data-val="C">C</button>
+        <button type="button" class="btn btn-soft-primary quick-key-pick" data-val="D">D</button>
+        <button type="button" class="btn btn-soft-danger quick-key-pick" data-val="">Kosong</button>
+      </div>
+      <button id="btnCloseQuickKeyModal" type="button" class="btn btn-outline btn-sm">Tutup</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETAIL SISWA PER SOAL (TAB 3) ==================== -->
+  <div id="analysisDetailModal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="analysisModalTitle" style="font-size:14.5px;font-weight:800;color:var(--primary);">Detail Siswa</h3>
+        <button id="btnCloseAnalysisModal" type="button" class="btn btn-outline btn-sm">Tutup ✕</button>
+      </div>
+      <div class="grid-3">
+        <div style="background:var(--emerald-light);padding:9px;border-radius:8px;border:1px solid var(--emerald-border);">
+          <div style="font-size:12px;font-weight:800;color:var(--emerald);margin-bottom:5px;">Benar (<span id="detBenarCount">0</span>)</div>
+          <div id="detBenarList" style="max-height:220px;overflow-y:auto;font-size:11.5px;"></div>
+        </div>
+        <div style="background:var(--danger-light);padding:9px;border-radius:8px;border:1px solid var(--danger-border);">
+          <div style="font-size:12px;font-weight:800;color:var(--danger);margin-bottom:5px;">Salah (<span id="detSalahCount">0</span>)</div>
+          <div id="detSalahList" style="max-height:220px;overflow-y:auto;font-size:11.5px;"></div>
+        </div>
+        <div style="background:var(--surface-alt);padding:9px;border-radius:8px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:5px;">Kosong/Ganda (<span id="detKosongCount">0</span>)</div>
+          <div id="detKosongList" style="max-height:220px;overflow-y:auto;font-size:11.5px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KAMERA LIVE OMR ==================== -->
+  <div id="cameraModal" class="camera-modal no-print">
+    <div class="cam-header">
+      <div class="btn-row">
+        <span id="camTargetBadge" class="badge badge-success">MODE SISWA (ID + PG)</span>
+        <span id="camSessionCount" class="badge" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;">Tersimpan: 0</span>
+      </div>
+      <button id="btnCloseCam" type="button" class="btn btn-danger btn-sm">Tutup ✕</button>
+    </div>
+
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-guide-box"></div>
+      <div id="camStatusPill" class="cam-status-pill">Arahkan kamera tegak lurus ke lembar jawaban</div>
+
+      <!-- Fallback Native jika getUserMedia dibatasi (Google Sites / Iframe) -->
+      <div id="camFallbackBox" class="cam-fallback-box">
+        <div style="font-size:36px;">📷</div>
+        <h3 style="font-size:16px;font-weight:800;">Kamera Live Dibatasi Browser / Iframe</h3>
+        <p style="font-size:12.5px;color:#cbd5e1;max-width:420px;">Gunakan tombol di bawah untuk memotret langsung memakai aplikasi kamera bawaan HP Anda — foto akan langsung dipindai &amp; dinilai otomatis!</p>
+        <button id="btnCamFallbackNative" type="button" class="btn btn-success btn-lg">📱 Kamera HP (Mode Native)</button>
+      </div>
+
+      <!-- Instant Grading Overlay (Khusus Siswa) -->
+      <div id="camInstantOverlay" class="cam-instant-overlay">
+        <div style="max-width:980px;margin:0 auto;" class="grid-2">
+          <!-- Kiri: Gambar Overlay -->
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;overflow:hidden;">
+            <div style="padding:8px 11px;background:#1e293b;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <span>Overlay Bubble-Graph OMR</span>
+              <span id="camDiagBadge" class="badge badge-success">Auto-Deskew</span>
+            </div>
+            <canvas id="camInstantCanvas" style="width:100%;height:auto;display:block;max-height:54vh;object-fit:contain;"></canvas>
+            <div style="padding:8px 11px;background:#1e293b;display:flex;justify-content:space-between;align-items:center;font-size:11px;flex-wrap:wrap;gap:6px;">
+              <span><span style="color:#34d399;">● Benar</span> <span style="color:#f87171;margin-left:6px;">● Salah</span> <span style="color:#60a5fa;margin-left:6px;">◌ Kunci</span> <span style="color:#a78bfa;margin-left:6px;">● ID</span></span>
+              <button id="btnCamOpenCalib" type="button" class="btn btn-soft-primary btn-sm">🎯 Sesuaikan Grid / Inspektor</button>
+            </div>
+          </div>
+
+          <!-- Kanan: Skor, Identitas, Tabel Mini 1..N -->
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+            <div style="background:linear-gradient(135deg,#3730a3,#065f46);padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <div style="font-size:11px;text-transform:uppercase;color:#a7f3d0;font-weight:700;">Nilai Otomatis</div>
+                <div id="camInstantScore" style="font-size:32px;font-weight:900;line-height:1.1;">0.00</div>
+              </div>
+              <div style="text-align:right;font-size:12px;font-weight:700;">
+                <div style="color:#6ee7b7;">Benar: <span id="camInstantCorrect">0</span></div>
+                <div style="color:#fca5a5;">Salah: <span id="camInstantWrong">0</span></div>
+                <div style="color:#fde68a;font-size:11px;">(Kosong: <span id="camInstantBlank">0</span> • Ganda: <span id="camInstantDouble">0</span>)</div>
+              </div>
+            </div>
+
+            <!-- Identitas + Tulisan Tangan -->
+            <div style="background:#1e293b;padding:10px;border-radius:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
+                <span style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Identitas Siswa</span>
+                <span id="camInstantStatusBadge" class="badge badge-warning">BELUM COCOK</span>
+              </div>
+              <div id="camInstantId" class="mono" style="font-size:14px;font-weight:800;color:#93c5fd;">ID: -</div>
+              <div id="camInstantName" style="font-size:14.5px;font-weight:800;color:#ffffff;">-</div>
+              <img id="camHandwrittenImg" alt="Nama Tulisan Tangan" class="hidden" style="margin-top:6px;max-width:100%;max-height:52px;border-radius:4px;border:1px solid #475569;background:#fff;" />
+
+              <div id="camDupAlert" class="hidden" style="margin-top:8px;padding:8px;border-radius:6px;background:rgba(220,38,38,0.25);border:1.5px solid #ef4444;font-size:12px;">
+                <div style="font-weight:800;color:#fecaca;">⚠ DUPLIKAT ID! Siswa ini sudah pernah dinilai.</div>
+                <label class="check-row" style="margin-top:5px;color:#fff;font-size:12px;">
+                  <input id="chkCamOverwriteDup" type="checkbox" /> Timpa nilai lama siswa ini
+                </label>
+              </div>
+
+              <div style="margin-top:8px;">
+                <select id="camAssignMaster" style="background:#0f172a;color:#fff;border-color:#475569;font-size:12px;">
+                  <option value="">-- Pilih / Koreksi Siswa dari Master --</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Tabel Mini Perbandingan Soal 1..N -->
+            <div style="background:#1e293b;border-radius:8px;padding:8px;">
+              <div style="font-size:11px;font-weight:800;color:#93c5fd;margin-bottom:5px;">Perbandingan Soal 1–<span id="camDetailN">40</span> (Kunci vs Siswa):</div>
+              <div style="max-height:150px;overflow-y:auto;border:1px solid #334155;border-radius:6px;">
+                <table style="color:#f8fafc;font-size:11.5px;">
+                  <thead>
+                    <tr style="background:#0f172a;">
+                      <th style="background:#0f172a;color:#94a3b8;padding:4px 6px;">No</th>
+                      <th style="background:#0f172a;color:#94a3b8;padding:4px 6px;">Kunci</th>
+                      <th style="background:#0f172a;color:#94a3b8;padding:4px 6px;">Siswa</th>
+                      <th style="background:#0f172a;color:#94a3b8;padding:4px 6px;">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="camCompareTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:auto;">
+              <button id="btnCamSaveNext" type="button" class="btn btn-success btn-lg" style="flex:1;">✓ Simpan &amp; Scan Berikutnya</button>
+              <button id="btnCamRetake" type="button" class="btn btn-outline btn-lg" style="background:#334155;color:#fff;border-color:#475569;">↺ Foto Ulang</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="camFooter" class="cam-footer">
+      <button id="btnCamSwitch" type="button" class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#334155;">🔄 Ganti</button>
+      <button id="btnCamTorch" type="button" class="btn btn-outline btn-sm hidden" style="background:#1e293b;color:#fde68a;border-color:#334155;">🔦 Senter</button>
+      <label class="check-row" style="color:#cbd5e1;font-size:12px;">
+        <input id="chkCamBeep" type="checkbox" checked /> Beep
+      </label>
+      <button id="btnCamCapture" type="button" class="btn btn-success btn-lg">📸 Jepret &amp; Nilai</button>
+      <button id="btnCamNativeFooter" type="button" class="btn btn-outline btn-sm" style="background:#1e293b;color:#60a5fa;border-color:#334155;">📱 Native HP</button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: INPUT & SCAN ==================== -->
+    <section id="tabInput" class="tab-pane active">
+      <!-- Langkah 1: Kunci Jawaban & Jumlah Soal -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Langkah 1. Kunci Jawaban (Khusus PG, Tanpa ID) &amp; Jumlah Soal</div>
+          <span id="keyStatusBadge" class="badge badge-warning">0 / 40 Terisi</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="numQuestions">Jumlah Soal Diperiksa (1–100)</label>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <input id="numQuestions" type="number" min="1" max="100" value="40" style="width:74px;text-align:center;font-weight:900;color:var(--primary);" />
+                <button type="button" class="btn btn-outline btn-sm q-preset" data-n="20">20</button>
+                <button type="button" class="btn btn-outline btn-sm q-preset" data-n="25">25</button>
+                <button type="button" class="btn btn-outline btn-sm q-preset" data-n="30">30</button>
+                <button type="button" class="btn btn-primary btn-sm q-preset" data-n="40">40</button>
+                <button type="button" class="btn btn-outline btn-sm q-preset" data-n="50">50</button>
+                <button type="button" class="btn btn-outline btn-sm q-preset" data-n="100">100</button>
+              </div>
+
+              <label class="field-label">Input Kunci Jawaban (3 Cara — Semua Bebas ID):</label>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button id="btnUploadKey" type="button" class="btn btn-primary btn-sm">📁 Upload Foto Kunci</button>
+                <input id="inputKeyFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                <button id="btnCamKey" type="button" class="btn btn-soft-primary btn-sm">📷 Kamera Live Kunci</button>
+                <button id="btnNativeKey" type="button" class="btn btn-outline btn-sm">📱 Native HP</button>
+                <button id="btnClearKey" type="button" class="btn btn-soft-danger btn-sm">Kosongkan</button>
+              </div>
+
+              <div class="btn-row" style="margin-bottom:8px;">
+                <input id="quickKeyInput" type="text" placeholder="Atau ketik cepat kunci: A B C D A..." style="flex:1;text-transform:uppercase;" class="mono" />
+                <button id="btnApplyQuickKey" type="button" class="btn btn-outline btn-sm">Terapkan</button>
+              </div>
+
+              <div id="keyFileInfo" style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">Belum ada foto kunci. Mesin Bubble-Graph otomatis mengabaikan wilayah ID &amp; angka nomor soal.</div>
+
+              <label class="field-label">Strip Verifikasi Kunci Instan (Klik nomor untuk ganti huruf):</label>
+              <div id="keyVerificationStrip" class="key-strip"></div>
+            </div>
+
+            <!-- Canvas Mini Pratinjau Kunci -->
+            <div>
+              <label class="field-label">Pratinjau Visual Kunci Jawaban Terbaca</label>
+              <div id="keyPreviewWrap" class="hidden" style="background:#0f172a;border-radius:8px;padding:8px;text-align:center;">
+                <canvas id="keyPreviewCanvas" style="max-width:100%;max-height:260px;border-radius:4px;"></canvas>
+                <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <span id="keyDiagBadge" class="badge badge-success">Bubble-Graph OK</span>
+                  <button id="btnInspectKey" type="button" class="btn btn-soft-primary btn-sm">🎯 Buka di Inspektor / Kalibrasi Kunci</button>
+                </div>
+              </div>
+              <div id="keyPreviewPlaceholder" style="border:1.5px dashed #cbd5e1;border-radius:8px;padding:34px 14px;text-align:center;color:var(--text-muted);font-size:12px;background:var(--surface-alt);">
+                Unggah atau foto Lembar Kunci Jawaban untuk melihat pratinjau lingkaran biru tepat di atas setiap bulatan kunci yang terbaca.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Langkah 2: Master Data Siswa -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Langkah 2. Master Data Siswa (Proteksi Anti-Tertukar ID &amp; Nama)</div>
+          <div class="btn-row">
+            <span id="masterCountBadge" class="badge badge-primary">0 Siswa</span>
+            <button id="btnDownloadMasterTpl" type="button" class="btn btn-outline btn-sm">Template CSV</button>
+            <button id="btnClearMaster" type="button" class="btn btn-soft-danger btn-sm">Kosongkan</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div>
+              <div class="btn-row" style="margin-bottom:7px;">
+                <button id="btnUploadMasterCsv" type="button" class="btn btn-soft-primary btn-sm">📁 Upload CSV / TXT</button>
+                <input id="inputMasterCsv" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
+                <label class="check-row" style="font-size:11.5px;">
+                  <input id="chkIgnoreLeadingZero" type="checkbox" checked /> Abaikan 0 di depan saat cocokkan ID
+                </label>
+              </div>
+              <textarea id="pasteMasterText" rows="3" placeholder="Tempel (Copy-Paste) 2 kolom dari Excel / Google Sheets:&#10;090307	Ervina Septia Putri&#10;090308	Ahmad Fauzi"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                <span class="help-text" style="margin:0;">Pemisah Tab, koma (,), atau titik koma (;).</span>
+                <button id="btnImportMasterText" type="button" class="btn btn-primary btn-sm">Impor Teks</button>
+              </div>
+            </div>
+            <div>
+              <div class="btn-row" style="margin-bottom:7px;">
+                <input id="manualMasterId" type="text" placeholder="Nomor ID" style="width:105px;" />
+                <input id="manualMasterName" type="text" placeholder="Nama Lengkap Siswa" style="flex:1;" />
+                <button id="btnAddMasterManual" type="button" class="btn btn-success btn-sm">+ Tambah</button>
+              </div>
+              <div id="masterListPreview" class="file-list" style="max-height:125px;">
+                <div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12px;">Belum ada data siswa terdaftar.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Langkah 3: Pindai Lembar Jawaban Siswa & Sensitivitas -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Langkah 3. Pindai Lembar Jawaban Siswa (Nomor ID + Jawaban PG)</div>
+          <button id="btnClearStudents" type="button" class="btn btn-soft-danger btn-sm hidden">Hapus Antrean</button>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div>
+              <div class="btn-row" style="margin-bottom:10px;">
+                <button id="btnCamStudent" type="button" class="btn btn-success btn-lg" style="flex:1;">📷 Kamera Live OMR</button>
+                <button id="btnNativeCamStudentBtn" type="button" class="btn btn-soft-primary btn-lg" style="flex:1;">📱 Kamera HP (Native)</button>
+              </div>
+
+              <div id="studentDropzone" class="dropzone">
+                <input id="inputStudentFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+                <div class="dropzone-title">Klik di sini atau Seret &amp; Lepas Banyak Foto LJK Siswa</div>
+                <div class="dropzone-sub">Mendukung PNG, JPG, JPEG, WEBP • Otomatis Auto-Deskew &amp; Baca ID + PG</div>
+              </div>
+
+              <div id="studentFileList" class="file-list hidden"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <label class="field-label" style="margin:0;">Sensitivitas Arsiran Pensil</label>
+                  <span id="sensValBadge" class="badge badge-primary">Cerdas (Delta 14)</span>
+                </div>
+                <div class="btn-row" style="margin-bottom:8px;">
+                  <button type="button" class="btn btn-outline btn-sm sens-preset" data-delta="10">Ultra Tipis</button>
+                  <button type="button" class="btn btn-primary btn-sm sens-preset" data-delta="14">Cerdas (Default)</button>
+                  <button type="button" class="btn btn-outline btn-sm sens-preset" data-delta="20">Standar Ketat</button>
+                </div>
+                <input id="sensSlider" type="range" min="8" max="26" step="1" value="14" />
+                <p class="help-text">Makin kecil nilai Delta, makin sensitif terhadap arsiran tipis/parsial.</p>
+              </div>
+
+              <div>
+                <div class="btn-row">
+                  <button id="btnProcessAll" type="button" class="btn btn-primary btn-lg" style="flex:1;">⚡ Proses &amp; Nilai Semua</button>
+                  <button id="btnReevalAll" type="button" class="btn btn-outline btn-lg">↻ Proses Ulang</button>
+                  <button id="btnResetAll" type="button" class="btn btn-soft-danger btn-lg">Reset</button>
+                </div>
+
+                <div id="progressBox" class="progress-box">
+                  <div class="progress-top">
+                    <span id="progressText">Memproses...</span>
+                    <span id="progressPct" class="mono">0%</span>
+                  </div>
+                  <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HASIL PEMERIKSAAN ==================== -->
+    <section id="tabResults" class="tab-pane">
+      <div id="zeroSwapBanner" class="alert-banner hidden no-print"></div>
+
+      <div class="grid-4 no-print" style="margin-bottom:13px;">
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Peserta</div>
+          <div id="statTotal" class="stat-value">0</div>
+          <div id="statSubQ" class="stat-sub">40 soal diperiksa</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rata-Rata Nilai</div>
+          <div id="statAvg" class="stat-value" style="color:var(--primary);">0.00</div>
+          <div class="stat-sub">Skala 0 – 100</div>
+        </div>
+        <div class="stat-card" style="border-color:var(--emerald-border);">
+          <div class="stat-label" style="color:var(--emerald);">Nilai Tertinggi</div>
+          <div id="statMax" class="stat-value" style="color:var(--emerald);">0.00</div>
+          <div id="statMaxName" class="stat-sub">-</div>
+        </div>
+        <div class="stat-card" style="border-color:var(--danger-border);">
+          <div class="stat-label" style="color:var(--danger);">Nilai Terendah</div>
+          <div id="statMin" class="stat-value" style="color:var(--danger);">0.00</div>
+          <div id="statMinName" class="stat-sub">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header no-print">
+          <div class="btn-row">
+            <input id="searchResults" type="text" placeholder="Cari Nama, Nomor ID, atau File..." style="width:210px;" />
+            <select id="filterStatus" style="width:auto;">
+              <option value="ALL">Semua Status</option>
+              <option value="VERIFIED">Terverifikasi</option>
+              <option value="UNVERIFIED">Belum Cocok</option>
+              <option value="DUPLICATE">Duplikat ID!</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button id="btnExportResultsCsv" type="button" class="btn btn-success btn-sm">⬇ Ekspor CSV Hasil</button>
+            <button id="btnPrintResults" type="button" class="btn btn-outline btn-sm">🖨 Cetak</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table id="resultsTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div id="missingMasterBox" class="hidden no-print" style="margin-top:12px;padding:11px;border-radius:8px;background:var(--warning-light);border:1px solid var(--warning-border);">
+            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">Siswa Master Belum Terdeteksi (<span id="missingMasterCount">0</span>):</div>
+            <div id="missingMasterList" class="btn-row" style="gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ANALISIS BUTIR SOAL ==================== -->
+    <section id="tabAnalysis" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Tabel Analisis Butir Soal (Nomor 1 s/d N)</div>
+          <button id="btnExportAnalysisCsv" type="button" class="btn btn-primary btn-sm">⬇ Ekspor CSV Analisis</button>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table id="analysisTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: INSPEKTOR VISUAL & KALIBRASI ==================== -->
+    <section id="tabInspector" class="tab-pane">
+      <div id="inspectorEmpty" class="card">
+        <div class="card-body" style="text-align:center;padding:34px 16px;color:var(--text-muted);">
+          Belum ada gambar Kunci Jawaban atau Lembar Siswa yang dipindai. Silakan unggah atau foto di <strong>Tab 1: Input &amp; Scan</strong>.
+        </div>
+      </div>
+
+      <div id="inspectorContent" class="inspector-layout hidden">
+        <!-- Kiri: Canvas Interaktif & Kalibrasi Pin Blok -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <select id="inspSheetSelect" style="flex:1;min-width:180px;"></select>
+              <div class="btn-row">
+                <button id="btnInspRotCCW" type="button" class="btn btn-outline btn-sm">↺ 90°</button>
+                <button id="btnInspRotCW" type="button" class="btn btn-outline btn-sm">↻ 90°</button>
+                <button id="btnInspAutoDetect" type="button" class="btn btn-soft-success btn-sm">🎯 Auto-Deteksi Ulang</button>
+              </div>
+            </div>
+            <div class="card-body" style="padding:11px;">
+              <div class="btn-row" style="justify-content:space-between;margin-bottom:8px;">
+                <div class="btn-row" style="font-size:11.5px;">
+                  <span id="inspLegendKey" class="hidden"><span style="color:#4f46e5;font-weight:800;">● Kunci</span> <span style="color:#64748b;margin-left:5px;">○ Kosong (Tanpa ID)</span></span>
+                  <span id="inspLegendStudent"><span style="color:#059669;font-weight:800;">● Benar</span> <span style="color:#dc2626;margin-left:5px;font-weight:800;">● Salah</span> <span style="color:#2563eb;margin-left:5px;font-weight:800;">◌ Kunci</span> <span style="color:#7c3aed;margin-left:5px;font-weight:800;">● ID</span></span>
+                  <span id="inspDiagBadge" class="badge badge-success">-</span>
+                </div>
+                <div class="btn-row">
+                  <select id="inspPinTargetSelect" style="width:auto;padding:5px 8px;font-size:11.5px;">
+                    <option value="none">Mode: Overlay Hasil</option>
+                    <option value="blk:0">Kalibrasi Pin: Blok 1 (1–25)</option>
+                    <option value="blk:1">Kalibrasi Pin: Blok 2 (26–50)</option>
+                    <option value="blk:2">Kalibrasi Pin: Blok 3 (51–75)</option>
+                    <option value="blk:3">Kalibrasi Pin: Blok 4 (76–100)</option>
+                    <option value="id">Kalibrasi Pin: Grid ID (0–9)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="canvas-stage">
+                <canvas id="inspectorCanvas"></canvas>
+                <canvas id="loupeCanvas" width="144" height="144"></canvas>
+              </div>
+              <p class="help-text" style="text-align:center;">Pilih target di dropdown "Kalibrasi Pin" untuk menggeser 4 sudut blok dengan kaca pembesar 2.5x jika foto ekstrem.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanan: Identitas + Transparansi Skor + Tabel Soal 1..N -->
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <!-- Identitas Siswa (Disembunyikan jika Kunci) -->
+          <div id="inspIdentityCard" class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Identitas &amp; Nama Tulisan Tangan</div>
+              <span id="inspStatusBadge" class="badge badge-neutral">-</span>
+            </div>
+            <div class="card-body" style="padding:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+                <div>
+                  <div id="inspIdText" class="mono" style="font-size:14px;font-weight:800;color:var(--primary);">-</div>
+                  <div id="inspNameText" style="font-size:14.5px;font-weight:800;">-</div>
+                </div>
+                <span id="inspScoreText" class="badge badge-success" style="font-size:13px;">Nilai: -</span>
+              </div>
+              <img id="inspHandwrittenImg" alt="Nama Tulisan Tangan" class="hidden" style="max-width:100%;max-height:66px;border:1px solid var(--border);border-radius:6px;background:#fff;margin-bottom:8px;" />
+              <div class="btn-row" style="margin-bottom:7px;">
+                <input id="inspEditIdInput" type="text" placeholder="Koreksi Nomor ID manual..." style="flex:1;" class="mono" />
+                <button id="btnInspSaveId" type="button" class="btn btn-primary btn-sm">Simpan ID</button>
+              </div>
+              <div class="btn-row">
+                <select id="inspAssignMasterSelect" style="flex:1;">
+                  <option value="">-- Pilih dari Master Siswa --</option>
+                </select>
+                <button id="btnInspAssignMaster" type="button" class="btn btn-success btn-sm">Kunci</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Transparansi Skor Soal Aktif -->
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title" id="inspScorePanelTitle">Transparansi Skor Soal #1</div>
+              <span id="inspScorePanelMeta" class="badge badge-primary">-</span>
+            </div>
+            <div class="card-body" style="padding:11px;">
+              <div id="inspScoreBars"></div>
+              <div class="btn-row" style="margin-top:8px;justify-content:space-between;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">Koreksi 1-Klik:</span>
+                <div id="inspQuickFixBtns" class="btn-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rincian Soal 1..N -->
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Daftar Soal 1–<span id="inspDetailN">40</span> (Klik Baris untuk Debug Skor)</div>
+            </div>
+            <div class="card-body" style="padding:9px;">
+              <div class="insp-detail-scroll">
+                <table id="inspDetailTable">
+                  <thead>
+                    <tr>
+                      <th>No</th><th>Terbaca</th><th>Kunci</th><th>Delta A/B/C/D</th><th>Fix</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      const LETTERS = ['A', 'B', 'C', 'D'];
+
+      const state = {
+        numQuestions: 40,
+        minDelta: 14,          // dikontrol slider & preset
+        ignoreLeadingZero: true,
+
+        masterStudents: [],
+        manualKey: Array(100).fill(''),
+        keySheet: null,
+        studentQueue: [],
+        results: [],
+        analysis: [],
+
+        inspTarget: '',
+        inspPinTarget: 'none', // 'none' | 'blk:0'..'blk:3' | 'id'
+        inspQIdx: 0,
+        draggingPin: null,
+        editingKeyIdx: -1,
+        pendingExportFn: null,
+
+        // Camera state
+        camStream: null,
+        camTrack: null,
+        camFacing: 'environment',
+        camTorch: false,
+        camTarget: 'student',
+        camPending: null,
+        camSavedCount: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const getMinAbs = () => Math.max(17, state.minDelta + 9);
+
+      // =========================================================================
+      // 1. UTILITAS: TOAST, BEEP, PROGRESS, DECODE GAMBAR ANTI-GAGAL
+      // =========================================================================
+      function showToast(msg, type = 'info') {
+        const wrap = $('toastWrap');
+        if (!wrap) return;
+        const el = document.createElement('div');
+        el.className = `toast toast-${type}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0'; el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function playBeep(freq = 920, dur = 0.09) {
+        if (!$('chkCamBeep') || !$('chkCamBeep').checked) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = freq; g.gain.value = 0.14;
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, dur * 1000);
+        } catch (e) {}
+      }
+
+      function setProgress(show, text = '', pct = 0) {
+        const box = $('progressBox');
+        if (!show) { box.classList.remove('show'); return; }
+        box.classList.add('show');
+        $('progressText').textContent = text;
+        $('progressPct').textContent = `${Math.round(pct)}%`;
+        $('progressFill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+
+      function decodeImageFile(file) {
+        return new Promise((resolve, reject) => {
+          try {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => resolve({ img });
+              img.onerror = () => {
+                const url = URL.createObjectURL(file);
+                const img2 = new Image();
+                img2.onload = () => { URL.revokeObjectURL(url); resolve({ img: img2 }); };
+                img2.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+                img2.src = url;
+              };
+              img.src = reader.result;
+            };
+            reader.onerror = () => reject(new Error('Gagal membaca file'));
+            reader.readAsDataURL(file);
+          } catch (err) { reject(err); }
+        });
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
+        if (tabId === 'tabInspector') renderInspector();
+      }
+
+      function median(arr) {
+        if (!arr || arr.length === 0) return 0;
+        const s = [...arr].sort((a, b) => a - b);
+        const m = Math.floor(s.length / 2);
+        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) * 0.5;
+      }
+
+      // =========================================================================
+      // 2. MASTER DATA SISWA & NORMALISASI ID
+      // =========================================================================
+      function normId(raw) {
+        const s = String(raw || '').trim();
+        if (!s || s === '-') return '';
+        if (state.ignoreLeadingZero && /^\d+$/.test(s)) return s.replace(/^0+/, '') || '0';
+        return s.toLowerCase();
+      }
+
+      function extractIdFromFileName(name) {
+        const base = String(name || '').replace(/\.[^/.]+$/, '');
+        const m = base.match(/\d+/);
+        return m ? m[0] : '';
+      }
+
+      function parseMasterText(text) {
+        const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const out = [];
+        lines.forEach((line, idx) => {
+          let sep = ',';
+          if (line.includes('\t')) sep = '\t';
+          else if (line.includes(';')) sep = ';';
+          const parts = line.split(sep).map(p => p.replace(/^"|"$/g, '').trim());
+          if (parts.length < 2) return;
+          if (idx === 0 && /^(no|nomor|id|nis)/i.test(parts[0]) && /nama/i.test(parts[1])) return;
+          const id = parts[0], name = parts.slice(1).join(' ').trim();
+          if (id && name) out.push({ id, name });
+        });
+        return out;
+      }
+
+      function mergeMasterStudents(list) {
+        const map = new Map(state.masterStudents.map(s => [normId(s.id), s]));
+        let added = 0;
+        list.forEach(item => {
+          const k = normId(item.id);
+          if (!k) return;
+          if (map.has(k)) { map.get(k).id = item.id; map.get(k).name = item.name; }
+          else { const o = { id: item.id, name: item.name }; state.masterStudents.push(o); map.set(k, o); added++; }
+        });
+        renderMasterUI();
+        if (state.results.length > 0) { reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); }
+        return added;
+      }
+
+      function renderMasterUI() {
+        const n = state.masterStudents.length;
+        $('headerMasterCount').textContent = `${n} Siswa Master`;
+        $('masterCountBadge').textContent = `${n} Siswa`;
+        const box = $('masterListPreview');
+        if (n === 0) {
+          box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12px;">Belum ada data siswa terdaftar.</div>';
+        } else {
+          box.innerHTML = state.masterStudents.map((s, idx) => `
+            <div class="file-item" style="justify-content:space-between;padding:5px 9px;">
+              <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                <span class="mono" style="font-weight:800;color:var(--primary);margin-right:7px;">${s.id}</span>
+                <span style="font-weight:600;">${s.name}</span>
+              </div>
+              <button type="button" data-del-m="${idx}" style="border:none;background:none;color:var(--danger);font-weight:800;cursor:pointer;">✕</button>
+            </div>
+          `).join('');
+          box.querySelectorAll('[data-del-m]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.masterStudents.splice(parseInt(btn.dataset.delM, 10), 1);
+              renderMasterUI();
+              if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
+            });
+          });
+        }
+        const opts = '<option value="">-- Pilih Siswa Master --</option>' +
+          state.masterStudents.map((s, i) => `<option value="${i}">[${s.id}] ${s.name}</option>`).join('');
+        $('inspAssignMasterSelect').innerHTML = opts;
+        $('camAssignMaster').innerHTML = opts;
+      }
+
+      // =========================================================================
+      // 3. DIRECT BUBBLE-GRAPH OMR ENGINE (PURE JS CANVAS)
+      // =========================================================================
+      function createWorkingCanvas(img, rotDeg = 0, skewDeg = 0, maxSide = 1100) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const sc = Math.min(1, maxSide / Math.max(iw, ih));
+        const bw = Math.max(120, Math.round(iw * sc));
+        const bh = Math.max(120, Math.round(ih * sc));
+        const r90 = ((rotDeg % 360) + 360) % 360;
+        const cw = (r90 === 90 || r90 === 270) ? bh : bw;
+        const ch = (r90 === 90 || r90 === 270) ? bw : bh;
+
+        const c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.translate(cw / 2, ch / 2);
+        ctx.rotate(((r90 - skewDeg) * Math.PI) / 180);
+        ctx.drawImage(img, -bw / 2, -bh / 2, bw, bh);
+        return c;
+      }
+
+      function computeGrayAndIntegral(canvas) {
+        const W = canvas.width, H = canvas.height;
+        const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+        const gray = new Uint8Array(W * H);
+        const integ = new Float64Array((W + 1) * (H + 1));
+        for (let y = 0; y < H; y++) {
+          let rowSum = 0;
+          const rOff = y * W, iOff = (y + 1) * (W + 1), pOff = y * (W + 1);
+          for (let x = 0; x < W; x++) {
+            const p = (rOff + x) * 4;
+            const g = (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]) | 0;
+            gray[rOff + x] = g;
+            rowSum += g;
+            integ[iOff + x + 1] = integ[pOff + x + 1] + rowSum;
+          }
+        }
+        return { W, H, gray, integ };
+      }
+
+      // Tahap 1: Deteksi Semua Kandidat Bulatan Nyata (Adaptive Binary + Fast BFS CCL)
+      function detectRealBubbles(W, H, gray, integ) {
+        const rad = Math.max(11, Math.round(W * 0.02));
+        const bin = new Uint8Array(W * H);
+        for (let y = 0; y < H; y++) {
+          const y0 = Math.max(0, y - rad), y1 = Math.min(H - 1, y + rad);
+          const rOff = y * W;
+          const iY1 = (y1 + 1) * (W + 1), iY0 = y0 * (W + 1);
+          for (let x = 0; x < W; x++) {
+            const x0 = Math.max(0, x - rad), x1 = Math.min(W - 1, x + rad);
+            const sum = integ[iY1 + x1 + 1] - integ[iY0 + x1 + 1] - integ[iY1 + x0] + integ[iY0 + x0];
+            const mean = sum / ((x1 - x0 + 1) * (y1 - y0 + 1));
+            if (mean - gray[rOff + x] > 15) bin[rOff + x] = 1;
+          }
+        }
+
+        const vis = new Uint8Array(W * H);
+        const queue = new Int32Array(W * H);
+        const raw = [];
+        const minSize = Math.max(7, W * 0.010);
+        const maxSize = Math.min(90, W * 0.070);
+
+        for (let y = 2; y < H - 2; y++) {
+          for (let x = 2; x < W - 2; x++) {
+            const startIdx = y * W + x;
+            if (!bin[startIdx] || vis[startIdx]) continue;
+            let qh = 0, qt = 0;
+            queue[qt++] = startIdx; vis[startIdx] = 1;
+            let area = 0, minX = x, maxX = x, minY = y, maxY = y;
+            while (qh < qt) {
+              const cur = queue[qh++];
+              const cy = (cur / W) | 0, cx = cur - cy * W;
+              area++;
+              if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+              if (cx > 1) { const n = cur - 1; if (bin[n] && !vis[n]) { vis[n] = 1; queue[qt++] = n; } }
+              if (cx < W - 2) { const n = cur + 1; if (bin[n] && !vis[n]) { vis[n] = 1; queue[qt++] = n; } }
+              if (cy > 1) { const n = cur - W; if (bin[n] && !vis[n]) { vis[n] = 1; queue[qt++] = n; } }
+              if (cy < H - 2) { const n = cur + W; if (bin[n] && !vis[n]) { vis[n] = 1; queue[qt++] = n; } }
+            }
+            const bw = maxX - minX + 1, bh = maxY - minY + 1;
+            if (bw >= minSize && bw <= maxSize && bh >= minSize && bh <= maxSize) {
+              const asp = bw / bh, fill = area / (bw * bh);
+              if (asp >= 0.65 && asp <= 1.50 && fill >= 0.15 && fill <= 0.95) {
+                raw.push({
+                  minX, minY, maxX, maxY, w: bw, h: bh, area,
+                  cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5,
+                  d: (bw + bh) * 0.5
+                });
+              }
+            }
+          }
+        }
+
+        if (raw.length < 12) return { bubbles: raw, D_med: Math.max(16, W * 0.025) };
+
+        // Diameter Modus (bin 2px + jendela geser 3-bin)
+        const maxBin = Math.ceil(maxSize / 2) + 2;
+        const hist = new Int32Array(maxBin);
+        raw.forEach(b => {
+          const bi = Math.min(maxBin - 1, Math.max(0, Math.floor(b.d / 2)));
+          hist[bi]++;
+        });
+        let bestBin = 4, bestCnt = -1;
+        for (let i = 1; i < maxBin - 1; i++) {
+          const s = hist[i - 1] + hist[i] + hist[i + 1];
+          if (s > bestCnt) { bestCnt = s; bestBin = i; }
+        }
+        const D_med = (bestBin + 0.5) * 2;
+
+        // Saring ukuran & rasio aspek ketat
+        const filtered = raw.filter(b =>
+          b.d >= 0.72 * D_med && b.d <= 1.34 * D_med &&
+          (b.w / b.h) >= 0.72 && (b.w / b.h) <= 1.38
+        );
+
+        // Buang komponen bersarang di dalam komponen lain
+        filtered.sort((a, b) => (b.w * b.h) - (a.w * a.h));
+        const bubbles = [];
+        for (let i = 0; i < filtered.length; i++) {
+          const b = filtered[i];
+          let nested = false;
+          for (let j = 0; j < bubbles.length; j++) {
+            const p = bubbles[j];
+            if (b.cx >= p.minX && b.cx <= p.maxX && b.cy >= p.minY && b.cy <= p.maxY) {
+              nested = true; break;
+            }
+          }
+          if (!nested) bubbles.push(b);
+        }
+
+        return { bubbles, D_med };
+      }
+
+      // Tahap 2: Estimasi Sudut Kemiringan (Auto-Deskew)
+      function estimateSkewAngle(bubbles, D_med) {
+        if (bubbles.length < 15) return 0;
+        const angles = [];
+        const minDx = 1.15 * D_med, maxDx = 2.65 * D_med, maxDy = 0.45 * D_med;
+        for (let i = 0; i < bubbles.length; i++) {
+          const a = bubbles[i];
+          let bestB = null, bestDist = 1e9;
+          for (let j = 0; j < bubbles.length; j++) {
+            if (i === j) continue;
+            const b = bubbles[j];
+            const dx = b.cx - a.cx;
+            if (dx < minDx || dx > maxDx) continue;
+            const dy = b.cy - a.cy;
+            if (Math.abs(dy) > maxDy) continue;
+            const dist = dx * dx + dy * dy;
+            if (dist < bestDist) { bestDist = dist; bestB = b; }
+          }
+          if (bestB) angles.push(Math.atan2(bestB.cy - a.cy, bestB.cx - a.cx) * 180 / Math.PI);
+        }
+        if (angles.length < 8) return 0;
+        return median(angles);
+      }
+
+      // Regresi Affine 2D (Least Squares 3x3, 2-pass dengan outlier rejection)
+      function solve3x3(M, v) {
+        const A = M.map((r, i) => [...r, v[i]]);
+        for (let i = 0; i < 3; i++) {
+          let mr = i;
+          for (let k = i + 1; k < 3; k++) if (Math.abs(A[k][i]) > Math.abs(A[mr][i])) mr = k;
+          [A[i], A[mr]] = [A[mr], A[i]];
+          const piv = A[i][i];
+          if (Math.abs(piv) < 1e-9) return null;
+          for (let j = i; j < 4; j++) A[i][j] /= piv;
+          for (let k = 0; k < 3; k++) {
+            if (k === i) continue;
+            const f = A[k][i];
+            for (let j = i; j < 4; j++) A[k][j] -= f * A[i][j];
+          }
+        }
+        return [A[0][3], A[1][3], A[2][3]];
+      }
+
+      function fitAffine2D(samples) {
+        if (samples.length < 3) return null;
+        const doFit = (pts) => {
+          let s1 = 0, sc = 0, sr = 0, scc = 0, scr = 0, srr = 0;
+          let sx = 0, sxc = 0, sxr = 0, sy = 0, syc = 0, syr = 0;
+          for (let i = 0; i < pts.length; i++) {
+            const { c, r, x, y } = pts[i];
+            s1++; sc += c; sr += r; scc += c * c; scr += c * r; srr += r * r;
+            sx += x; sxc += x * c; sxr += x * r;
+            sy += y; syc += y * c; syr += y * r;
+          }
+          const M = [[s1, sc, sr], [sc, scc, scr], [sr, scr, srr]];
+          const ax = solve3x3(M, [sx, sxc, sxr]);
+          const ay = solve3x3(M, [sy, syc, syr]);
+          if (!ax || !ay) return null;
+          return { ax, ay };
+        };
+        const m1 = doFit(samples);
+        if (!m1 || samples.length < 8) return m1;
+        // Pass 2: buang outlier
+        const errs = samples.map(p => Math.hypot(
+          (m1.ax[0] + m1.ax[1] * p.c + m1.ax[2] * p.r) - p.x,
+          (m1.ay[0] + m1.ay[1] * p.c + m1.ay[2] * p.r) - p.y
+        ));
+        const thr = Math.max(4.5, median(errs) * 2.4);
+        const inliers = samples.filter((_, i) => errs[i] <= thr);
+        return inliers.length >= 4 ? (doFit(inliers) || m1) : m1;
+      }
+
+      function evalAffine(model, c, r) {
+        return {
+          x: model.ax[0] + model.ax[1] * c + model.ax[2] * r,
+          y: model.ay[0] + model.ay[1] * c + model.ay[2] * r
+        };
+      }
+
+      function interpQuad(quad, u, v) {
+        const [tl, tr, bl, br] = quad;
+        const xT = tl.x + (tr.x - tl.x) * u, yT = tl.y + (tr.y - tl.y) * u;
+        const xB = bl.x + (br.x - bl.x) * u, yB = bl.y + (br.y - bl.y) * u;
+        return { x: xT + (xB - xT) * v, y: yT + (yB - yT) * v };
+      }
+
+      function snapToNearestBubble(px, py, bubbles, maxDist) {
+        let best = null, bestD2 = maxDist * maxDist;
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          const dx = b.cx - px, dy = b.cy - py, d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) { bestD2 = d2; best = b; }
+        }
+        return best ? { x: best.cx, y: best.cy, snapped: true } : { x: px, y: py, snapped: false };
+      }
+
+      // Kelompokkan bubbles menjadi baris horizontal
+      function groupIntoRows(bubbles, D_med, minPerRow = 3) {
+        const sorted = [...bubbles].sort((a, b) => a.cy - b.cy);
+        const rows = [];
+        const tol = 0.48 * D_med;
+        sorted.forEach(b => {
+          const last = rows[rows.length - 1];
+          if (last && Math.abs(b.cy - last.y) <= tol) {
+            last.items.push(b);
+            last.y = last.items.reduce((s, p) => s + p.cy, 0) / last.items.length;
+          } else {
+            rows.push({ y: b.cy, items: [b] });
+          }
+        });
+        return rows.filter(r => r.items.length >= minPerRow).map(r => {
+          r.items.sort((a, b) => a.cx - b.cx);
+          return r;
+        });
+      }
+
+      // Tahap 3: Pemisahan Otomatis Wilayah ID (Atas) vs Wilayah PG (Bawah)
+      function splitIdAndPgRegions(bubbles, W, D_med) {
+        const rows = groupIntoRows(bubbles, D_med, 3);
+        if (rows.length < 4) return { idRows: [], pgRows: rows, gapY: 0 };
+
+        const gaps = [];
+        for (let i = 1; i < rows.length; i++) gaps.push(rows[i].y - rows[i - 1].y);
+        const stepY = median(gaps) || (D_med * 1.35);
+
+        let splitIdx = -1;
+        for (let i = 1; i < rows.length; i++) {
+          const g = rows[i].y - rows[i - 1].y;
+          if (g > 1.75 * stepY && i <= 12) {
+            // Cek apakah baris-baris di atasnya berada di separuh kiri (pola ID)
+            const upper = rows.slice(0, i);
+            const upperBubbles = upper.flatMap(r => r.items);
+            const leftRatio = upperBubbles.filter(b => b.cx < W * 0.62).length / Math.max(1, upperBubbles.length);
+            if (leftRatio >= 0.78 && upperBubbles.length >= 16) {
+              splitIdx = i;
+              break;
+            }
+          }
+        }
+
+        if (splitIdx > 0) {
+          return {
+            idRows: rows.slice(0, splitIdx),
+            pgRows: rows.slice(splitIdx),
+            gapY: (rows[splitIdx - 1].y + rows[splitIdx].y) * 0.5
+          };
+        }
+        return { idRows: [], pgRows: rows, gapY: 0 };
+      }
+
+      // Tahap 4: Rekonstruksi Grid PG Per-Blok (Quad A-B-C-D + Regresi Affine 2D)
+      function buildPgBlockQuads(pgRows, W, H, D_med) {
+        const quads = [null, null, null, null];
+        if (pgRows.length < 3) {
+          // Fallback proporsional rapi jika gambar sangat rusak
+          const nBlk = Math.max(1, Math.min(4, Math.ceil(state.numQuestions / 25)));
+          const margin = W * 0.12, bw = (W * 0.80) / nBlk;
+          for (let b = 0; b < nBlk; b++) {
+            const xA = margin + b * bw + bw * 0.12, xD = margin + (b + 1) * bw - bw * 0.08;
+            quads[b] = [{ x: xA, y: H * 0.08 }, { x: xD, y: H * 0.08 }, { x: xA, y: H * 0.92 }, { x: xD, y: H * 0.92 }];
+          }
+          return quads;
+        }
+
+        // Hitung pgStepY
+        const rowGaps = [];
+        for (let i = 1; i < pgRows.length; i++) {
+          const g = pgRows[i].y - pgRows[i - 1].y;
+          if (g > 0.7 * D_med && g < 2.6 * D_med) rowGaps.push(g);
+        }
+        const pgStepY = median(rowGaps) || (D_med * 1.4);
+        const yTop = pgRows[0].y;
+
+        // Hitung intraStep (jarak antar opsi A->B->C->D)
+        const dxs = [];
+        pgRows.forEach(row => {
+          for (let i = 1; i < row.items.length; i++) {
+            const dx = row.items[i].cx - row.items[i - 1].cx;
+            if (dx >= 1.15 * D_med && dx <= 2.45 * D_med) dxs.push(dx);
+          }
+        });
+        const intraStep = median(dxs) || (D_med * 1.65);
+        const interGapThr = intraStep * 1.52;
+
+        // Pecah setiap baris menjadi segmen blok (A-B-C-D)
+        const allSegs = [];
+        pgRows.forEach(row => {
+          const rIdx = Math.round((row.y - yTop) / pgStepY);
+          if (rIdx < 0 || rIdx > 24) return;
+          let cur = [row.items[0]];
+          for (let i = 1; i < row.items.length; i++) {
+            const dx = row.items[i].cx - row.items[i - 1].cx;
+            if (dx > interGapThr || cur.length >= 4) {
+              if (cur.length >= 2) allSegs.push({ r: rIdx, items: cur, x0: cur[0].cx });
+              cur = [row.items[i]];
+            } else {
+              cur.push(row.items[i]);
+            }
+          }
+          if (cur.length >= 2) allSegs.push({ r: rIdx, items: cur, x0: cur[0].cx });
+        });
+
+        // Kelompokkan segmen menjadi klaster blok berdasarkan x0
+        const blockClusters = [];
+        const sortedSegs = [...allSegs].sort((a, b) => a.x0 - b.x0);
+        sortedSegs.forEach(seg => {
+          const last = blockClusters[blockClusters.length - 1];
+          if (last && Math.abs(seg.x0 - last.meanX) < intraStep * 2.1) {
+            last.segs.push(seg);
+            last.meanX = last.segs.reduce((s, p) => s + p.x0, 0) / last.segs.length;
+          } else {
+            blockClusters.push({ meanX: seg.x0, segs: [seg] });
+          }
+        });
+
+        const validClusters = blockClusters.filter(c => c.segs.length >= 4).slice(0, 4);
+
+        validClusters.forEach((cl, blkIdx) => {
+          // Estimasi xA blok dari segmen 4-bulatan
+          const fullSegs = cl.segs.filter(s => s.items.length === 4);
+          const refX0 = fullSegs.length >= 3 ? median(fullSegs.map(s => s.items[0].cx)) : cl.meanX;
+          const samples = [];
+          cl.segs.forEach(seg => {
+            seg.items.forEach(b => {
+              const c = Math.round((b.cx - refX0) / intraStep);
+              if (c >= 0 && c <= 3) samples.push({ c, r: seg.r, x: b.cx, y: b.cy });
+            });
+          });
+          const model = fitAffine2D(samples);
+          if (model) {
+            quads[blkIdx] = [
+              evalAffine(model, 0, 0),
+              evalAffine(model, 3, 0),
+              evalAffine(model, 0, 24),
+              evalAffine(model, 3, 24)
+            ];
+          }
+        });
+
+        return quads;
+      }
+
+      // Tahap 5: Rekonstruksi Grid Nomor ID (10x10) — JANGKAR BAWAH ANTI OFF-BY-ONE
+      function buildIdGridQuad(idRows, D_med) {
+        if (!idRows || idRows.length < 4) return null;
+        const rowGaps = [];
+        for (let i = 1; i < idRows.length; i++) {
+          const g = idRows[i].y - idRows[i - 1].y;
+          if (g > 0.7 * D_med && g < 2.2 * D_med) rowGaps.push(g);
+        }
+        const idStepY = median(rowGaps) || (D_med * 1.25);
+
+        // JANGKAR BAWAH: baris bulatan paling bawah di atas celah pemisah PG PASTI angka '9' (r = 9)
+        const yBottom = idRows[idRows.length - 1].y;
+
+        const dxs = [];
+        idRows.forEach(row => {
+          for (let i = 1; i < row.items.length; i++) {
+            const dx = row.items[i].cx - row.items[i - 1].cx;
+            if (dx >= 1.05 * D_med && dx <= 2.3 * D_med) dxs.push(dx);
+          }
+        });
+        const idStepX = median(dxs) || (D_med * 1.45);
+        const xLeft = median(idRows.filter(r => r.items.length >= 8).map(r => r.items[0].cx)) || idRows[0].items[0].cx;
+
+        const samples = [];
+        idRows.forEach(row => {
+          const r = 9 - Math.round((yBottom - row.y) / idStepY);
+          if (r < 0 || r > 9) return;
+          row.items.forEach(b => {
+            const c = Math.round((b.cx - xLeft) / idStepX);
+            if (c >= 0 && c <= 9) samples.push({ c, r, x: b.cx, y: b.cy });
+          });
+        });
+
+        const model = fitAffine2D(samples);
+        if (!model) return null;
+        return [
+          evalAffine(model, 0, 0),
+          evalAffine(model, 9, 0),
+          evalAffine(model, 0, 9),
+          evalAffine(model, 9, 9)
+        ];
+      }
+
+      // Tahap 6: Interior-Only Darkness Scoring (Kebal Bayangan & Garis Cincin)
+      function scoreBubbleInterior(gray, W, H, cx, cy, R) {
+        // 1. Acuan putih kertas lokal: persentil ke-85 di area luar cincin (1.08R .. 1.45R)
+        const r1 = (1.08 * R) * (1.08 * R), r2 = (1.45 * R) * (1.45 * R);
+        const ox0 = Math.max(0, Math.floor(cx - 1.45 * R)), ox1 = Math.min(W - 1, Math.ceil(cx + 1.45 * R));
+        const oy0 = Math.max(0, Math.floor(cy - 1.45 * R)), oy1 = Math.min(H - 1, Math.ceil(cy + 1.45 * R));
+        const hist = new Int32Array(256);
+        let ocnt = 0;
+        for (let y = oy0; y <= oy1; y += 2) {
+          const dy = y - cy, ro = y * W;
+          for (let x = ox0; x <= ox1; x += 2) {
+            const dx = x - cx, d2 = dx * dx + dy * dy;
+            if (d2 >= r1 && d2 <= r2) { hist[gray[ro + x]]++; ocnt++; }
+          }
+        }
+        let paperRef = 230;
+        if (ocnt > 0) {
+          const target = Math.floor(ocnt * 0.85);
+          let acc = 0;
+          for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= target) { paperRef = Math.max(80, v); break; } }
+        }
+
+        // 2. Sampling HANYA inti dalam (innerR = 0.62 * R)
+        const innerR = Math.max(3, 0.62 * R), innerR2 = innerR * innerR;
+        const ix0 = Math.max(0, Math.floor(cx - innerR)), ix1 = Math.min(W - 1, Math.ceil(cx + innerR));
+        const iy0 = Math.max(0, Math.floor(cy - innerR)), iy1 = Math.min(H - 1, Math.ceil(cy + innerR));
+        const drops = [];
+        let sumDrop = 0, darkCnt = 0;
+        for (let y = iy0; y <= iy1; y++) {
+          const dy = y - cy, ro = y * W;
+          for (let x = ix0; x <= ix1; x++) {
+            const dx = x - cx;
+            if (dx * dx + dy * dy <= innerR2) {
+              const drop = Math.max(0, paperRef - gray[ro + x]);
+              drops.push(drop);
+              sumDrop += drop;
+              if (drop > 26) darkCnt++;
+            }
+          }
+        }
+        const n = drops.length;
+        if (n === 0) return { x: cx, y: cy, r: R, fillScore: 0, meanDrop: 0, darkFrac: 0, topHalfDrop: 0 };
+        const meanDrop = sumDrop / n;
+        const darkFrac = darkCnt / n;
+        drops.sort((a, b) => b - a);
+        const topN = Math.max(1, Math.round(n * 0.45));
+        let topSum = 0;
+        for (let i = 0; i < topN; i++) topSum += drops[i];
+        const topHalfDrop = topSum / topN;
+        const fillScore = 0.50 * meanDrop + 0.30 * (darkFrac * 100) + 0.20 * topHalfDrop;
+        return { x: cx, y: cy, r: R, fillScore: Number(fillScore.toFixed(1)), meanDrop, darkFrac, topHalfDrop };
+      }
+
+      // Evaluasi Grid (PG + ID) dari Canvas Kerja & Quads
+      function readGridFromQuads(sheet) {
+        const { W, H, gray, bubbles, D_med, pgQuads, idQuad, isKey, workCanvas } = sheet;
+        const R = D_med * 0.5;
+        const snapRad = 0.38 * D_med;
+        const minDelta = state.minDelta;
+        const minAbs = getMinAbs();
+
+        // 1. Baca Nomor ID (HANYA jika isKey === false dan idQuad tersedia!)
+        let scannedId = '', idGrid = null, nameCropUrl = '';
+        if (!isKey && idQuad) {
+          idGrid = [];
+          for (let col = 0; col < 10; col++) {
+            const opts = [];
+            for (let dig = 0; dig < 10; dig++) {
+              const pred = interpQuad(idQuad, col / 9, dig / 9);
+              const pt = snapToNearestBubble(pred.x, pred.y, bubbles, snapRad);
+              const sc = scoreBubbleInterior(gray, W, H, pt.x, pt.y, R);
+              opts.push({ digit: String(dig), ...sc });
+            }
+            const sortedAsc = opts.map(o => o.fillScore).sort((a, b) => a - b);
+            let sum7 = 0; for (let k = 0; k < 7; k++) sum7 += sortedAsc[k];
+            const colBg = sum7 / 7;
+            opts.forEach(o => { o.delta = Number((o.fillScore - colBg).toFixed(1)); });
+            const byScore = [...opts].sort((a, b) => b.fillScore - a.fillScore);
+            const s0 = byScore[0], s1 = byScore[1];
+            const chosen = (s0.delta >= 16 && s0.fillScore >= 24 && (s0.delta > s1.delta * 1.35 || (s0.fillScore - s1.fillScore) > 10))
+              ? s0.digit : '';
+            if (chosen !== '') scannedId += chosen;
+            idGrid.push({ col, chosen, opts });
+          }
+
+          // Potong area Nama Tulisan Tangan di sebelah kanan grid ID
+          const idRightX = Math.max(idQuad[1].x, idQuad[3].x) + R * 1.5;
+          const idTopY = Math.max(0, Math.min(idQuad[0].y, idQuad[1].y) - R * 3.5);
+          const cropW = Math.max(60, Math.min(W - idRightX - 4, W * 0.44));
+          const cropH = Math.max(40, Math.min(H - idTopY - 4, (idQuad[2].y - idQuad[0].y) * 0.55));
+          if (cropW > 60 && idRightX < W - 40) {
+            const nc = document.createElement('canvas');
+            nc.width = Math.round(cropW); nc.height = Math.round(cropH);
+            nc.getContext('2d').drawImage(workCanvas, idRightX, idTopY, cropW, cropH, 0, 0, nc.width, nc.height);
+            nameCropUrl = nc.toDataURL('image/jpeg', 0.85);
+          }
+        }
+
+        // 2. Baca PG (1..100)
+        const questions = [];
+        for (let q = 0; q < 100; q++) {
+          const blk = Math.floor(q / 25), row = q % 25;
+          const quad = pgQuads[blk];
+          if (!quad) {
+            questions.push({ qNum: q + 1, answer: '', status: 'KOSONG', options: [] });
+            continue;
+          }
+          const options = [];
+          for (let o = 0; o < 4; o++) {
+            const pred = interpQuad(quad, o / 3, row / 24);
+            const pt = snapToNearestBubble(pred.x, pred.y, bubbles, snapRad);
+            const sc = scoreBubbleInterior(gray, W, H, pt.x, pt.y, R);
+            options.push({ letter: LETTERS[o], ...sc });
+          }
+          const sortedAsc = options.map(o => o.fillScore).sort((a, b) => a - b);
+          const rowBg = (sortedAsc[0] + sortedAsc[1]) * 0.5;
+          options.forEach(o => { o.delta = Number((o.fillScore - rowBg).toFixed(1)); });
+
+          const byDelta = [...options].sort((a, b) => b.delta - a.delta);
+          const top1 = byDelta[0], top2 = byDelta[1];
+          const pass1 = top1.delta >= minDelta && top1.fillScore >= minAbs;
+          const pass2 = top2.delta >= minDelta && top2.fillScore >= minAbs;
+
+          let answer = '', status = 'KOSONG';
+          if (pass1) {
+            if (!isKey && pass2) {
+              // Anti salah vonis Ganda akibat bekas hapusan tipis
+              if (top1.delta >= top2.delta * 1.95 && (top1.delta - top2.delta) >= 16) {
+                answer = top1.letter; status = 'TERISI';
+              } else {
+                answer = 'MULTI'; status = 'GANDA';
+              }
+            } else {
+              answer = top1.letter; status = 'TERISI';
+            }
+          }
+          questions.push({ qNum: q + 1, answer, status, options });
+        }
+
+        sheet.scan = { scannedId, idGrid, nameCropUrl, questions };
+      }
+
+      // Pipeline Utama Bubble-Graph V4
+      function buildSheetV4(fileName, img, isKey, forceRot = null) {
+        const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+        const rot = forceRot !== null ? forceRot : (iw > ih * 1.25 ? 90 : 0);
+
+        let workCanvas = createWorkingCanvas(img, rot, 0, 1100);
+        let gi = computeGrayAndIntegral(workCanvas);
+        let det = detectRealBubbles(gi.W, gi.H, gi.gray, gi.integ);
+        let skewAngle = estimateSkewAngle(det.bubbles, det.D_med);
+
+        // Tahap 2: Auto-Deskew jika miring antara 0.35° s/d 18°
+        if (Math.abs(skewAngle) > 0.35 && Math.abs(skewAngle) < 18) {
+          workCanvas = createWorkingCanvas(img, rot, skewAngle, 1100);
+          gi = computeGrayAndIntegral(workCanvas);
+          det = detectRealBubbles(gi.W, gi.H, gi.gray, gi.integ);
+        } else {
+          skewAngle = 0;
+        }
+
+        const { idRows, pgRows } = splitIdAndPgRegions(det.bubbles, gi.W, det.D_med);
+        const pgQuads = buildPgBlockQuads(pgRows, gi.W, gi.H, det.D_med);
+        const idQuad = isKey ? null : buildIdGridQuad(idRows, det.D_med);
+        const blkCount = pgQuads.filter(Boolean).length;
+
+        const sheet = {
+          fileName, img, isKey, rotation: rot, skewAngle,
+          workCanvas, W: gi.W, H: gi.H, gray: gi.gray,
+          bubbles: det.bubbles, D_med: det.D_med,
+          pgQuads, idQuad,
+          diagLabel: `${blkCount} Blok PG • D=${Math.round(det.D_med)}px${skewAngle ? ` • Deskew ${skewAngle.toFixed(1)}°` : ''}`,
+          scan: null,
+          id: '-', name: 'BELUM TERVERIFIKASI', identityStatus: 'UNVERIFIED', manualAssigned: false,
+          correct: 0, wrong: 0, blank: 0, dbl: 0, score: 0
+        };
+        readGridFromQuads(sheet);
+        return sheet;
+      }
+
+      // =========================================================================
+      // 4. ZERO-SWAP GUARD & EVALUASI NILAI STRICT
+      // =========================================================================
+      function reconcileIdentities() {
+        const masterMap = new Map();
+        state.masterStudents.forEach(s => { const k = normId(s.id); if (k) masterMap.set(k, s); });
+
+        state.results.forEach(res => {
+          if (!res.manualAssigned) {
+            const raw = res.scan.scannedId || extractIdFromFileName(res.fileName);
+            const k = normId(raw);
+            if (k && masterMap.has(k)) {
+              const m = masterMap.get(k);
+              res.id = m.id; res.name = m.name; res.identityStatus = 'VERIFIED';
+            } else {
+              res.id = raw || '-'; res.name = 'BELUM TERVERIFIKASI'; res.identityStatus = 'UNVERIFIED';
+            }
+          } else {
+            res.identityStatus = 'VERIFIED';
+          }
+        });
+
+        const counts = new Map();
+        state.results.forEach(res => { const k = normId(res.id); if (k) counts.set(k, (counts.get(k) || 0) + 1); });
+        state.results.forEach(res => { const k = normId(res.id); if (k && counts.get(k) > 1) res.identityStatus = 'DUPLICATE'; });
+      }
+
+      function evaluateAll() {
+        const N = state.numQuestions;
+        let keyedCount = 0;
+        for (let i = 0; i < N; i++) if (LETTERS.includes(state.manualKey[i])) keyedCount++;
+        const denom = keyedCount > 0 ? keyedCount : N;
+
+        state.results.forEach(res => {
+          let c = 0, w = 0, bl = 0, db = 0;
+          for (let i = 0; i < 100; i++) {
+            const q = res.scan.questions[i];
+            if (i < N) {
+              const k = state.manualKey[i] || '';
+              q.keyAnswer = k || '-';
+              if (!q.answer) bl++;
+              else if (q.answer === 'MULTI') db++;
+              if (k && q.answer === k) { q.isCorrect = true; c++; }
+              else { q.isCorrect = false; w++; }
+            } else {
+              q.keyAnswer = '-'; q.isCorrect = null;
+            }
+          }
+          res.correct = c; res.wrong = w; res.blank = bl; res.dbl = db;
+          res.score = denom > 0 ? Number(((c / denom) * 100).toFixed(2)) : 0;
+        });
+
+        const tot = state.results.length;
+        state.analysis = [];
+        for (let i = 0; i < N; i++) {
+          const cnt = { A: 0, B: 0, C: 0, D: 0, OTHER: 0 };
+          let cc = 0, wc = 0;
+          state.results.forEach(r => {
+            const q = r.scan.questions[i];
+            if (LETTERS.includes(q.answer)) cnt[q.answer]++; else cnt.OTHER++;
+            if (q.isCorrect) cc++; else wc++;
+          });
+          const pct = (v) => tot > 0 ? Number(((v / tot) * 100).toFixed(1)) : 0;
+          const pC = pct(cc), pW = pct(wc);
+          state.analysis.push({
+            qNum: i + 1, keyAnswer: state.manualKey[i] || '-',
+            cnt, pcts: { A: pct(cnt.A), B: pct(cnt.B), C: pct(cnt.C), D: pct(cnt.D), OTHER: pct(cnt.OTHER) },
+            pctCorrect: pC, pctWrong: pW,
+            diff: pC >= 70 ? 'Mudah' : (pC >= 30 ? 'Sedang' : 'Sukar')
+          });
+        }
+      }
+
+      // =========================================================================
+      // 5. OVERLAY RENDERER (KUNCI TANPA ID! SISWA DENGAN ID + PG!)
+      // =========================================================================
+      function drawSheetOverlay(canvas, sheet, highlightQ = -1) {
+        const ctx = canvas.getContext('2d');
+        canvas.width = sheet.workCanvas.width;
+        canvas.height = sheet.workCanvas.height;
+        ctx.drawImage(sheet.workCanvas, 0, 0);
+
+        // HANYA gambar kotak & lingkaran ID pada Lembar Siswa (DILARANG KERAS pada Kunci Jawaban!)
+        if (!sheet.isKey && sheet.scan.idGrid && sheet.idQuad) {
+          sheet.scan.idGrid.forEach(col => {
+            col.opts.forEach(o => {
+              ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+              if (col.chosen === o.digit) { ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 3.2; ctx.stroke(); }
+              else { ctx.strokeStyle = 'rgba(124, 58, 237, 0.22)'; ctx.lineWidth = 1; ctx.stroke(); }
+            });
+          });
+          const bx = Math.max(4, sheet.idQuad[0].x - 10);
+          const by = Math.max(4, sheet.idQuad[0].y - sheet.D_med * 2.2);
+          ctx.fillStyle = 'rgba(124, 58, 237, 0.92)';
+          ctx.fillRect(bx, by, 260, 26);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px monospace';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(`ID: ${sheet.scan.scannedId || '(Kosong)'}`, bx + 8, by + 13);
+        }
+
+        const N = state.numQuestions;
+        for (let qIdx = 0; qIdx < N; qIdx++) {
+          const q = sheet.scan.questions[qIdx];
+          if (!q || !q.options || q.options.length === 0) continue;
+
+          if (qIdx === highlightQ) {
+            const f = q.options[0], l = q.options[3];
+            ctx.fillStyle = 'rgba(79, 70, 229, 0.16)';
+            ctx.fillRect(f.x - f.r * 1.4, f.y - f.r * 1.4, (l.x - f.x) + f.r * 2.8, f.r * 2.8);
+          }
+
+          q.options.forEach(opt => {
+            const isChosen = q.answer === opt.letter;
+            const isKeyOpt = !sheet.isKey && q.keyAnswer === opt.letter;
+            if (isChosen) {
+              ctx.beginPath(); ctx.arc(opt.x, opt.y, opt.r * 1.15, 0, Math.PI * 2);
+              ctx.strokeStyle = sheet.isKey ? '#2563eb' : (q.isCorrect ? '#059669' : '#dc2626');
+              ctx.lineWidth = Math.max(2.6, opt.r * 0.25); ctx.stroke();
+            } else if (q.answer === 'MULTI' && opt.delta >= state.minDelta) {
+              ctx.beginPath(); ctx.arc(opt.x, opt.y, opt.r * 1.15, 0, Math.PI * 2);
+              ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.6; ctx.stroke();
+            } else {
+              ctx.beginPath(); ctx.arc(opt.x, opt.y, opt.r * 0.85, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(100,116,139,0.26)'; ctx.lineWidth = 1; ctx.stroke();
+            }
+            if (isKeyOpt && !q.isCorrect) {
+              ctx.save(); ctx.setLineDash([4, 3]);
+              ctx.beginPath(); ctx.arc(opt.x, opt.y, opt.r * 1.38, 0, Math.PI * 2);
+              ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4; ctx.stroke();
+              ctx.restore();
+            }
+          });
+        }
+      }
+
+      // =========================================================================
+      // 6. RENDER UI (KUNCI, ANTREAN, HASIL, ANALISIS, INSPEKTOR)
+      // =========================================================================
+      function renderKeyUI() {
+        const N = state.numQuestions;
+        const strip = $('keyVerificationStrip');
+        strip.innerHTML = '';
+        let filled = 0;
+        for (let i = 0; i < N; i++) {
+          const v = state.manualKey[i] || '';
+          if (LETTERS.includes(v)) filled++;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `key-chip ${v ? '' : 'empty'}`;
+          chip.textContent = `${i + 1}:${v || '?'}`;
+          chip.addEventListener('click', () => {
+            state.editingKeyIdx = i;
+            $('quickKeyEditTitle').textContent = `Koreksi Kunci Soal #${i + 1}`;
+            $('quickKeyEditModal').classList.add('open');
+          });
+          strip.appendChild(chip);
+        }
+        $('keyStatusBadge').textContent = `${filled} / ${N} Terisi`;
+        $('keyStatusBadge').className = `badge ${filled === N ? 'badge-success' : 'badge-warning'}`;
+
+        if (state.keySheet) {
+          $('keyPreviewWrap').classList.remove('hidden');
+          $('keyPreviewPlaceholder').classList.add('hidden');
+          drawSheetOverlay($('keyPreviewCanvas'), state.keySheet, -1);
+          $('keyDiagBadge').textContent = state.keySheet.diagLabel;
+        } else {
+          $('keyPreviewWrap').classList.add('hidden');
+          $('keyPreviewPlaceholder').classList.remove('hidden');
+        }
+      }
+
+      function renderStudentQueue() {
+        const box = $('studentFileList'), btnClr = $('btnClearStudents');
+        if (state.studentQueue.length === 0) { box.classList.add('hidden'); btnClr.classList.add('hidden'); return; }
+        box.classList.remove('hidden'); btnClr.classList.remove('hidden');
+        box.innerHTML = state.studentQueue.map((item, idx) => `
+          <div class="file-item">
+            <img class="file-thumb" src="${item.thumbUrl}" alt="LJK" />
+            <div class="file-meta">
+              <div class="file-name">${idx + 1}. ${item.name}</div>
+              <div class="file-size">${(item.size / 1024).toFixed(0)} KB</div>
+            </div>
+            <span class="badge ${item.status === 'Selesai' ? 'badge-success' : item.status === 'Gagal' ? 'badge-danger' : 'badge-neutral'}">${item.status}</span>
+          </div>
+        `).join('');
+      }
+
+      function getStatusBadge(st) {
+        if (st === 'VERIFIED') return '<span class="badge badge-success">TERVERIFIKASI</span>';
+        if (st === 'DUPLICATE') return '<span class="badge badge-danger">DUPLIKAT ID!</span>';
+        return '<span class="badge badge-warning">BELUM COCOK</span>';
+      }
+
+      function renderResultsAndAnalysis() {
+        $('badgeTabResults').textContent = String(state.results.length);
+        $('statTotal').textContent = String(state.results.length);
+        $('statSubQ').textContent = `${state.numQuestions} soal diperiksa`;
+
+        if (state.results.length > 0) {
+          const avg = state.results.reduce((a, b) => a + b.score, 0) / state.results.length;
+          let maxR = state.results[0], minR = state.results[0];
+          state.results.forEach(r => { if (r.score > maxR.score) maxR = r; if (r.score < minR.score) minR = r; });
+          $('statAvg').textContent = avg.toFixed(2);
+          $('statMax').textContent = maxR.score.toFixed(2);
+          $('statMaxName').textContent = `[${maxR.id}] ${maxR.name}`;
+          $('statMin').textContent = minR.score.toFixed(2);
+          $('statMinName').textContent = `[${minR.id}] ${minR.name}`;
+        } else {
+          $('statAvg').textContent = '0.00';
+          $('statMax').textContent = '0.00'; $('statMaxName').textContent = '-';
+          $('statMin').textContent = '0.00'; $('statMinName').textContent = '-';
+        }
+
+        const dup = state.results.filter(r => r.identityStatus === 'DUPLICATE').length;
+        const unv = state.results.filter(r => r.identityStatus === 'UNVERIFIED').length;
+        const banner = $('zeroSwapBanner');
+        if (dup > 0 || unv > 0) {
+          banner.classList.remove('hidden');
+          banner.className = `alert-banner no-print ${dup > 0 ? 'alert-danger' : 'alert-warning'}`;
+          banner.innerHTML = `<strong>⚠ ZERO-SWAP GUARD:</strong> Ditemukan <b>${dup} Duplikat ID</b> dan <b>${unv} Belum Cocok Master</b>. Verifikasi langsung di tabel atau Tab 4.`;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        renderResultsTable();
+        renderMissingMaster();
+        renderAnalysisTable();
+        populateInspectorSelect();
+      }
+
+      function renderResultsTable() {
+        const N = state.numQuestions;
+        const qTxt = ($('searchResults').value || '').trim().toLowerCase();
+        const fSt = $('filterStatus').value;
+        const thead = $('resultsTable').querySelector('thead');
+        const tbody = $('resultsTable').querySelector('tbody');
+
+        let h = `<tr>
+          <th>No</th><th>Nama File</th><th>Nomor ID</th><th>Nama Siswa</th>
+          <th class="no-print">Status</th><th>Benar</th><th>Salah</th><th>Nilai</th>`;
+        for (let i = 1; i <= N; i++) h += `<th style="text-align:center;">${i}</th>`;
+        h += `<th class="no-print">Aksi</th></tr>`;
+        thead.innerHTML = h;
+
+        tbody.innerHTML = '';
+        let no = 0;
+        state.results.forEach((res, idx) => {
+          if (fSt !== 'ALL' && res.identityStatus !== fSt) return;
+          if (qTxt && !`${res.fileName} ${res.id} ${res.name}`.toLowerCase().includes(qTxt)) return;
+          no++;
+          const tr = document.createElement('tr');
+          if (res.identityStatus === 'DUPLICATE') tr.className = 'row-dup';
+          else if (res.identityStatus === 'UNVERIFIED') tr.className = 'row-unv';
+
+          let nameCell = `<strong>${res.name}</strong>`;
+          if (state.masterStudents.length > 0 && res.identityStatus !== 'VERIFIED') {
+            const opts = state.masterStudents.map((s, mi) => `<option value="${mi}">[${s.id}] ${s.name}</option>`).join('');
+            nameCell = `<div style="min-width:155px;"><strong style="display:block;margin-bottom:3px;">${res.name}</strong><select data-qassign="${idx}" class="no-print" style="padding:4px 6px;font-size:11px;"><option value="">-- Pilih Master --</option>${opts}</select></div>`;
+          }
+
+          let rowHtml = `
+            <td>${no}</td>
+            <td class="mono" style="font-size:11px;">${res.fileName}</td>
+            <td class="mono" style="font-weight:800;color:var(--primary);">${res.id}</td>
+            <td>${nameCell}</td>
+            <td class="no-print">${getStatusBadge(res.identityStatus)}</td>
+            <td style="font-weight:800;color:var(--emerald);text-align:center;">${res.correct}</td>
+            <td style="font-weight:800;color:var(--danger);text-align:center;">${res.wrong}</td>
+            <td style="font-weight:900;text-align:center;">${res.score.toFixed(2)}</td>`;
+
+          for (let i = 0; i < N; i++) {
+            const q = res.scan.questions[i];
+            let cls = 'ans-blk', txt = '-';
+            if (q.answer === 'MULTI') { cls = 'ans-dbl'; txt = 'G'; }
+            else if (q.answer) { cls = q.isCorrect ? 'ans-ok' : 'ans-err'; txt = q.answer; }
+            rowHtml += `<td style="text-align:center;padding:3px;"><span class="ans-pill ${cls}">${txt}</span></td>`;
+          }
+          rowHtml += `<td class="no-print"><div class="btn-row" style="flex-wrap:nowrap;"><button type="button" class="btn btn-soft-primary btn-sm" data-open-insp="${idx}">Inspeksi</button><button type="button" class="btn btn-soft-danger btn-sm" data-del-res="${idx}">✕</button></div></td>`;
+          tr.innerHTML = rowHtml;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('[data-open-insp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.inspTarget = `student:${btn.dataset.openInsp}`;
+            $('inspSheetSelect').value = state.inspTarget;
+            switchTab('tabInspector');
+          });
+        });
+        tbody.querySelectorAll('[data-del-res]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.results.splice(parseInt(btn.dataset.delRes, 10), 1);
+            reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis();
+          });
+        });
+        tbody.querySelectorAll('[data-qassign]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const mi = parseInt(sel.value, 10);
+            if (isNaN(mi)) return;
+            const r = state.results[parseInt(sel.dataset.qassign, 10)], m = state.masterStudents[mi];
+            if (r && m) {
+              r.id = m.id; r.name = m.name; r.manualAssigned = true;
+              reconcileIdentities(); renderResultsAndAnalysis();
+              showToast(`Identitas dikunci: [${m.id}] ${m.name}`, 'success');
+            }
+          });
+        });
+      }
+
+      function renderMissingMaster() {
+        const box = $('missingMasterBox');
+        if (state.masterStudents.length === 0 || state.results.length === 0) { box.classList.add('hidden'); return; }
+        const scanned = new Set(state.results.map(r => normId(r.id)).filter(Boolean));
+        const missing = state.masterStudents.filter(s => !scanned.has(normId(s.id)));
+        if (missing.length === 0) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        $('missingMasterCount').textContent = String(missing.length);
+        $('missingMasterList').innerHTML = missing.map(s => `<span class="badge badge-neutral" style="background:#fff;"><b>${s.id}</b> — ${s.name}</span>`).join('');
+      }
+
+      function renderAnalysisTable() {
+        const thead = $('analysisTable').querySelector('thead');
+        const tbody = $('analysisTable').querySelector('tbody');
+        thead.innerHTML = `<tr>
+          <th>No. Soal</th><th>Kunci</th><th>A</th><th>B</th><th>C</th><th>D</th>
+          <th>Kosong/Ganda</th><th>% Benar</th><th>% Salah</th><th>Kesukaran</th><th>Detail</th>
+        </tr>`;
+        tbody.innerHTML = '';
+        state.analysis.forEach((a, idx) => {
+          const dCls = a.diff === 'Mudah' ? 'badge-success' : a.diff === 'Sedang' ? 'badge-warning' : 'badge-danger';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:800;color:var(--primary);">Soal #${a.qNum}</td>
+            <td><span class="badge badge-primary">${a.keyAnswer}</span></td>
+            <td>${a.cnt.A} (${a.pcts.A}%)</td>
+            <td>${a.cnt.B} (${a.pcts.B}%)</td>
+            <td>${a.cnt.C} (${a.pcts.C}%)</td>
+            <td>${a.cnt.D} (${a.pcts.D}%)</td>
+            <td>${a.cnt.OTHER} (${a.pcts.OTHER}%)</td>
+            <td style="font-weight:800;color:var(--emerald);">${a.pctCorrect}%</td>
+            <td style="font-weight:800;color:var(--danger);">${a.pctWrong}%</td>
+            <td><span class="badge ${dCls}">${a.diff}</span></td>
+            <td><button type="button" class="btn btn-outline btn-sm" data-adet="${idx}">Lihat Siswa</button></td>`;
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('[data-adet]').forEach(btn => {
+          btn.addEventListener('click', () => openAnalysisModal(parseInt(btn.dataset.adet, 10)));
+        });
+      }
+
+      function openAnalysisModal(qIdx) {
+        const a = state.analysis[qIdx]; if (!a) return;
+        $('analysisModalTitle').textContent = `Rincian Siswa — Soal #${a.qNum} (Kunci: ${a.keyAnswer})`;
+        const b = [], s = [], k = [];
+        state.results.forEach(r => {
+          const q = r.scan.questions[qIdx];
+          const item = `<div style="padding:4px 6px;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;justify-content:space-between;"><span><b class="mono">${r.id}</b> — ${r.name}</span><b>${q.answer || '-'}</b></div>`;
+          if (q.isCorrect) b.push(item);
+          else if (!q.answer || q.answer === 'MULTI') k.push(item);
+          else s.push(item);
+        });
+        $('detBenarCount').textContent = String(b.length);
+        $('detSalahCount').textContent = String(s.length);
+        $('detKosongCount').textContent = String(k.length);
+        $('detBenarList').innerHTML = b.join('') || '<span style="color:#94a3b8;">Tidak ada</span>';
+        $('detSalahList').innerHTML = s.join('') || '<span style="color:#94a3b8;">Tidak ada</span>';
+        $('detKosongList').innerHTML = k.join('') || '<span style="color:#94a3b8;">Tidak ada</span>';
+        $('analysisDetailModal').classList.add('open');
+      }
+
+      // =========================================================================
+      // 7. TAB 4: INSPEKTOR VISUAL, DEBUG SKOR & KALIBRASI PIN BLOK + LOUPE 2.5x
+      // =========================================================================
+      function populateInspectorSelect() {
+        const sel = $('inspSheetSelect');
+        sel.innerHTML = '';
+        if (state.keySheet) {
+          const o = document.createElement('option');
+          o.value = 'key'; o.textContent = `[KUNCI JAWABAN] — ${state.keySheet.fileName}`;
+          sel.appendChild(o);
+        }
+        state.results.forEach((r, idx) => {
+          const o = document.createElement('option');
+          o.value = `student:${idx}`; o.textContent = `[${r.id}] ${r.name} — ${r.fileName}`;
+          sel.appendChild(o);
+        });
+        const vals = Array.from(sel.options).map(o => o.value);
+        if (!vals.includes(state.inspTarget) && vals.length > 0) state.inspTarget = vals[0];
+        sel.value = state.inspTarget;
+      }
+
+      function getActiveInspSheet() {
+        if (state.inspTarget === 'key') return state.keySheet;
+        if (state.inspTarget.startsWith('student:')) return state.results[parseInt(state.inspTarget.split(':')[1], 10)] || null;
+        return null;
+      }
+
+      function getTargetQuad(sheet, target) {
+        if (!sheet || target === 'none') return null;
+        if (target === 'id') {
+          if (sheet.isKey) return null;
+          if (!sheet.idQuad) {
+            sheet.idQuad = [
+              { x: sheet.W * 0.12, y: sheet.H * 0.14 }, { x: sheet.W * 0.48, y: sheet.H * 0.14 },
+              { x: sheet.W * 0.12, y: sheet.H * 0.34 }, { x: sheet.W * 0.48, y: sheet.H * 0.34 }
+            ];
+          }
+          return sheet.idQuad;
+        }
+        if (target.startsWith('blk:')) {
+          const b = parseInt(target.split(':')[1], 10);
+          if (!sheet.pgQuads[b]) {
+            const xA = sheet.W * (0.12 + b * 0.21), xD = xA + sheet.W * 0.14;
+            sheet.pgQuads[b] = [
+              { x: xA, y: sheet.H * 0.40 }, { x: xD, y: sheet.H * 0.40 },
+              { x: xA, y: sheet.H * 0.90 }, { x: xD, y: sheet.H * 0.90 }
+            ];
+          }
+          return sheet.pgQuads[b];
+        }
+        return null;
+      }
+
+      function renderInspector() {
+        const sheet = getActiveInspSheet();
+        if (!sheet) {
+          $('inspectorEmpty').classList.remove('hidden');
+          $('inspectorContent').classList.add('hidden');
+          return;
+        }
+        $('inspectorEmpty').classList.add('hidden');
+        $('inspectorContent').classList.remove('hidden');
+
+        const isKey = sheet.isKey;
+        $('inspLegendKey').classList.toggle('hidden', !isKey);
+        $('inspLegendStudent').classList.toggle('hidden', isKey);
+        $('inspDiagBadge').textContent = sheet.diagLabel;
+        $('inspIdentityCard').classList.toggle('hidden', isKey);
+
+        if (!isKey) {
+          $('inspIdText').textContent = `ID: ${sheet.id}`;
+          $('inspNameText').textContent = sheet.name;
+          $('inspStatusBadge').outerHTML = `<span id="inspStatusBadge">${getStatusBadge(sheet.identityStatus)}</span>`;
+          $('inspScoreText').textContent = `Nilai: ${sheet.score.toFixed(2)}`;
+          $('inspEditIdInput').value = sheet.id === '-' ? '' : sheet.id;
+          if (sheet.scan.nameCropUrl) {
+            $('inspHandwrittenImg').src = sheet.scan.nameCropUrl;
+            $('inspHandwrittenImg').classList.remove('hidden');
+          } else {
+            $('inspHandwrittenImg').classList.add('hidden');
+          }
+        }
+
+        const canvas = $('inspectorCanvas'), ctx = canvas.getContext('2d');
+        drawSheetOverlay(canvas, sheet, state.inspQIdx);
+
+        // Gambar 4 pin kalibrasi jika mode kalibrasi aktif
+        const qd = getTargetQuad(sheet, state.inspPinTarget);
+        if (qd) {
+          ctx.save();
+          ctx.strokeStyle = state.inspPinTarget === 'id' ? '#7c3aed' : '#4f46e5';
+          ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(qd[0].x, qd[0].y); ctx.lineTo(qd[1].x, qd[1].y);
+          ctx.lineTo(qd[3].x, qd[3].y); ctx.lineTo(qd[2].x, qd[2].y);
+          ctx.closePath(); ctx.stroke(); ctx.restore();
+
+          const tags = state.inspPinTarget === 'id' ? ['C1-0', 'C10-0', 'C1-9', 'C10-9'] : ['TL', 'TR', 'BL', 'BR'];
+          const pinR = Math.max(15, canvas.width * 0.02);
+          qd.forEach((pt, idx) => {
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, pinR, 0, Math.PI * 2);
+            ctx.fillStyle = state.inspPinTarget === 'id' ? '#7c3aed' : '#4f46e5'; ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = `bold ${Math.round(pinR * 0.56)}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tags[idx], pt.x, pt.y);
+          });
+        }
+
+        renderInspScorePanel(sheet);
+        renderInspDetailTable(sheet);
+      }
+
+      function renderInspScorePanel(sheet) {
+        const qi = Math.max(0, Math.min(state.numQuestions - 1, state.inspQIdx));
+        const q = sheet.scan.questions[qi];
+        if (!q) return;
+        const keyA = state.manualKey[qi] || '-';
+        $('inspScorePanelTitle').textContent = `Transparansi Skor Soal #${q.qNum}`;
+        $('inspScorePanelMeta').textContent = sheet.isKey
+          ? `Kunci Terbaca: ${q.answer || '-'}`
+          : `Terbaca: ${q.answer || '-'} • Kunci: ${keyA}`;
+
+        const bars = $('inspScoreBars');
+        if (!q.options || q.options.length === 0) {
+          bars.innerHTML = '<div class="help-text">Blok soal ini belum terdeteksi pada gambar.</div>';
+        } else {
+          const maxScore = Math.max(60, ...q.options.map(o => o.fillScore));
+          bars.innerHTML = q.options.map(o => {
+            const pct = Math.min(100, Math.round((o.fillScore / maxScore) * 100));
+            const isChosen = q.answer === o.letter;
+            const color = isChosen ? (sheet.isKey ? '#4f46e5' : (q.isCorrect ? '#059669' : '#dc2626')) : '#94a3b8';
+            return `
+              <div class="score-bar-row">
+                <span class="mono" style="width:18px;font-weight:800;">${o.letter}</span>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+                <span class="mono" style="width:92px;text-align:right;font-size:11px;">Skor ${o.fillScore} (Δ${o.delta})</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const qf = $('inspQuickFixBtns');
+        qf.innerHTML = ['A', 'B', 'C', 'D', '-'].map(v =>
+          `<button type="button" class="key-opt-btn ${(q.answer || '-') === v ? 'selected' : ''}" data-qfix="${v}">${v}</button>`
+        ).join('');
+        qf.querySelectorAll('[data-qfix]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.qfix;
+            q.answer = val === '-' ? '' : val;
+            q.status = val === '-' ? 'KOSONG' : 'MANUAL';
+            if (sheet.isKey) { state.manualKey[qi] = q.answer; renderKeyUI(); }
+            if (state.results.length > 0) evaluateAll();
+            renderResultsAndAnalysis(); renderInspector();
+          });
+        });
+      }
+
+      function renderInspDetailTable(sheet) {
+        const N = state.numQuestions, isKey = sheet.isKey;
+        $('inspDetailN').textContent = String(N);
+        const tbody = $('inspDetailTable').querySelector('tbody');
+        tbody.innerHTML = '';
+        for (let i = 0; i < N; i++) {
+          const q = sheet.scan.questions[i];
+          const tr = document.createElement('tr');
+          tr.className = `insp-detail-row ${i === state.inspQIdx ? 'active-q' : ''}`;
+          const dStr = (q.options && q.options.length === 4)
+            ? q.options.map(o => `${Math.round(o.delta)}`).join('/')
+            : '-';
+          const ansBadge = q.answer === 'MULTI'
+            ? '<span class="ans-pill ans-dbl">G</span>'
+            : (q.answer
+                ? `<span class="ans-pill ${isKey ? 'badge-primary' : (q.isCorrect ? 'ans-ok' : 'ans-err')}">${q.answer}</span>`
+                : '<span class="ans-pill ans-blk">-</span>');
+
+          tr.innerHTML = `
+            <td style="font-weight:800;">${q.qNum}</td>
+            <td>${ansBadge}</td>
+            <td style="font-weight:700;color:var(--primary);">${state.manualKey[i] || '-'}</td>
+            <td class="mono" style="font-size:11px;">${dStr}</td>
+            <td><button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;min-height:24px;font-size:11px;">Debug</button></td>`;
+          tr.addEventListener('click', () => {
+            state.inspQIdx = i; renderInspector();
+          });
+          tbody.appendChild(tr);
+        }
+      }
+
+      function drawLoupe(srcCanvas, imgPt, relX, relY) {
+        const loupe = $('loupeCanvas'), lctx = loupe.getContext('2d');
+        const lw = loupe.width, lh = loupe.height, src = lw / 2.5;
+        lctx.fillStyle = '#ffffff'; lctx.fillRect(0, 0, lw, lh);
+        lctx.drawImage(srcCanvas, imgPt.x - src / 2, imgPt.y - src / 2, src, src, 0, 0, lw, lh);
+        lctx.strokeStyle = '#dc2626'; lctx.lineWidth = 1.5;
+        lctx.beginPath();
+        lctx.moveTo(lw / 2 - 14, lh / 2); lctx.lineTo(lw / 2 + 14, lh / 2);
+        lctx.moveTo(lw / 2, lh / 2 - 14); lctx.lineTo(lw / 2, lh / 2 + 14);
+        lctx.stroke();
+        loupe.style.left = `${Math.max(8, Math.min($('inspectorCanvas').clientWidth - lw - 8, relX - lw / 2))}px`;
+        loupe.style.top = `${relY > lh + 20 ? relY - lh - 20 : relY + 24}px`;
+        loupe.style.display = 'block';
+      }
+
+      // =========================================================================
+      // 8. KAMERA LIVE OMR + FALLBACK NATIVE HP
+      // =========================================================================
+      function stopCamStream() {
+        if (state.camStream) { state.camStream.getTracks().forEach(t => t.stop()); state.camStream = null; state.camTrack = null; }
+        $('camVideo').srcObject = null; state.camTorch = false;
+      }
+
+      async function startCamStream() {
+        stopCamStream();
+        $('camFallbackBox').classList.remove('show');
+        $('btnCamTorch').classList.add('hidden');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $('camFallbackBox').classList.add('show'); return;
+        }
+        try {
+          let stream;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: state.camFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+              audio: false
+            });
+          } catch (e1) {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+          state.camStream = stream;
+          state.camTrack = stream.getVideoTracks()[0];
+          $('camVideo').srcObject = stream;
+          await $('camVideo').play();
+          const caps = state.camTrack.getCapabilities ? state.camTrack.getCapabilities() : {};
+          if (caps.torch) $('btnCamTorch').classList.remove('hidden');
+          $('camStatusPill').textContent = state.camTarget === 'key'
+            ? `Arahkan ke Area PG Kunci (Soal 1–${state.numQuestions}) — Tanpa ID`
+            : 'Arahkan ke Lembar Siswa (ID + PG) — Pencahayaan Merata';
+        } catch (err) {
+          $('camFallbackBox').classList.add('show');
+        }
+      }
+
+      function openCamera(target = 'student') {
+        state.camTarget = target;
+        state.camPending = null;
+        $('camTargetBadge').textContent = target === 'key' ? 'MODE KUNCI (HANYA PG)' : 'MODE SISWA (ID + PG)';
+        $('camTargetBadge').className = target === 'key' ? 'badge badge-primary' : 'badge badge-success';
+        $('camInstantOverlay').classList.remove('show');
+        $('camFooter').classList.remove('hidden');
+        $('cameraModal').classList.add('open');
+        startCamStream();
+      }
+
+      function closeCamera() { stopCamStream(); $('cameraModal').classList.remove('open'); }
+
+      function captureFromLiveVideo() {
+        const v = $('camVideo');
+        if (!v.videoWidth) { showToast('Kamera belum siap.', 'warning'); return; }
+        playBeep(960, 0.09);
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        const img = new Image();
+        img.onload = () => processCameraImage(img, `Cam_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.jpg`);
+        img.src = c.toDataURL('image/jpeg', 0.92);
+      }
+
+      function applyScannedKey(sheet, label) {
+        state.keySheet = sheet;
+        let filled = 0;
+        for (let i = 0; i < state.numQuestions; i++) {
+          const ans = sheet.scan.questions[i] ? sheet.scan.questions[i].answer : '';
+          state.manualKey[i] = LETTERS.includes(ans) ? ans : '';
+          if (state.manualKey[i]) filled++;
+        }
+        $('keyFileInfo').textContent = `Kunci: ${label} • ${sheet.diagLabel} (${filled}/${state.numQuestions} terbaca)`;
+        renderKeyUI();
+        if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
+        else { state.inspTarget = 'key'; populateInspectorSelect(); }
+      }
+
+      function processCameraImage(img, label) {
+        try {
+          const isKey = state.camTarget === 'key';
+          const sheet = buildSheetV4(label, img, isKey);
+          if (isKey) {
+            applyScannedKey(sheet, label);
+            closeCamera();
+            showToast('Kunci Jawaban berhasil dipindai! Cek Strip Verifikasi & Pratinjau.', 'success');
+            return;
+          }
+
+          // Evaluasi instan siswa terhadap Kunci Jawaban
+          const N = state.numQuestions;
+          let keyedCount = 0;
+          for (let i = 0; i < N; i++) if (LETTERS.includes(state.manualKey[i])) keyedCount++;
+          const denom = keyedCount > 0 ? keyedCount : N;
+
+          let c = 0, w = 0, bl = 0, db = 0;
+          for (let i = 0; i < N; i++) {
+            const q = sheet.scan.questions[i];
+            const k = state.manualKey[i] || '';
+            q.keyAnswer = k || '-';
+            if (!q.answer) bl++; else if (q.answer === 'MULTI') db++;
+            if (k && q.answer === k) { q.isCorrect = true; c++; }
+            else { q.isCorrect = false; w++; }
+          }
+          sheet.correct = c; sheet.wrong = w; sheet.blank = bl; sheet.dbl = db;
+          sheet.score = denom > 0 ? Number(((c / denom) * 100).toFixed(2)) : 0;
+
+          const kId = normId(sheet.scan.scannedId);
+          const found = kId ? state.masterStudents.find(m => normId(m.id) === kId) : null;
+          if (found) { sheet.id = found.id; sheet.name = found.name; sheet.identityStatus = 'VERIFIED'; }
+          else { sheet.id = sheet.scan.scannedId || '-'; sheet.name = 'BELUM TERVERIFIKASI'; sheet.identityStatus = 'UNVERIFIED'; }
+
+          state.camPending = sheet;
+          renderCamInstant(sheet);
+        } catch (err) {
+          showToast('Gagal memproses foto: ' + err.message, 'error');
+        }
+      }
+
+      function renderCamInstant(sheet) {
+        $('camInstantOverlay').classList.add('show');
+        $('camFooter').classList.add('hidden');
+        drawSheetOverlay($('camInstantCanvas'), sheet, -1);
+
+        $('camDiagBadge').textContent = sheet.diagLabel;
+        $('camInstantScore').textContent = sheet.score.toFixed(2);
+        $('camInstantCorrect').textContent = String(sheet.correct);
+        $('camInstantWrong').textContent = String(sheet.wrong);
+        $('camInstantBlank').textContent = String(sheet.blank);
+        $('camInstantDouble').textContent = String(sheet.dbl);
+        $('camInstantId').textContent = `ID: ${sheet.id}`;
+        $('camInstantName').textContent = sheet.name;
+
+        if (sheet.scan.nameCropUrl) {
+          $('camHandwrittenImg').src = sheet.scan.nameCropUrl;
+          $('camHandwrittenImg').classList.remove('hidden');
+        } else {
+          $('camHandwrittenImg').classList.add('hidden');
+        }
+
+        const kId = normId(sheet.id);
+        const dupIdx = kId ? state.results.findIndex(r => normId(r.id) === kId) : -1;
+        $('chkCamOverwriteDup').checked = false;
+        if (dupIdx >= 0) {
+          $('camDupAlert').classList.remove('hidden');
+          $('camInstantStatusBadge').className = 'badge badge-danger';
+          $('camInstantStatusBadge').textContent = 'DUPLIKAT ID!';
+        } else {
+          $('camDupAlert').classList.add('hidden');
+          $('camInstantStatusBadge').className = sheet.identityStatus === 'VERIFIED' ? 'badge badge-success' : 'badge badge-warning';
+          $('camInstantStatusBadge').textContent = sheet.identityStatus === 'VERIFIED' ? 'TERVERIFIKASI' : 'BELUM COCOK';
+        }
+
+        const N = state.numQuestions;
+        $('camDetailN').textContent = String(N);
+        let rows = '';
+        for (let i = 0; i < N; i++) {
+          const q = sheet.scan.questions[i];
+          const stBadge = q.isCorrect
+            ? '<span style="color:#34d399;font-weight:800;">✓ BENAR</span>'
+            : `<span style="color:#f87171;font-weight:800;">✗ ${q.answer === 'MULTI' ? 'GANDA' : (!q.answer ? 'KOSONG' : 'SALAH')}</span>`;
+          rows += `<tr style="border-bottom:1px solid #334155;">
+            <td style="padding:3px 6px;font-weight:700;">${q.qNum}</td>
+            <td style="padding:3px 6px;color:#93c5fd;font-weight:800;">${q.keyAnswer}</td>
+            <td style="padding:3px 6px;font-weight:800;">${q.answer || '-'}</td>
+            <td style="padding:3px 6px;">${stBadge}</td>
+          </tr>`;
+        }
+        $('camCompareTbody').innerHTML = rows;
+      }
+
+      // =========================================================================
+      // 9. EVENT LISTENERS
+      // =========================================================================
+      document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      function setNumQ(val) {
+        let n = parseInt(val, 10);
+        if (isNaN(n) || n < 1) n = 1;
+        if (n > 100) n = 100;
+        state.numQuestions = n;
+        $('numQuestions').value = String(n);
+        document.querySelectorAll('.q-preset').forEach(b => {
+          b.className = `btn btn-sm q-preset ${parseInt(b.dataset.n, 10) === n ? 'btn-primary' : 'btn-outline'}`;
+        });
+        renderKeyUI();
+        if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
+      }
+      $('numQuestions').addEventListener('change', () => setNumQ($('numQuestions').value));
+      document.querySelectorAll('.q-preset').forEach(b => b.addEventListener('click', () => setNumQ(b.dataset.n)));
+
+      function updateSensitivity(delta) {
+        state.minDelta = parseInt(delta, 10) || 14;
+        $('sensSlider').value = String(state.minDelta);
+        const lbl = state.minDelta <= 11 ? 'Ultra Tipis' : (state.minDelta <= 16 ? 'Cerdas' : 'Standar Ketat');
+        $('sensValBadge').textContent = `${lbl} (Delta ${state.minDelta})`;
+        document.querySelectorAll('.sens-preset').forEach(b => {
+          b.className = `btn btn-sm sens-preset ${parseInt(b.dataset.delta, 10) === state.minDelta ? 'btn-primary' : 'btn-outline'}`;
+        });
+      }
+      $('sensSlider').addEventListener('input', () => updateSensitivity($('sensSlider').value));
+      document.querySelectorAll('.sens-preset').forEach(b => b.addEventListener('click', () => updateSensitivity(b.dataset.delta)));
+
+      function reevalAllSheets() {
+        if (state.keySheet) {
+          readGridFromQuads(state.keySheet);
+          applyScannedKey(state.keySheet, state.keySheet.fileName);
+        }
+        state.results.forEach(r => readGridFromQuads(r));
+        reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); renderInspector();
+        showToast('Semua lembar berhasil diproses ulang dengan sensitivitas terbaru.', 'info');
+      }
+      $('btnReevalAll').addEventListener('click', reevalAllSheets);
+
+      $('chkIgnoreLeadingZero').addEventListener('change', () => {
+        state.ignoreLeadingZero = $('chkIgnoreLeadingZero').checked;
+        if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
+      });
+
+      // Master Data
+      $('btnUploadMasterCsv').addEventListener('click', () => $('inputMasterCsv').click());
+      $('inputMasterCsv').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const list = parseMasterText(r.result);
+          const added = mergeMasterStudents(list);
+          showToast(`Master CSV dimuat: ${list.length} baris (${added} baru).`, 'success');
+          $('inputMasterCsv').value = '';
+        };
+        r.readAsText(f);
+      });
+      $('btnImportMasterText').addEventListener('click', () => {
+        const list = parseMasterText($('pasteMasterText').value);
+        if (list.length === 0) { showToast('Format teks tidak valid.', 'warning'); return; }
+        const added = mergeMasterStudents(list);
+        $('pasteMasterText').value = '';
+        showToast(`Impor ${list.length} siswa berhasil (${added} baru).`, 'success');
+      });
+      $('btnAddMasterManual').addEventListener('click', () => {
+        const id = $('manualMasterId').value.trim(), name = $('manualMasterName').value.trim();
+        if (!id || !name) { showToast('Isi Nomor ID dan Nama Siswa.', 'warning'); return; }
+        mergeMasterStudents([{ id, name }]);
+        $('manualMasterId').value = ''; $('manualMasterName').value = '';
+      });
+      $('btnClearMaster').addEventListener('click', () => {
+        state.masterStudents = []; renderMasterUI();
+        if (state.results.length > 0) { reconcileIdentities(); renderResultsAndAnalysis(); }
+      });
+      $('btnDownloadMasterTpl').addEventListener('click', () => {
+        downloadCsv('Template_Master_Siswa.csv', [['Nomor_ID', 'Nama_Siswa'], ['090307', 'Ervina Septia Putri'], ['090308', 'Ahmad Fauzi']]);
+      });
+
+      // Kunci Jawaban
+      $('btnUploadKey').addEventListener('click', () => $('inputKeyFile').click());
+      $('inputKeyFile').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        $('inputKeyFile').value = '';
+        try {
+          setProgress(true, 'Memindai Foto Kunci Jawaban (Bubble-Graph PG, Tanpa ID)...', 50);
+          const { img } = await decodeImageFile(f);
+          const sheet = buildSheetV4(f.name, img, true);
+          applyScannedKey(sheet, f.name);
+          setProgress(false);
+          showToast('Foto Kunci Jawaban berhasil dipindai!', 'success');
+        } catch (err) { setProgress(false); showToast('Gagal memproses foto kunci.', 'error'); }
+      });
+      $('btnInspectKey').addEventListener('click', () => { state.inspTarget = 'key'; switchTab('tabInspector'); });
+      $('btnApplyQuickKey').addEventListener('click', () => {
+        const raw = ($('quickKeyInput').value || '').toUpperCase().replace(/[^ABCD-]/g, '');
+        if (!raw) { showToast('Masukkan huruf A, B, C, atau D.', 'warning'); return; }
+        for (let i = 0; i < Math.min(100, raw.length); i++) state.manualKey[i] = raw[i] === '-' ? '' : raw[i];
+        renderKeyUI();
+        if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
+        showToast(`${Math.min(100, raw.length)} kunci jawaban diterapkan.`, 'success');
+      });
+      $('btnClearKey').addEventListener('click', () => {
+        state.keySheet = null; state.manualKey = Array(100).fill('');
+        $('quickKeyInput').value = ''; $('keyFileInfo').textContent = 'Belum ada foto kunci.';
+        renderKeyUI(); if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
+      });
+
+      document.querySelectorAll('.quick-key-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.editingKeyIdx >= 0) {
+            state.manualKey[state.editingKeyIdx] = btn.dataset.val;
+            renderKeyUI();
+            if (state.results.length > 0) { evaluateAll(); renderResultsAndAnalysis(); }
+          }
+          $('quickKeyEditModal').classList.remove('open');
+        });
+      });
+      $('btnCloseQuickKeyModal').addEventListener('click', () => $('quickKeyEditModal').classList.remove('open'));
+
+      // Upload Batch Siswa
+      function addStudentFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+        if (files.length === 0) { showToast('Pilih file gambar (PNG, JPG, WEBP).', 'warning'); return; }
+        files.forEach(f => state.studentQueue.push({ file: f, name: f.name, size: f.size, thumbUrl: URL.createObjectURL(f), status: 'Menunggu' }));
+        renderStudentQueue();
+        showToast(`${files.length} lembar jawaban siswa ditambahkan.`, 'info');
+      }
+      $('studentDropzone').addEventListener('click', () => $('inputStudentFiles').click());
+      $('inputStudentFiles').addEventListener('change', (e) => { addStudentFiles(e.target.files); $('inputStudentFiles').value = ''; });
+      $('studentDropzone').addEventListener('dragover', (e) => { e.preventDefault(); $('studentDropzone').classList.add('drag-over'); });
+      $('studentDropzone').addEventListener('dragleave', () => $('studentDropzone').classList.remove('drag-over'));
+      $('studentDropzone').addEventListener('drop', (e) => { e.preventDefault(); $('studentDropzone').classList.remove('drag-over'); addStudentFiles(e.dataTransfer.files); });
+      $('btnClearStudents').addEventListener('click', () => {
+        state.studentQueue.forEach(i => URL.revokeObjectURL(i.thumbUrl));
+        state.studentQueue = []; renderStudentQueue();
+      });
+
+      $('btnProcessAll').addEventListener('click', async () => {
+        if (state.studentQueue.length === 0) { showToast('Unggah minimal 1 foto LJK Siswa terlebih dahulu.', 'warning'); return; }
+        state.results = [];
+        for (let i = 0; i < state.studentQueue.length; i++) {
+          const item = state.studentQueue[i];
+          item.status = 'Memindai...'; renderStudentQueue();
+          setProgress(true, `Memindai ${item.name} (${i + 1}/${state.studentQueue.length})...`, ((i + 1) / state.studentQueue.length) * 100);
+          await new Promise(r => setTimeout(r, 20));
+          try {
+            const { img } = await decodeImageFile(item.file);
+            state.results.push(buildSheetV4(item.name, img, false));
+            item.status = 'Selesai';
+          } catch (err) { item.status = 'Gagal'; showToast(`Gagal memindai ${item.name}`, 'error'); }
+          renderStudentQueue();
+        }
+        reconcileIdentities(); evaluateAll(); setProgress(false);
+        renderResultsAndAnalysis(); switchTab('tabResults');
+        showToast(`Selesai menilai ${state.results.length} lembar jawaban!`, 'success');
+      });
+
+      $('btnResetAll').addEventListener('click', () => {
+        state.keySheet = null; state.manualKey = Array(100).fill('');
+        state.studentQueue.forEach(i => URL.revokeObjectURL(i.thumbUrl));
+        state.studentQueue = []; state.results = []; state.analysis = [];
+        $('keyFileInfo').textContent = 'Belum ada foto kunci.'; $('quickKeyInput').value = '';
+        renderKeyUI(); renderStudentQueue(); renderResultsAndAnalysis();
+        showToast('Semua data berhasil direset.', 'info');
+      });
+
+      // Filter, Ekspor & Modal
+      $('searchResults').addEventListener('input', renderResultsTable);
+      $('filterStatus').addEventListener('change', renderResultsTable);
+      $('btnCloseAnalysisModal').addEventListener('click', () => $('analysisDetailModal').classList.remove('open'));
+
+      function downloadCsv(filename, rows) {
+        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }
+
+      function doExportResults() {
+        const N = state.numQuestions;
+        const head = ['Nama File', 'Nomor ID', 'Nama Siswa', 'Status', 'Jumlah Benar', 'Jumlah Salah', 'Nilai'];
+        for (let i = 1; i <= N; i++) head.push(`No_${i}`);
+        const rows = [head];
+        state.results.forEach(r => {
+          const safeId = /^\d+$/.test(r.id) ? `="${r.id}"` : r.id;
+          const row = [r.fileName, safeId, r.name, r.identityStatus, r.correct, r.wrong, r.score.toFixed(2)];
+          for (let i = 0; i < N; i++) row.push(r.scan.questions[i].answer || '-');
+          rows.push(row);
+        });
+        downloadCsv('SmartScan_V4_Hasil_Pemeriksaan.csv', rows);
+        showToast('CSV Hasil Pemeriksaan berhasil diunduh.', 'success');
+      }
+
+      $('btnExportResultsCsv').addEventListener('click', () => {
+        if (state.results.length === 0) { showToast('Belum ada data hasil.', 'warning'); return; }
+        const dup = state.results.filter(r => r.identityStatus === 'DUPLICATE').length;
+        const unv = state.results.filter(r => r.identityStatus === 'UNVERIFIED').length;
+        if (dup > 0 || unv > 0) {
+          state.pendingExportFn = doExportResults;
+          $('exportGuardMsg').innerHTML = `Masih ada <b>${dup} Duplikat ID</b> dan <b>${unv} Belum Cocok Master</b>. Yakin tetap ingin mengekspor CSV sekarang?`;
+          $('exportGuardModal').classList.add('open');
+        } else doExportResults();
+      });
+      $('btnCancelExport').addEventListener('click', () => { state.pendingExportFn = null; $('exportGuardModal').classList.remove('open'); });
+      $('btnConfirmExport').addEventListener('click', () => {
+        $('exportGuardModal').classList.remove('open');
+        if (state.pendingExportFn) { const fn = state.pendingExportFn; state.pendingExportFn = null; fn(); }
+      });
+      $('btnPrintResults').addEventListener('click', () => window.print());
+      $('btnExportAnalysisCsv').addEventListener('click', () => {
+        if (state.analysis.length === 0) { showToast('Belum ada data analisis.', 'warning'); return; }
+        const rows = [['No_Soal', 'Kunci', 'A', '%A', 'B', '%B', 'C', '%C', 'D', '%D', 'Kosong/Ganda', '%Benar', '%Salah', 'Kesukaran']];
+        state.analysis.forEach(a => rows.push([a.qNum, a.keyAnswer, a.cnt.A, `${a.pcts.A}%`, a.cnt.B, `${a.pcts.B}%`, a.cnt.C, `${a.pcts.C}%`, a.cnt.D, `${a.pcts.D}%`, a.cnt.OTHER, `${a.pctCorrect}%`, `${a.pctWrong}%`, a.diff]));
+        downloadCsv('SmartScan_V4_Analisis_Butir_Soal.csv', rows);
+      });
+
+      // Tab 4 Inspektor Events
+      $('inspSheetSelect').addEventListener('change', () => { state.inspTarget = $('inspSheetSelect').value; renderInspector(); });
+      $('inspPinTargetSelect').addEventListener('change', () => { state.inspPinTarget = $('inspPinTargetSelect').value; renderInspector(); });
+
+      function redetectInspSheet(deltaRot) {
+        const s = getActiveInspSheet(); if (!s) return;
+        const nextRot = ((s.rotation + deltaRot) % 360 + 360) % 360;
+        const fresh = buildSheetV4(s.fileName, s.img, s.isKey, nextRot);
+        Object.assign(s, fresh);
+        if (s.isKey) applyScannedKey(s, s.fileName);
+        reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); renderInspector();
+      }
+      $('btnInspRotCCW').addEventListener('click', () => redetectInspSheet(-90));
+      $('btnInspRotCW').addEventListener('click', () => redetectInspSheet(90));
+      $('btnInspAutoDetect').addEventListener('click', () => redetectInspSheet(0));
+
+      $('btnInspSaveId').addEventListener('click', () => {
+        const s = getActiveInspSheet(); if (!s || s.isKey) return;
+        const newId = $('inspEditIdInput').value.trim(), k = normId(newId);
+        const found = k ? state.masterStudents.find(m => normId(m.id) === k) : null;
+        s.id = found ? found.id : (newId || '-');
+        s.name = found ? found.name : 'BELUM TERVERIFIKASI';
+        s.manualAssigned = !!found;
+        reconcileIdentities(); renderResultsAndAnalysis(); renderInspector();
+        showToast('Nomor ID diperbarui.', 'success');
+      });
+      $('btnInspAssignMaster').addEventListener('click', () => {
+        const s = getActiveInspSheet(), mi = parseInt($('inspAssignMasterSelect').value, 10);
+        if (!s || s.isKey || isNaN(mi)) return;
+        const m = state.masterStudents[mi];
+        s.id = m.id; s.name = m.name; s.manualAssigned = true;
+        reconcileIdentities(); renderResultsAndAnalysis(); renderInspector();
+        showToast(`Identitas dikunci: [${m.id}] ${m.name}`, 'success');
+      });
+
+      // Pointer Drag untuk Pin Kalibrasi + Kaca Pembesar 2.5x
+      function getCanvasPt(e) {
+        const c = $('inspectorCanvas'), rect = c.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (c.width / rect.width),
+          y: (e.clientY - rect.top) * (c.height / rect.height),
+          relX: e.clientX - rect.left, relY: e.clientY - rect.top
+        };
+      }
+      $('inspectorCanvas').addEventListener('pointerdown', (e) => {
+        const s = getActiveInspSheet(); if (!s) return;
+        const qd = getTargetQuad(s, state.inspPinTarget); if (!qd) return;
+        const pt = getCanvasPt(e), hitR = Math.max(28, $('inspectorCanvas').width * 0.04);
+        for (let i = 0; i < 4; i++) {
+          if (Math.hypot(qd[i].x - pt.x, qd[i].y - pt.y) <= hitR) {
+            state.draggingPin = { qd, idx: i };
+            $('inspectorCanvas').setPointerCapture(e.pointerId);
+            drawLoupe(s.workCanvas, qd[i], pt.relX, pt.relY);
+            return;
+          }
+        }
+      });
+      $('inspectorCanvas').addEventListener('pointermove', (e) => {
+        if (!state.draggingPin) return;
+        const s = getActiveInspSheet(); if (!s) return;
+        const pt = getCanvasPt(e), p = state.draggingPin.qd[state.draggingPin.idx];
+        p.x = Math.max(0, Math.min(s.workCanvas.width, pt.x));
+        p.y = Math.max(0, Math.min(s.workCanvas.height, pt.y));
+        drawLoupe(s.workCanvas, p, pt.relX, pt.relY);
+        renderInspector();
+      });
+      $('inspectorCanvas').addEventListener('pointerup', () => {
+        if (!state.draggingPin) return;
+        state.draggingPin = null;
+        $('loupeCanvas').style.display = 'none';
+        const s = getActiveInspSheet(); if (!s) return;
+        readGridFromQuads(s);
+        if (s.isKey) applyScannedKey(s, s.fileName);
+        reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis(); renderInspector();
+      });
+
+      // Kamera Events
+      $('btnHeaderCamStudent').addEventListener('click', () => openCamera('student'));
+      $('btnCamStudent').addEventListener('click', () => openCamera('student'));
+      $('btnCamKey').addEventListener('click', () => openCamera('key'));
+      $('btnCloseCam').addEventListener('click', closeCamera);
+      $('btnCamSwitch').addEventListener('click', () => {
+        state.camFacing = state.camFacing === 'environment' ? 'user' : 'environment'; startCamStream();
+      });
+      $('btnCamTorch').addEventListener('click', async () => {
+        if (!state.camTrack) return;
+        state.camTorch = !state.camTorch;
+        try { await state.camTrack.applyConstraints({ advanced: [{ torch: state.camTorch }] }); }
+        catch (e) { showToast('Senter tidak didukung perangkat ini.', 'warning'); }
+      });
+      $('btnCamCapture').addEventListener('click', captureFromLiveVideo);
+
+      // Native Cam Fallback
+      const triggerNative = () => (state.camTarget === 'key' ? $('inputNativeCamKey') : $('inputNativeCamStudent')).click();
+      $('btnNativeCamStudentBtn').addEventListener('click', () => { state.camTarget = 'student'; $('inputNativeCamStudent').click(); });
+      $('btnNativeKey').addEventListener('click', () => { state.camTarget = 'key'; $('inputNativeCamKey').click(); });
+      $('btnCamFallbackNative').addEventListener('click', triggerNative);
+      $('btnCamNativeFooter').addEventListener('click', triggerNative);
+
+      async function onNativeCamFile(file, target) {
+        if (!file) return;
+        state.camTarget = target;
+        try {
+          const { img } = await decodeImageFile(file);
+          if (target === 'student') { $('cameraModal').classList.add('open'); stopCamStream(); }
+          processCameraImage(img, file.name || `KameraHP_${Date.now()}.jpg`);
+        } catch (err) { showToast('Gagal membaca foto kamera HP.', 'error'); }
+      }
+      $('inputNativeCamStudent').addEventListener('change', (e) => { onNativeCamFile(e.target.files[0], 'student'); e.target.value = ''; });
+      $('inputNativeCamKey').addEventListener('change', (e) => { onNativeCamFile(e.target.files[0], 'key'); e.target.value = ''; });
+
+      $('camAssignMaster').addEventListener('change', () => {
+        const mi = parseInt($('camAssignMaster').value, 10);
+        if (!state.camPending || isNaN(mi)) return;
+        const m = state.masterStudents[mi];
+        state.camPending.id = m.id; state.camPending.name = m.name;
+        state.camPending.identityStatus = 'VERIFIED'; state.camPending.manualAssigned = true;
+        renderCamInstant(state.camPending);
+      });
+      $('btnCamOpenCalib').addEventListener('click', () => {
+        if (!state.camPending) return;
+        state.results.push(state.camPending);
+        const idx = state.results.length - 1;
+        state.camPending = null;
+        reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis();
+        closeCamera();
+        state.inspTarget = `student:${idx}`;
+        switchTab('tabInspector');
+      });
+      $('btnCamSaveNext').addEventListener('click', () => {
+        const s = state.camPending; if (!s) return;
+        const k = normId(s.id);
+        const dupIdx = k ? state.results.findIndex(r => normId(r.id) === k) : -1;
+        if (dupIdx >= 0 && $('chkCamOverwriteDup').checked) state.results[dupIdx] = s;
+        else state.results.push(s);
+        state.camSavedCount++;
+        $('camSessionCount').textContent = `Tersimpan: ${state.camSavedCount}`;
+        reconcileIdentities(); evaluateAll(); renderResultsAndAnalysis();
+        state.camPending = null;
+        $('camInstantOverlay').classList.remove('show');
+        $('camFooter').classList.remove('hidden');
+        showToast(`Nilai [${s.id}] ${s.name} (${s.score.toFixed(1)}) tersimpan!`, 'success');
+      });
+      $('btnCamRetake').addEventListener('click', () => {
+        state.camPending = null;
+        $('camInstantOverlay').classList.remove('show');
+        $('camFooter').classList.remove('hidden');
+        if (!state.camStream) startCamStream();
+      });
+
+      // Inisialisasi Awal
+      renderKeyUI();
+      renderMasterUI();
+    });
+  </script>
+</body>
+</html>
