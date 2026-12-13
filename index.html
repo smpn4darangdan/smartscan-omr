@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartScan OMR &amp; Essay Pro V13 — Mesin Bubble-Lattice Auto-Lock</title>
+  <title>SmartScan OMR &amp; Essay Pro V14 — Auto-Essay &amp; OMR</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -66,7 +66,7 @@
       padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
       background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.22);
     }
-    .pill-v13 { background: #34d399; border-color: #6ee7b7; color: #022c22; }
+    .pill-v14 { background: #34d399; border-color: #6ee7b7; color: #022c22; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     /* Buttons (touch target >= 40-44px where primary) */
@@ -206,6 +206,8 @@
     @media (max-width: 640px) { .essay-points-grid { grid-template-columns: 1fr; } }
     .pt-box-ok { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 7px; font-size: 11px; color: #065f46; }
     .pt-box-miss { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 7px; font-size: 11px; color: #92400e; }
+    .policy-panel { background: #f5f3ff; border: 1.5px solid #c4b5fd; border-radius: 12px; padding: 11px; margin-bottom: 12px; }
+    .mismatch-banner { background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
 
     /* Block Selector Pills */
     .block-pill-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; margin-bottom: 10px; }
@@ -285,11 +287,11 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo">V13</div>
+        <div class="brand-logo">V14</div>
         <div>
           <h1 class="brand-title">
             SmartScan OMR &amp; Essay Pro
-            <span class="pill pill-v13">V13 Bubble-Lattice</span>
+            <span class="pill pill-v14">V14 Auto-Essay</span>
           </h1>
           <div class="brand-sub">
             <span class="pill">🔒 Data Lokal Perangkat Ini</span>
@@ -487,35 +489,70 @@
             <div id="essayKeyImportStatus" class="hidden" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--primary);"></div>
           </div>
 
-          <div class="row-flex" style="margin-bottom:10px;">
-            <label style="font-size:12px;font-weight:700;">Jumlah Soal:</label>
-            <input id="numEssayQuestions" type="number" min="1" max="20" value="5" class="input" style="width:68px;padding:6px;min-height:34px;" />
-            <button id="btnAddEssayQ" class="btn btn-sm">+ Soal</button>
-            <button id="btnClearEssayKey" class="btn btn-danger-soft btn-sm">Kosongkan</button>
+          <!-- Panel Aturan Penilaian Otomatis Essay V14 -->
+          <div class="policy-panel">
+            <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
+              <b style="font-size:12.5px;color:#5b21b6;">⚙️ Aturan Penilaian Otomatis Essay (V14)</b>
+              <button id="btnRecalcAllEssays" class="btn btn-purple btn-xs">🔄 Hitung Ulang Skor Semua Siswa</button>
+            </div>
+            <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Skor Minimal Jika Menjawab (Mengacu Soal):</label>
+                <select id="essayMinAttemptSelect" class="input" style="padding:7px 9px;min-height:36px;">
+                  <option value="1" selected>1 poin — Disarankan (Minimal ada usaha menjawab)</option>
+                  <option value="0.5">0,5 poin</option>
+                  <option value="1.5">1,5 poin</option>
+                  <option value="2">2 poin</option>
+                  <option value="0">0 — Ketat murni persentase kesamaan</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Pembulatan Skor Otomatis:</label>
+                <select id="essayRoundStepSelect" class="input" style="padding:7px 9px;min-height:36px;">
+                  <option value="0.5" selected>Kelipatan 0,5 (0; 0,5; 1; 1,5; ...)</option>
+                  <option value="1">Bilangan Bulat (0; 1; 2; 3; 4)</option>
+                </select>
+              </div>
+            </div>
+            <div id="essayPolicyPreview" style="font-size:11.5px;font-weight:700;color:#4c1d95;background:#fff;border:1px solid #ddd6fe;border-radius:8px;padding:7px 9px;"></div>
           </div>
+
+          <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
+            <div class="row-flex">
+              <label style="font-size:12px;font-weight:700;">Jumlah Soal:</label>
+              <input id="numEssayQuestions" type="number" min="1" max="20" value="5" class="input" style="width:68px;padding:6px;min-height:34px;" />
+            </div>
+            <div class="row-flex">
+              <button id="btnAddEssayQ" class="btn btn-xs btn-primary">+ Soal</button>
+              <button id="btnClearEssayKey" class="btn btn-xs btn-danger-soft">Reset</button>
+            </div>
+          </div>
+
           <div class="field">
-            <label>Mata Pelajaran / Topik (opsional):</label>
-            <input id="essaySubjectInput" type="text" class="input" placeholder="Contoh: IPS Kelas 9 / SBDP Kelas VIII" />
+            <label>Mata Pelajaran / Topik (opsional, membantu konteks AI):</label>
+            <input id="essaySubjectInput" type="text" class="input" placeholder="Contoh: Seni Budaya Kelas 8 - Menggambar & Musik Tradisional" />
           </div>
-          <div id="essayRubricList" style="max-height:420px;overflow-y:auto;"></div>
+
+          <div id="essayRubricList" style="max-height:380px;overflow-y:auto;padding-right:2px;"></div>
         </div>
 
         <div class="card">
           <div class="card-head">
             <div>
               <h2 class="card-title">2. Pindai Lembar Essay Multi-Halaman</h2>
-              <p class="card-desc">Kirim 1–6 foto tulisan tangan, sketsa/diagram, &amp; tabel sekaligus per siswa.</p>
+              <p class="card-desc">Kirim 1–6 foto tulisan tangan, gambar/sketsa, dan tabel sekaligus untuk 1 siswa.</p>
             </div>
             <span id="essayQueueCount" class="badge badge-purple">0 / 6 Foto</span>
           </div>
 
           <div class="field">
-            <label>Pilih Siswa dari Master:</label>
+            <label>Pilih Siswa dari Master (Proteksi Anti-Tertukar):</label>
             <div class="row-flex">
               <select id="essayStudentSelect" class="input" style="flex:1;"></select>
               <button id="btnEssayNextStudent" class="btn btn-sm">Siswa Berikutnya ➔</button>
             </div>
           </div>
+
           <div class="row-flex" style="margin-bottom:10px;">
             <input id="essayManualId" type="text" class="input" placeholder="ID Manual..." style="width:120px;" />
             <input id="essayManualName" type="text" class="input" placeholder="Nama Manual..." style="flex:1;" />
@@ -531,7 +568,7 @@
 
           <div id="essayPagesGrid" class="thumb-grid" style="margin-bottom:10px;"></div>
           <button id="btnRunEssayAi" class="btn btn-purple" style="width:100%;">
-            🤖 Nilai Essay &amp; Hitung Persentase Kesamaan (AI Vision)
+            🤖 Nilai Essay Otomatis &amp; Hitung Kesamaan (AI Vision)
           </button>
           <div id="essayAiProgress" class="hidden" style="margin-top:8px;padding:10px;background:#ede9fe;color:#5b21b6;border-radius:10px;font-size:12px;font-weight:700;">
             ⏳ AI sedang membaca tulisan tangan, gambar/sketsa, dan tabel...
@@ -542,6 +579,9 @@
               <div class="stat-card" style="padding:9px;"><div class="stat-label">Skor Mentah</div><div id="esSumRaw" class="stat-val" style="color:var(--purple);font-size:18px;">0 / 20</div></div>
               <div class="stat-card" style="padding:9px;"><div class="stat-label">Skala 100</div><div id="esSumNorm" class="stat-val" style="font-size:18px;">0.00</div></div>
               <div class="stat-card" style="padding:9px;"><div class="stat-label">Kesamaan</div><div id="esSumSim" class="stat-val" style="font-size:18px;">0%</div></div>
+            </div>
+            <div id="essayMismatchBanner" class="mismatch-banner hidden">
+              ⚠️ Peringatan: Tulisan siswa cukup panjang namun kesamaan rata-rata sangat rendah (&lt;20%). Periksa apakah Kunci Essay di atas sudah sesuai kelas/mapel siswa ini.
             </div>
             <div id="essayResultHeaderText" style="font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
             <div id="essayResultItems"></div>
@@ -954,8 +994,8 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const $ = (id) => document.getElementById(id);
-      const STORAGE_KEY = 'smartscan_v13_state';
-      const AI_KEY_STORAGE = 'smartscan_v13_ai';
+      const STORAGE_KEY = 'smartscan_v14_state';
+      const AI_KEY_STORAGE = 'smartscan_v14_ai';
       const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
       const SENS_PRESETS = {
@@ -982,6 +1022,7 @@
         numEssayQuestions: 5,
         essaySubject: '',
         essayRubric: [1, 2, 3, 4, 5].map(no => ({ no, keyText: '', rubricText: '', maxScore: 4 })),
+        essayPolicy: { minAttemptScore: 1, roundStep: 0.5 },
         essayQueue: [],
         essayResults: {},
         parsedWordPasteRows: [],
@@ -1122,15 +1163,15 @@
             weightPg: state.weightPg, weightEssay: state.weightEssay, kktp: state.kktp,
             keyAnswers: state.keyAnswers, masterStudents: state.masterStudents, savedResults,
             numEssayQuestions: state.numEssayQuestions, essaySubject: state.essaySubject,
-            essayRubric: state.essayRubric, essayResults: state.essayResults
+            essayRubric: state.essayRubric, essayPolicy: state.essayPolicy, essayResults: state.essayResults
           }));
         } catch (e) {}
       }
 
       function loadLocalState() {
         try {
-          // Non-destructive migration of AI key from V5..V12
-          const aiKeys = [AI_KEY_STORAGE, 'smartscan_omr_v12_ai', 'smartscan_omr_v11_ai', 'smartscan_omr_v10_ai', 'smartscan_omr_v9_ai', 'smartscan_omr_v8_ai', 'smartscan_omr_v7_ai', 'smartscan_omr_v6_ai'];
+          // Non-destructive migration of AI key from V5..V13
+          const aiKeys = [AI_KEY_STORAGE, 'smartscan_v13_ai', 'smartscan_omr_v12_ai', 'smartscan_omr_v11_ai', 'smartscan_omr_v10_ai', 'smartscan_omr_v9_ai', 'smartscan_omr_v8_ai', 'smartscan_omr_v7_ai', 'smartscan_omr_v6_ai'];
           for (const k of aiKeys) {
             const rawAi = localStorage.getItem(k);
             if (rawAi) {
@@ -1141,8 +1182,8 @@
               break;
             }
           }
-          // Non-destructive migration of State / Master Siswa from V5..V12
-          const stKeys = [STORAGE_KEY, 'smartscan_omr_v12_state', 'smartscan_omr_v11_state', 'smartscan_omr_v10_state', 'smartscan_omr_v9_state', 'smartscan_omr_v8_state', 'smartscan_omr_v7_state', 'smartscan_omr_v6_state', 'smartscan_omr_v5_state'];
+          // Non-destructive migration of State / Master Siswa from V5..V13
+          const stKeys = [STORAGE_KEY, 'smartscan_v13_state', 'smartscan_omr_v12_state', 'smartscan_omr_v11_state', 'smartscan_omr_v10_state', 'smartscan_omr_v9_state', 'smartscan_omr_v8_state', 'smartscan_omr_v7_state', 'smartscan_omr_v6_state', 'smartscan_omr_v5_state'];
           for (const k of stKeys) {
             const raw = localStorage.getItem(k);
             if (!raw) continue;
@@ -1174,6 +1215,12 @@
             if (d.numEssayQuestions) state.numEssayQuestions = d.numEssayQuestions;
             if (typeof d.essaySubject === 'string') state.essaySubject = d.essaySubject;
             if (Array.isArray(d.essayRubric) && d.essayRubric.length) state.essayRubric = d.essayRubric;
+            if (d.essayPolicy && typeof d.essayPolicy === 'object') {
+              state.essayPolicy = {
+                minAttemptScore: typeof d.essayPolicy.minAttemptScore === 'number' ? d.essayPolicy.minAttemptScore : 1,
+                roundStep: Number(d.essayPolicy.roundStep) === 1 ? 1 : 0.5
+              };
+            }
             if (d.essayResults && typeof d.essayResults === 'object') state.essayResults = d.essayResults;
             break;
           }
@@ -1200,709 +1247,1049 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
       // =========================================================================
-      // 2. DIRECT BUBBLE-LATTICE AUTO-LOCK OMR ENGINE (V13)
+      // 2. MESIN DIRECT BUBBLE-LATTICE AUTO-LOCK OMR (V13)
       // =========================================================================
-      function buildIntegralGray(ctx, W, H) {
-        const data = ctx.getImageData(0, 0, W, H).data;
-        const gray = new Uint8Array(W * H);
-        const integ = new Float64Array((W + 1) * (H + 1));
-        for (let y = 0; y < H; y++) {
+      function buildGrayAndIntegral(canvas) {
+        const w = canvas.width, h = canvas.height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const gray = new Uint8Array(w * h);
+        const integral = new Float64Array((w + 1) * (h + 1));
+        for (let y = 0; y < h; y++) {
           let rowSum = 0;
-          for (let x = 0; x < W; x++) {
-            const idx = (y * W + x) * 4;
-            const g = (data[idx] * 0.299 + data[idx + 1] * 0.587 + data[idx + 2] * 0.114) | 0;
-            gray[y * W + x] = g;
+          const rowOff = y * w;
+          const intRow = (y + 1) * (w + 1);
+          const prevRow = y * (w + 1);
+          for (let x = 0; x < w; x++) {
+            const p = (rowOff + x) * 4;
+            const g = (imgData[p] * 77 + imgData[p + 1] * 150 + imgData[p + 2] * 29) >> 8;
+            gray[rowOff + x] = g;
             rowSum += g;
-            integ[(y + 1) * (W + 1) + (x + 1)] = integ[y * (W + 1) + (x + 1)] + rowSum;
+            integral[intRow + x + 1] = integral[prevRow + x + 1] + rowSum;
           }
         }
-        return { gray, integ, W, H };
+        return { w, h, gray, integral };
       }
 
-      function rectMean(integ, W, H, x1, y1, x2, y2) {
-        const ax = Math.max(0, Math.min(W, x1 | 0));
-        const ay = Math.max(0, Math.min(H, y1 | 0));
-        const bx = Math.max(ax + 1, Math.min(W, x2 | 0));
-        const by = Math.max(ay + 1, Math.min(H, y2 | 0));
-        const s = W + 1;
-        return (integ[by * s + bx] - integ[ay * s + bx] - integ[by * s + ax] + integ[ay * s + ax]) / ((bx - ax) * (by - ay));
+      function boxMean(integral, w, h, x0, y0, x1, y1) {
+        const ax = Math.max(0, Math.min(w, Math.floor(x0)));
+        const ay = Math.max(0, Math.min(h, Math.floor(y0)));
+        const bx = Math.max(ax + 1, Math.min(w, Math.ceil(x1)));
+        const by = Math.max(ay + 1, Math.min(h, Math.ceil(y1)));
+        const s = w + 1;
+        const sum = integral[by * s + bx] - integral[ay * s + bx] - integral[by * s + ax] + integral[ay * s + ax];
+        return sum / ((bx - ax) * (by - ay));
       }
 
-      function median(arr) {
-        if (!arr.length) return 0;
-        const s = [...arr].sort((a, b) => a - b);
-        const m = s.length >> 1;
-        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-      }
-
-      // Fast CCL + Modal Bubble Diameter D
-      function detectBubbleCandidates(metrics) {
-        const { gray, integ, W, H } = metrics;
-        const winR = Math.max(12, Math.round(Math.min(W, H) * 0.025));
-        const bin = new Uint8Array(W * H);
-        for (let y = 0; y < H; y++) {
-          for (let x = 0; x < W; x++) {
-            const loc = rectMean(integ, W, H, x - winR, y - winR, x + winR, y + winR);
-            if (gray[y * W + x] < loc - 12) bin[y * W + x] = 1;
+      function detectBubbleCandidates(gray, integral, w, h) {
+        const bin = new Uint8Array(w * h);
+        const rad = Math.max(12, Math.round(Math.min(w, h) * 0.022));
+        for (let y = 2; y < h - 2; y++) {
+          const y0 = Math.max(0, y - rad), y1 = Math.min(h, y + rad);
+          for (let x = 2; x < w - 2; x++) {
+            const idx = y * w + x;
+            const g = gray[idx];
+            if (g > 188) continue;
+            const x0 = Math.max(0, x - rad), x1 = Math.min(w, x + rad);
+            const lm = boxMean(integral, w, h, x0, y0, x1, y1);
+            if (g < lm - 14) bin[idx] = 1;
           }
         }
 
-        const visited = new Uint8Array(W * H);
-        const qx = new Int32Array(W * H), qy = new Int32Array(W * H);
-        const minDim = Math.max(5, Math.floor(W * 0.011));
-        const maxDim = Math.ceil(W * 0.042);
-        const raw = [];
+        const visited = new Uint8Array(w * h);
+        const minD = Math.max(7, Math.round(w * 0.009));
+        const maxD = Math.max(26, Math.round(w * 0.044));
+        const qx = new Int32Array(w * h);
+        const qy = new Int32Array(w * h);
+        const cands = [];
 
-        for (let y = 2; y < H - 2; y++) {
-          for (let x = 2; x < W - 2; x++) {
-            const p = y * W + x;
-            if (!bin[p] || visited[p]) continue;
+        for (let y = 4; y < h - 4; y++) {
+          for (let x = 4; x < w - 4; x++) {
+            const start = y * w + x;
+            if (!bin[start] || visited[start]) continue;
             let head = 0, tail = 0;
-            qx[tail] = x; qy[tail] = y; tail++; visited[p] = 1;
-            let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+            qx[tail] = x; qy[tail] = y; tail++;
+            visited[start] = 1;
+            let minX = x, maxX = x, minY = y, maxY = y, area = 0, sumX = 0, sumY = 0;
             while (head < tail) {
               const cx = qx[head], cy = qy[head]; head++;
-              area++;
+              area++; sumX += cx; sumY += cy;
               if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
               if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+              if (area > maxD * maxD * 2) continue;
               const nbs = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
               for (let k = 0; k < 4; k++) {
                 const nx = nbs[k][0], ny = nbs[k][1];
-                if (nx >= 1 && nx < W - 1 && ny >= 1 && ny < H - 1) {
-                  const np = ny * W + nx;
-                  if (bin[np] && !visited[np]) { visited[np] = 1; qx[tail] = nx; qy[tail] = ny; tail++; }
+                if (nx <= 1 || nx >= w - 1 || ny <= 1 || ny >= h - 1) continue;
+                const ni = ny * w + nx;
+                if (bin[ni] && !visited[ni]) {
+                  visited[ni] = 1;
+                  qx[tail] = nx; qy[tail] = ny; tail++;
                 }
               }
             }
             const bw = maxX - minX + 1, bh = maxY - minY + 1;
-            if (bw < minDim || bh < minDim || bw > maxDim || bh > maxDim) continue;
+            if (bw < minD || bw > maxD || bh < minD || bh > maxD) continue;
             const ar = bw / bh;
-            if (ar < 0.70 || ar > 1.42) continue;
+            if (ar < 0.62 || ar > 1.6) continue;
             const fill = area / (bw * bh);
-            if (fill < 0.15 || fill > 0.95) continue;
-            raw.push({ cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, w: bw, h: bh, d: (bw + bh) / 2, area });
+            if (fill < 0.14 || fill > 0.94) continue;
+            cands.push({
+              x: (minX + maxX) * 0.5,
+              y: (minY + maxY) * 0.5,
+              w: bw, h: bh, d: (bw + bh) * 0.5, area, fill
+            });
           }
         }
 
-        if (raw.length < 20) return { bubbles: raw, D: Math.max(12, Math.round(W * 0.022)) };
-
-        // Smoothed 1px histogram peak for modal diameter D
-        const hist = new Float32Array(maxDim + 4);
-        raw.forEach(b => { const idx = Math.round(b.d); if (idx >= 0 && idx < hist.length) hist[idx]++; });
-        let bestD = Math.round(W * 0.022), bestH = -1;
-        for (let i = minDim; i <= maxDim; i++) {
-          const sm = (hist[i - 1] || 0) * 0.5 + hist[i] + (hist[i + 1] || 0) * 0.5;
-          if (sm > bestH) { bestH = sm; bestD = i; }
-        }
-        const bubbles = raw.filter(b => b.w >= 0.68 * bestD && b.w <= 1.38 * bestD && b.h >= 0.68 * bestD && b.h <= 1.38 * bestD);
-        return { bubbles, D: bestD };
+        if (cands.length < 12) return { D: Math.max(14, Math.round(w * 0.018)), bubbles: cands };
+        const ds = cands.map(c => c.d).sort((a, b) => a - b);
+        const medianD = ds[Math.floor(ds.length * 0.5)];
+        const bubbles = cands.filter(c => c.d >= medianD * 0.65 && c.d <= medianD * 1.42);
+        return { D: medianD, bubbles };
       }
 
-      // Estimate skew angle from nearest right-neighbor bubbles
-      function estimateSkewAngle(bubbles, D) {
+      function estimateSkewDeg(bubbles, D) {
         const angles = [];
-        const minDist = 1.08 * D, maxDist = 2.25 * D;
-        const maxRad = (24 * Math.PI) / 180;
-        for (let i = 0; i < bubbles.length; i++) {
+        const minDx = D * 1.15, maxDx = D * 2.35, maxDy = D * 0.36;
+        const step = bubbles.length > 500 ? 2 : 1;
+        for (let i = 0; i < bubbles.length; i += step) {
           const a = bubbles[i];
-          let bestDist = maxDist, bestAng = null;
-          for (let j = 0; j < bubbles.length; j++) {
-            if (i === j) continue;
+          for (let j = i + 1; j < bubbles.length; j += step) {
             const b = bubbles[j];
-            const dx = b.cx - a.cx;
-            if (dx <= 0 || dx > maxDist) continue;
-            const dy = b.cy - a.cy;
-            if (Math.abs(dy) > maxDist) continue;
-            const dist = Math.hypot(dx, dy);
-            if (dist >= minDist && dist <= bestDist) {
-              const ang = Math.atan2(dy, dx);
-              if (Math.abs(ang) < maxRad) { bestDist = dist; bestAng = ang; }
-            }
+            const dx = b.x - a.x, dy = b.y - a.y;
+            if (Math.abs(dy) > maxDy) continue;
+            const adx = Math.abs(dx);
+            if (adx < minDx || adx > maxDx) continue;
+            const ang = dx > 0 ? Math.atan2(dy, dx) : Math.atan2(-dy, -dx);
+            angles.push(ang * 180 / Math.PI);
           }
-          if (bestAng !== null) angles.push(bestAng);
         }
-        return angles.length >= 15 ? median(angles) : 0;
+        if (angles.length < 15) return 0;
+        angles.sort((a, b) => a - b);
+        return angles[Math.floor(angles.length * 0.5)];
       }
 
-      // Solve 3x3 linear system for 2D affine fit: val = a0 + a1*c + a2*r
-      function solveAffine2D(pairs) {
-        if (pairs.length < 3) return null;
-        let s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
-        let bx0 = 0, bx1 = 0, bx2 = 0, by0 = 0, by1 = 0, by2 = 0;
-        for (const p of pairs) {
-          const c = p.c, r = p.r;
-          s00 += 1; s01 += c; s02 += r;
-          s11 += c * c; s12 += c * r; s22 += r * r;
-          bx0 += p.x; bx1 += p.x * c; bx2 += p.x * r;
-          by0 += p.y; by1 += p.y * c; by2 += p.y * r;
-        }
-        const solve3 = (b0, b1, b2) => {
-          const M = [[s00, s01, s02, b0], [s01, s11, s12, b1], [s02, s12, s22, b2]];
-          for (let i = 0; i < 3; i++) {
-            let maxR = i;
-            for (let r = i + 1; r < 3; r++) if (Math.abs(M[r][i]) > Math.abs(M[maxR][i])) maxR = r;
-            [M[i], M[maxR]] = [M[maxR], M[i]];
-            const piv = M[i][i];
-            if (Math.abs(piv) < 1e-8) return null;
-            for (let j = i; j < 4; j++) M[i][j] /= piv;
-            for (let r = 0; r < 3; r++) {
-              if (r === i) continue;
-              const f = M[r][i];
-              for (let j = i; j < 4; j++) M[r][j] -= f * M[i][j];
-            }
-          }
-          return [M[0][3], M[1][3], M[2][3]];
+      function percentile(arr, p) {
+        if (!arr.length) return 0;
+        const s = [...arr].sort((a, b) => a - b);
+        const idx = Math.max(0, Math.min(s.length - 1, Math.floor((s.length - 1) * p)));
+        return s[idx];
+      }
+
+      function medianVal(arr, fallback) {
+        if (!arr.length) return fallback;
+        const s = [...arr].sort((a, b) => a - b);
+        return s[Math.floor(s.length * 0.5)];
+      }
+
+      function bilerpQuad(quad, u, v) {
+        const [tl, tr, br, bl] = quad;
+        const topX = tl.x + (tr.x - tl.x) * u;
+        const topY = tl.y + (tr.y - tl.y) * u;
+        const botX = bl.x + (br.x - bl.x) * u;
+        const botY = bl.y + (br.y - bl.y) * u;
+        return {
+          x: topX + (botX - topX) * v,
+          y: topY + (botY - topY) * v
         };
-        const ax = solve3(bx0, bx1, bx2);
-        const ay = solve3(by0, by1, by2);
-        return (ax && ay) ? { ax, ay } : null;
       }
 
-      // 1D smoothed histogram peak finder
-      function find1DPeaks(values, minVal, maxVal, minSep, minCount) {
-        const len = Math.max(1, Math.ceil(maxVal - minVal) + 4);
-        const hist = new Float32Array(len);
-        values.forEach(v => {
-          const idx = Math.round(v - minVal);
-          for (let d = -2; d <= 2; d++) {
-            const k = idx + d;
-            if (k >= 0 && k < len) hist[k] += (3 - Math.abs(d)) / 3;
-          }
-        });
-        const peaks = [];
-        for (let i = 2; i < len - 2; i++) {
-          if (hist[i] >= minCount && hist[i] >= hist[i - 1] && hist[i] >= hist[i + 1] && hist[i] >= hist[i - 2] && hist[i] >= hist[i + 2]) {
-            peaks.push({ pos: minVal + i, val: hist[i] });
-          }
-        }
-        // Non-maximum suppression
-        peaks.sort((a, b) => b.val - a.val);
-        const kept = [];
-        for (const p of peaks) {
-          if (!kept.some(k => Math.abs(k.pos - p.pos) < minSep)) kept.push(p);
-        }
-        kept.sort((a, b) => a.pos - b.pos);
-        return kept.map(k => k.pos);
+      function fitBlockQuadFromBubbles(pts, w, h, fallback) {
+        if (!pts || pts.length < 10) return fallback;
+        const ys = pts.map(p => p.y);
+        const yMin = percentile(ys, 0.02), yMax = percentile(ys, 0.98);
+        const yMid = (yMin + yMax) * 0.5;
+        const topPts = pts.filter(p => p.y <= yMid);
+        const botPts = pts.filter(p => p.y >= yMid);
+        const xsAll = pts.map(p => p.x);
+        const xMinAll = percentile(xsAll, 0.02), xMaxAll = percentile(xsAll, 0.98);
+        const xMid = (xMinAll + xMaxAll) * 0.5;
+        const leftPts = pts.filter(p => p.x <= xMid);
+        const rightPts = pts.filter(p => p.x >= xMid);
+
+        const tlX = topPts.length >= 4 ? percentile(topPts.map(p => p.x), 0.02) : xMinAll;
+        const trX = topPts.length >= 4 ? percentile(topPts.map(p => p.x), 0.98) : xMaxAll;
+        const blX = botPts.length >= 4 ? percentile(botPts.map(p => p.x), 0.02) : xMinAll;
+        const brX = botPts.length >= 4 ? percentile(botPts.map(p => p.x), 0.98) : xMaxAll;
+
+        const tlY = leftPts.length >= 4 ? percentile(leftPts.map(p => p.y), 0.02) : yMin;
+        const blY = leftPts.length >= 4 ? percentile(leftPts.map(p => p.y), 0.98) : yMax;
+        const trY = rightPts.length >= 4 ? percentile(rightPts.map(p => p.y), 0.02) : yMin;
+        const brY = rightPts.length >= 4 ? percentile(rightPts.map(p => p.y), 0.98) : yMax;
+
+        return [
+          { x: Math.max(0.01, Math.min(0.99, tlX / w)), y: Math.max(0.01, Math.min(0.99, tlY / h)) },
+          { x: Math.max(0.01, Math.min(0.99, trX / w)), y: Math.max(0.01, Math.min(0.99, trY / h)) },
+          { x: Math.max(0.01, Math.min(0.99, brX / w)), y: Math.max(0.01, Math.min(0.99, brY / h)) },
+          { x: Math.max(0.01, Math.min(0.99, blX / w)), y: Math.max(0.01, Math.min(0.99, blY / h)) }
+        ];
       }
 
-      // Bilinear interpolation inside a 4-corner quad [TL, TR, BR, BL]
-      function evalQuad(quad, u, v) {
-        const tx = quad[0].x + (quad[1].x - quad[0].x) * u;
-        const ty = quad[0].y + (quad[1].y - quad[0].y) * u;
-        const bx = quad[3].x + (quad[2].x - quad[3].x) * u;
-        const by = quad[3].y + (quad[2].y - quad[3].y) * u;
-        return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
-      }
-
-      // Auto-Lock Zona PG (25 rows x 4 blocks) & Zona ID (10 rows x 10 cols)
-      function autoLockBubbleLattice(bubbles, D, W, H, numOpts) {
-        // 1. Cluster bubbles into horizontal rows
-        const sortedY = [...bubbles].sort((a, b) => a.cy - b.cy);
-        const rows = [];
-        for (const b of sortedY) {
-          const last = rows[rows.length - 1];
-          if (last && Math.abs(b.cy - last.y) <= 0.42 * D) {
-            last.items.push(b);
-            last.y = last.items.reduce((s, x) => s + x.cy, 0) / last.items.length;
-          } else rows.push({ y: b.cy, items: [b] });
-        }
-
-        // 2. Lock Zona PG (lower half dense rows)
-        const pgRows = rows.filter(r => r.y > H * 0.30 && r.items.length >= 6);
-        const yDiffs = [];
-        for (let i = 1; i < pgRows.length; i++) {
-          const dy = pgRows[i].y - pgRows[i - 1].y;
-          if (dy >= 1.05 * D && dy <= 2.15 * D) yDiffs.push(dy);
-        }
-        let dy_pg = yDiffs.length ? median(yDiffs) : D * 1.48;
-
-        // Fit optimal 25-row progression y_pg(r) = y0 + r * dy_pg
-        let bestY0 = H * 0.42, bestSupport = -1;
-        const candidateY0s = [];
-        pgRows.forEach(r => {
-          for (let offset = 0; offset < 6; offset++) candidateY0s.push(r.y - offset * dy_pg);
-        });
-        for (const y0 of candidateY0s) {
-          if (y0 < H * 0.25 || y0 + 24 * dy_pg > H * 0.99) continue;
-          let sup = 0;
-          for (let r = 0; r < 25; r++) {
-            const ry = y0 + r * dy_pg;
-            const match = pgRows.find(pr => Math.abs(pr.y - ry) <= 0.40 * D);
-            if (match) sup += match.items.length;
-          }
-          if (sup > bestSupport) { bestSupport = sup; bestY0 = y0; }
-        }
-
-        // Refine (y0_pg, dy_pg) via linear regression on matched rows
-        let regPairs = [];
-        for (let r = 0; r < 25; r++) {
-          const ry = bestY0 + r * dy_pg;
-          const match = pgRows.find(pr => Math.abs(pr.y - ry) <= 0.42 * D);
-          if (match) regPairs.push({ r, y: match.y });
-        }
-        let y0_pg = bestY0;
-        if (regPairs.length >= 6) {
-          const mr = regPairs.reduce((a, b) => a + b.r, 0) / regPairs.length;
-          const my = regPairs.reduce((a, b) => a + b.y, 0) / regPairs.length;
-          let num = 0, den = 0;
-          regPairs.forEach(p => { num += (p.r - mr) * (p.y - my); den += (p.r - mr) ** 2; });
-          if (den > 1) { dy_pg = num / den; y0_pg = my - dy_pg * mr; }
-        }
-
-        // Collect bubbles inside PG vertical band
-        const pgBubbles = bubbles.filter(b => b.cy >= y0_pg - 0.65 * dy_pg && b.cy <= y0_pg + 24.65 * dy_pg);
-        const colPeaks = find1DPeaks(pgBubbles.map(b => b.cx), 0, W, D * 0.95, 4);
-
-        // Group column peaks into 4 blocks of numOpts columns
-        const optDiffs = [];
-        for (let i = 1; i < colPeaks.length; i++) {
-          const dx = colPeaks[i] - colPeaks[i - 1];
-          if (dx >= 1.05 * D && dx <= 2.0 * D) optDiffs.push(dx);
-        }
-        const dx_opt = optDiffs.length ? median(optDiffs) : dy_pg * 0.98;
-
-        const rawGroups = [];
-        for (const x of colPeaks) {
-          const g = rawGroups[rawGroups.length - 1];
-          if (g && (x - g[g.length - 1]) <= 2.15 * dx_opt && g.length < numOpts) g.push(x);
-          else rawGroups.push([x]);
-        }
-        const validBlocks = rawGroups.filter(g => g.length >= Math.max(2, numOpts - 1));
-        const blkStarts = validBlocks.map(g => g[0]);
-        const blkDiffs = [];
-        for (let i = 1; i < blkStarts.length; i++) {
-          const d = blkStarts[i] - blkStarts[i - 1];
-          if (d >= 4.2 * dx_opt && d <= 7.8 * dx_opt) blkDiffs.push(d);
-        }
-        const dx_block = blkDiffs.length ? median(blkDiffs) : dx_opt * (numOpts + 1.85);
-
-        // Reconstruct 4 block start X positions
-        let blockX0 = [];
-        if (blkStarts.length >= 4) blockX0 = blkStarts.slice(0, 4);
-        else if (blkStarts.length >= 1) {
-          const firstX = blkStarts[0];
-          for (let b = 0; b < 4; b++) blockX0.push(firstX + b * dx_block);
-        } else {
-          const marginX = W * 0.14;
-          const span = (W * 0.78) / 4;
-          for (let b = 0; b < 4; b++) blockX0.push(marginX + b * span);
-        }
-
-        // Per-Block 2D Affine Least-Squares Fit -> store normalized 4-corner quad per block
-        const blockQuads = {};
-        let totalMatched = 0;
+      function defaultBlockQuads() {
+        const quads = {};
+        const starts = [0.19, 0.39, 0.59, 0.79];
+        const width = 0.125;
         for (let b = 0; b < 4; b++) {
-          const x0 = blockX0[b];
-          const pairs = [];
-          for (let r = 0; r < 25; r++) {
-            const ry = y0_pg + r * dy_pg;
-            for (let c = 0; c < numOpts; c++) {
-              const cx = x0 + c * dx_opt;
-              let best = null, bd = 0.45 * D;
-              for (const pb of pgBubbles) {
-                const dist = Math.hypot(pb.cx - cx, pb.cy - ry);
-                if (dist < bd) { bd = dist; best = pb; }
-              }
-              if (best) pairs.push({ c, r, x: best.cx, y: best.cy });
+          const x0 = starts[b], x1 = x0 + width;
+          quads[`blk${b}`] = [
+            { x: x0, y: 0.43 },
+            { x: x1, y: 0.43 },
+            { x: x1, y: 0.87 },
+            { x: x0, y: 0.87 }
+          ];
+        }
+        return quads;
+      }
+
+      function defaultIdQuad() {
+        return [
+          { x: 0.17, y: 0.19 },
+          { x: 0.51, y: 0.19 },
+          { x: 0.51, y: 0.37 },
+          { x: 0.17, y: 0.37 }
+        ];
+      }
+
+      function fitLatticeQuads(bubbles, D, w, h) {
+        const blockQuads = defaultBlockQuads();
+        let idQuad = defaultIdQuad();
+        if (!bubbles || bubbles.length < 30) {
+          return { blockQuads, idQuad, matchedCount: bubbles ? bubbles.length : 0, lockQuality: 'fallback' };
+        }
+
+        const ysAll = bubbles.map(b => b.y);
+        const yMinAll = percentile(ysAll, 0.02);
+        const yMaxAll = percentile(ysAll, 0.98);
+        const ySpan = Math.max(1, yMaxAll - yMinAll);
+
+        // Find horizontal gap separating top ID area and bottom PG area
+        const bins = 40;
+        const histY = new Array(bins).fill(0);
+        bubbles.forEach(b => {
+          const bi = Math.max(0, Math.min(bins - 1, Math.floor(((b.y - yMinAll) / ySpan) * bins)));
+          histY[bi]++;
+        });
+        let splitBin = Math.floor(bins * 0.34);
+        let minCnt = Infinity;
+        for (let bi = Math.floor(bins * 0.18); bi <= Math.floor(bins * 0.48); bi++) {
+          if (histY[bi] < minCnt) { minCnt = histY[bi]; splitBin = bi; }
+        }
+        const splitY = yMinAll + ((splitBin + 0.5) / bins) * ySpan;
+
+        let pgBubbles = bubbles.filter(b => b.y > splitY);
+        let idBubbles = bubbles.filter(b => b.y <= splitY);
+        if (pgBubbles.length < 40) {
+          pgBubbles = bubbles;
+          idBubbles = [];
+        }
+
+        // Estimate column & row pitch inside PG region
+        const dxs = [], dys = [];
+        for (let i = 0; i < pgBubbles.length; i++) {
+          const a = pgBubbles[i];
+          for (let j = i + 1; j < pgBubbles.length; j++) {
+            const b = pgBubbles[j];
+            const dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y);
+            if (dy < D * 0.4 && dx > D * 1.05 && dx < D * 2.4) dxs.push(dx);
+            if (dx < D * 0.4 && dy > D * 1.05 && dy < D * 2.4) dys.push(dy);
+          }
+        }
+        const colPitch = medianVal(dxs, D * 1.45);
+        const rowPitch = medianVal(dys, D * 1.42);
+
+        // Cluster PG bubbles into X columns, then split into 4 blocks by inter-block gaps
+        const sortedX = [...pgBubbles].sort((a, b) => a.x - b.x);
+        const cols = [];
+        sortedX.forEach(b => {
+          const last = cols[cols.length - 1];
+          if (last && Math.abs(b.x - last.cx) < colPitch * 0.52) {
+            last.pts.push(b);
+            last.cx = last.pts.reduce((s, p) => s + p.x, 0) / last.pts.length;
+          } else {
+            cols.push({ cx: b.x, pts: [b] });
+          }
+        });
+        const majorCols = cols.filter(c => c.pts.length >= 4);
+
+        const blockClusters = [];
+        majorCols.forEach(col => {
+          const cur = blockClusters[blockClusters.length - 1];
+          if (cur && (col.cx - cur.lastCx) < colPitch * 1.62) {
+            cur.cols.push(col);
+            cur.lastCx = col.cx;
+          } else {
+            blockClusters.push({ cols: [col], lastCx: col.cx });
+          }
+        });
+
+        const validBlocks = blockClusters.filter(bc => bc.cols.length >= Math.max(2, state.numOptions - 1) && bc.cols.reduce((s, c) => s + c.pts.length, 0) >= 15);
+        const pgMinX = percentile(pgBubbles.map(b => b.x), 0.01);
+        const pgMaxX = percentile(pgBubbles.map(b => b.x), 0.99);
+        const pgMinY = percentile(pgBubbles.map(b => b.y), 0.01);
+        const pgMaxY = percentile(pgBubbles.map(b => b.y), 0.99);
+
+        if (validBlocks.length >= 2 && validBlocks.length <= 4) {
+          validBlocks.forEach((bc, bi) => {
+            const pts = bc.cols.flatMap(c => c.pts);
+            blockQuads[`blk${bi}`] = fitBlockQuadFromBubbles(pts, w, h, blockQuads[`blk${bi}`]);
+          });
+          // Fill remaining blocks proportionally if fewer than 4 blocks detected
+          if (validBlocks.length < 4 && validBlocks.length >= 2) {
+            const b0 = blockQuads.blk0, b1 = blockQuads.blk1;
+            const strideX = b1[0].x - b0[0].x;
+            for (let b = validBlocks.length; b < 4; b++) {
+              const prev = blockQuads[`blk${b - 1}`];
+              blockQuads[`blk${b}`] = prev.map(p => ({ x: Math.min(0.98, p.x + strideX), y: p.y }));
             }
           }
-          totalMatched += pairs.length;
-          const aff = solveAffine2D(pairs);
-          const evalPt = (c, r) => aff
-            ? { x: aff.ax[0] + aff.ax[1] * c + aff.ax[2] * r, y: aff.ay[0] + aff.ay[1] * c + aff.ay[2] * r }
-            : { x: x0 + c * dx_opt, y: y0_pg + r * dy_pg };
-          const tl = evalPt(0, 0), tr = evalPt(numOpts - 1, 0), br = evalPt(numOpts - 1, 24), bl = evalPt(0, 24);
-          blockQuads[`blk${b}`] = [
-            { x: tl.x / W, y: tl.y / H }, { x: tr.x / W, y: tr.y / H },
-            { x: br.x / W, y: br.y / H }, { x: bl.x / W, y: bl.y / H }
+        } else {
+          // Fallback: subdivide PG bounding box into 4 standard blocks
+          const blkW = (state.numOptions - 1) * colPitch;
+          const totalSpan = Math.max(blkW * 4, pgMaxX - pgMinX);
+          const stride = (totalSpan - blkW) / 3;
+          for (let b = 0; b < 4; b++) {
+            const bx0 = (pgMinX + b * stride) / w;
+            const bx1 = (pgMinX + b * stride + blkW) / w;
+            blockQuads[`blk${b}`] = [
+              { x: Math.max(0.01, Math.min(0.99, bx0)), y: pgMinY / h },
+              { x: Math.max(0.01, Math.min(0.99, bx1)), y: pgMinY / h },
+              { x: Math.max(0.01, Math.min(0.99, bx1)), y: pgMaxY / h },
+              { x: Math.max(0.01, Math.min(0.99, bx0)), y: pgMaxY / h }
+            ];
+          }
+        }
+
+        // Fit ID Quad (Top-Left, 10 rows anchored from bottom row 9 upward)
+        const idLeftBubbles = idBubbles.filter(b => b.x < pgMinX + (pgMaxX - pgMinX) * 0.62);
+        if (idLeftBubbles.length >= 16) {
+          const idMaxY = percentile(idLeftBubbles.map(b => b.y), 0.98);
+          const idMinY = Math.max(percentile(idLeftBubbles.map(b => b.y), 0.02), idMaxY - 9.4 * rowPitch);
+          const filteredId = idLeftBubbles.filter(b => b.y >= idMinY - D * 0.5 && b.y <= idMaxY + D * 0.5);
+          idQuad = fitBlockQuadFromBubbles(filteredId, w, h, idQuad);
+        } else if (blockQuads.blk0 && blockQuads.blk1) {
+          const b0 = blockQuads.blk0, b1 = blockQuads.blk1;
+          const pgH = Math.max(0.1, b0[3].y - b0[0].y);
+          idQuad = [
+            { x: b0[0].x, y: Math.max(0.04, b0[0].y - pgH * 0.48) },
+            { x: b1[1].x, y: Math.max(0.04, b0[0].y - pgH * 0.48) },
+            { x: b1[1].x, y: Math.max(0.10, b0[0].y - pgH * 0.12) },
+            { x: b0[0].x, y: Math.max(0.10, b0[0].y - pgH * 0.12) }
           ];
         }
 
-        // 3. Lock Zona ID (Upper-Left 10x10 Grid — strictly ABOVE y0_pg - 1.25*dy_pg and LEFT 62% of PG span)
-        const pgLeftX = blockX0[0] - dx_opt;
-        const pgRightX = blockX0[3] + (numOpts - 1) * dx_opt;
-        const idMaxX = pgLeftX + (pgRightX - pgLeftX) * 0.62;
-        const idMaxY = y0_pg - 1.25 * dy_pg;
-        const idBubbles = bubbles.filter(b => b.cy < idMaxY && b.cy > H * 0.05 && b.cx < idMaxX);
-
-        // Cluster ID bubbles into rows (bottom-anchored from digit 9 upward)
-        const idSortedY = [...idBubbles].sort((a, b) => a.cy - b.cy);
-        const idRows = [];
-        for (const b of idSortedY) {
-          const last = idRows[idRows.length - 1];
-          if (last && Math.abs(b.cy - last.y) <= 0.42 * D) {
-            last.items.push(b);
-            last.y = last.items.reduce((s, x) => s + x.cy, 0) / last.items.length;
-          } else idRows.push({ y: b.cy, items: [b] });
-        }
-        const denseIdRows = idRows.filter(r => r.items.length >= 4);
-        const idYDiffs = [];
-        for (let i = 1; i < denseIdRows.length; i++) {
-          const dy = denseIdRows[i].y - denseIdRows[i - 1].y;
-          if (dy >= 1.0 * D && dy <= 2.0 * D) idYDiffs.push(dy);
-        }
-        const dy_id = idYDiffs.length ? median(idYDiffs) : dy_pg * 0.96;
-        const yBottomId = denseIdRows.length ? denseIdRows[denseIdRows.length - 1].y : (y0_pg - 2.4 * dy_pg);
-        const y0_id = yBottomId - 9 * dy_id;
-
-        const idColPeaks = find1DPeaks(idBubbles.filter(b => b.cy >= y0_id - 0.5 * dy_id && b.cy <= yBottomId + 0.5 * dy_id).map(b => b.cx), 0, idMaxX, D * 0.95, 3);
-        const idXDiffs = [];
-        for (let i = 1; i < idColPeaks.length; i++) {
-          const dx = idColPeaks[i] - idColPeaks[i - 1];
-          if (dx >= 1.0 * D && dx <= 2.0 * D) idXDiffs.push(dx);
-        }
-        const dx_id = idXDiffs.length ? median(idXDiffs) : dx_opt;
-        const x0_id = idColPeaks.length ? idColPeaks[0] : Math.max(W * 0.08, blockX0[0] - 0.5 * dx_opt);
-
-        const idPairs = [];
-        for (let r = 0; r < 10; r++) {
-          const ry = y0_id + r * dy_id;
-          for (let c = 0; c < 10; c++) {
-            const cx = x0_id + c * dx_id;
-            let best = null, bd = 0.45 * D;
-            for (const ib of idBubbles) {
-              const dist = Math.hypot(ib.cx - cx, ib.cy - ry);
-              if (dist < bd) { bd = dist; best = ib; }
-            }
-            if (best) idPairs.push({ c, r, x: best.cx, y: best.cy });
-          }
-        }
-        totalMatched += idPairs.length;
-        const idAff = solveAffine2D(idPairs);
-        const evalId = (c, r) => idAff
-          ? { x: idAff.ax[0] + idAff.ax[1] * c + idAff.ax[2] * r, y: idAff.ay[0] + idAff.ay[1] * c + idAff.ay[2] * r }
-          : { x: x0_id + c * dx_id, y: y0_id + r * dy_id };
-        const itl = evalId(0, 0), itr = evalId(9, 0), ibr = evalId(9, 9), ibl = evalId(0, 9);
-        const idQuad = [
-          { x: itl.x / W, y: itl.y / H }, { x: itr.x / W, y: itr.y / H },
-          { x: ibr.x / W, y: ibr.y / H }, { x: ibl.x / W, y: ibl.y / H }
-        ];
-
-        return { blockQuads, idQuad, matchedCount: totalMatched };
+        const lockQuality = pgBubbles.length >= 120 ? 'high' : (pgBubbles.length >= 45 ? 'medium' : 'low');
+        return { blockQuads, idQuad, matchedCount: bubbles.length, lockQuality };
       }
 
-      // Shadow-Proof Bubble Fill Scoring (85th percentile local paper white annulus + interior core)
-      function scoreBubbleShadowProof(gray, W, H, cx, cy, R) {
-        const rIn = Math.max(2.5, 0.60 * R);
-        const rOut1 = 1.15 * R, rOut2 = 1.65 * R;
-        const x0 = Math.max(0, Math.floor(cx - rOut2)), x1 = Math.min(W - 1, Math.ceil(cx + rOut2));
-        const y0 = Math.max(0, Math.floor(cy - rOut2)), y1 = Math.min(H - 1, Math.ceil(cy + rOut2));
-        const rIn2 = rIn * rIn, rOut1_2 = rOut1 * rOut1, rOut2_2 = rOut2 * rOut2;
+      function sampleBubbleDarkness(metrics, cx, cy) {
+        const { gray, w, h, D } = metrics;
+        const rIn = Math.max(2, Math.round(D * 0.34));
+        const rOut = Math.max(6, Math.round(D * 0.92));
 
-        const ann = [];
-        const core = [];
+        let inSum = 0, inCnt = 0;
+        const y0 = Math.max(0, Math.round(cy - rIn)), y1 = Math.min(h - 1, Math.round(cy + rIn));
+        const x0 = Math.max(0, Math.round(cx - rIn)), x1 = Math.min(w - 1, Math.round(cx + rIn));
         for (let y = y0; y <= y1; y++) {
           const dy = y - cy;
-          const rowOff = y * W;
           for (let x = x0; x <= x1; x++) {
             const dx = x - cx;
-            const d2 = dx * dx + dy * dy;
-            if (d2 <= rIn2) core.push(gray[rowOff + x]);
-            else if (d2 >= rOut1_2 && d2 <= rOut2_2) ann.push(gray[rowOff + x]);
+            if (dx * dx + dy * dy <= rIn * rIn) {
+              inSum += gray[y * w + x];
+              inCnt++;
+            }
           }
         }
-        if (!core.length) return 0;
-        let W_local = 220;
-        if (ann.length >= 6) {
-          ann.sort((a, b) => a - b);
-          W_local = ann[Math.min(ann.length - 1, Math.floor(ann.length * 0.85))];
+        const inMean = inCnt ? (inSum / inCnt) : 255;
+
+        // Local white paper reference (85th percentile around the bubble, immune to shadows)
+        const bgSamples = [];
+        const by0 = Math.max(0, Math.round(cy - rOut)), by1 = Math.min(h - 1, Math.round(cy + rOut));
+        const bx0 = Math.max(0, Math.round(cx - rOut)), bx1 = Math.min(w - 1, Math.round(cx + rOut));
+        for (let y = by0; y <= by1; y += 2) {
+          for (let x = bx0; x <= bx1; x += 2) {
+            bgSamples.push(gray[y * w + x]);
+          }
         }
-        let sumCore = 0, darkCnt = 0;
-        const darkThresh = W_local * 0.72;
-        for (let i = 0; i < core.length; i++) {
-          sumCore += core[i];
-          if (core[i] < darkThresh) darkCnt++;
-        }
-        const meanCore = sumCore / core.length;
-        const darkRatio = darkCnt / core.length;
-        const raw = ((W_local - meanCore) / Math.max(40, W_local)) * 68 + darkRatio * 32;
-        return Math.max(0, Math.min(100, raw));
+        bgSamples.sort((a, b) => a - b);
+        const paperWhite = bgSamples.length ? bgSamples[Math.floor(bgSamples.length * 0.85)] : 220;
+        return Math.max(0, paperWhite - inMean);
       }
 
-      // Evaluate Sheet from its locked/calibrated Quads (with optional micro-snap to detected bubbles)
-      function readLatticeSheet(sheet, useMicroSnap = true) {
-        if (!sheet || !sheet.metrics || !sheet.blockQuads) return;
-        const { gray, W, H } = sheet.metrics;
-        const R = Math.max(5, (sheet.D || 18) / 2);
-        const sens = getSens();
+      function snapPointToBubble(pt, bubbles, D) {
+        if (!bubbles || !bubbles.length) return pt;
+        const maxDist = D * 0.44;
+        let best = null, bestD = maxDist;
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          const d = Math.hypot(b.x - pt.x, b.y - pt.y);
+          if (d < bestD) { bestD = d; best = b; }
+        }
+        return best ? { x: best.x, y: best.y } : pt;
+      }
+
+      function readLatticeSheet(sheet, allowSnap = true) {
+        if (!sheet || !sheet.metrics || !sheet.blockQuads) return sheet;
+        const m = sheet.metrics;
         const letters = getOptionLetters();
-        const numOpts = letters.length;
-        const bubbles = sheet.bubbles || [];
+        const sens = getSens();
+        const numOpt = letters.length;
+        const questions = [];
 
-        const snapPt = (px, py) => {
-          if (!useMicroSnap || !bubbles.length) return { x: px, y: py };
-          let best = null, bd = 0.35 * (sheet.D || 18);
-          for (const b of bubbles) {
-            const d = Math.hypot(b.cx - px, b.cy - py);
-            if (d < bd) { bd = d; best = b; }
+        for (let q = 0; q < state.numQuestions; q++) {
+          const bIdx = Math.floor(q / 25);
+          const rowIdx = q % 25;
+          const blockId = `blk${bIdx}`;
+          const quad = sheet.blockQuads[blockId];
+          if (!quad) {
+            questions.push({ qNum: q + 1, blockId, answer: '', pts: [], scores: [] });
+            continue;
           }
-          return best ? { x: best.cx, y: best.cy } : { x: px, y: py };
-        };
+          const v = rowIdx / 24;
+          const pts = [];
+          const scores = [];
+          for (let o = 0; o < numOpt; o++) {
+            const u = numOpt > 1 ? o / (numOpt - 1) : 0;
+            const np = bilerpQuad(quad, u, v);
+            let px = { x: np.x * m.w, y: np.y * m.h };
+            if (allowSnap) px = snapPointToBubble(px, m.bubbles, m.D);
+            pts.push({ x: px.x / m.w, y: px.y / m.h });
+            scores.push(sampleBubbleDarkness(m, px.x, px.y));
+          }
 
-        // 1. ZONA ID (10 cols x 10 rows)
-        let scannedId = '';
-        const idCols = [];
-        if (!sheet.isKey && sheet.idQuad) {
-          const pxQ = sheet.idQuad.map(p => ({ x: p.x * W, y: p.y * H }));
-          for (let c = 0; c < 10; c++) {
-            const scores = [], pts = [];
-            for (let r = 0; r < 10; r++) {
-              const p0 = evalQuad(pxQ, c / 9, r / 9);
-              const pt = snapPt(p0.x, p0.y);
-              pts.push(pt);
-              scores.push(scoreBubbleShadowProof(gray, W, H, pt.x, pt.y, R));
+          const ranked = scores.map((sc, i) => ({ sc, letter: letters[i] })).sort((a, b) => b.sc - a.sc);
+          const lightSlice = ranked.slice(Math.max(1, ranked.length - 2)).map(r => r.sc);
+          const rowBase = lightSlice.reduce((a, b) => a + b, 0) / Math.max(1, lightSlice.length);
+          const best = ranked[0], second = ranked[1] || { sc: 0, letter: '' };
+          let answer = '';
+          if (best.sc >= sens.minAbs && (best.sc - rowBase) >= sens.minDelta) {
+            if (second.sc >= sens.minAbs + 4 && (second.sc - rowBase) >= sens.minDelta * 0.85 && (best.sc - second.sc) < sens.minDelta * 0.65) {
+              answer = 'GANDA';
+            } else {
+              answer = best.letter;
             }
-            const sorted = [...scores].sort((a, b) => a - b);
-            const base = median(sorted.slice(0, 7));
-            let bestDigit = -1, bestDelta = 0, bestScore = 0;
-            scores.forEach((sc, dIdx) => {
-              const d = sc - base;
-              if (d > bestDelta) { bestDelta = d; bestDigit = dIdx; bestScore = sc; }
-            });
-            const filled = bestDelta >= Math.max(10, sens.minDelta * 0.85) && bestScore >= 19;
-            if (filled) scannedId += String(bestDigit);
-            idCols.push({ col: c, filled, digit: filled ? bestDigit : -1, pt: filled ? pts[bestDigit] : null, topPt: pts[0] });
           }
+          questions.push({ qNum: q + 1, blockId, answer, pts, scores });
         }
 
-        // 2. ZONA PG (4 blocks x 25 rows x numOpts)
-        const questions = [];
-        const activeDefs = getActiveBlockDefs();
-        activeDefs.forEach(blk => {
-          const qNorm = sheet.blockQuads[blk.id];
-          if (!qNorm) return;
-          const pxQ = qNorm.map(p => ({ x: p.x * W, y: p.y * H }));
-          for (let r = 0; r < 25; r++) {
-            const qNum = blk.startQ + r;
-            if (qNum > state.numQuestions) break;
-            const scores = [], pts = [];
-            for (let c = 0; c < numOpts; c++) {
-              const p0 = evalQuad(pxQ, numOpts > 1 ? c / (numOpts - 1) : 0, r / 24);
-              const pt = snapPt(p0.x, p0.y);
-              pts.push(pt);
-              scores.push(scoreBubbleShadowProof(gray, W, H, pt.x, pt.y, R));
+        // Read 10x10 ID Grid (only for student sheets)
+        const idCols = [];
+        let scannedId = '';
+        if (!sheet.isKey && sheet.idQuad) {
+          const numIdCols = 10;
+          for (let c = 0; c < numIdCols; c++) {
+            const u = c / (numIdCols - 1);
+            const colPts = [];
+            const colScores = [];
+            for (let d = 0; d < 10; d++) {
+              const v = d / 9;
+              const np = bilerpQuad(sheet.idQuad, u, v);
+              let px = { x: np.x * m.w, y: np.y * m.h };
+              if (allowSnap) px = snapPointToBubble(px, m.bubbles, m.D);
+              colPts.push({ x: px.x / m.w, y: px.y / m.h });
+              colScores.push(sampleBubbleDarkness(m, px.x, px.y));
             }
-            const sorted = [...scores].sort((a, b) => a - b);
-            const base = sorted[1] ?? sorted[0] ?? 0;
-            const deltas = scores.map(s => Math.max(0, s - base));
-            const topScore = Math.max(...scores);
-            const marked = [];
-            scores.forEach((sc, idx) => {
-              if (deltas[idx] >= sens.minDelta && sc >= sens.minAbs) marked.push({ ltr: letters[idx], sc, d: deltas[idx] });
-            });
-            marked.sort((a, b) => b.sc - a.sc);
-            let answer = '';
-            if (marked.length === 1) answer = marked[0].ltr;
-            else if (marked.length > 1) {
-              // Only flag GANDA if 2nd highest is strong (ignore faint eraser smudges)
-              if (marked[1].sc >= 0.65 * topScore && marked[1].d >= sens.minDelta * 0.85) answer = 'GANDA';
-              else answer = marked[0].ltr;
+            const ranked = colScores.map((sc, d) => ({ sc, d })).sort((a, b) => b.sc - a.sc);
+            const lightBase = ranked.slice(4).reduce((a, b) => a + b.sc, 0) / 6;
+            const best = ranked[0];
+            let digit = '';
+            if (best.sc >= sens.minAbs && (best.sc - lightBase) >= sens.minDelta) {
+              digit = String(best.d);
+              scannedId += digit;
             }
-            questions.push({ qNum, blockId: blk.id, answer, scores, deltas, pts });
+            idCols.push({ col: c, digit, pts: colPts, scores: colScores });
           }
-        });
+        }
 
         sheet.scan = { scannedId, idCols, questions };
-        if (!sheet.isKey && !sheet.manualAssigned) sheet.id = scannedId;
+        return sheet;
       }
 
-      // Build complete Sheet with Direct Bubble-Lattice Auto-Lock
       function buildSheetV13(fileName, img, isKey = false, rotation = 0) {
-        const maxDim = 1050;
         const rot = ((rotation % 360) + 360) % 360;
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
         const swap = rot === 90 || rot === 270;
-        const rawW = swap ? img.naturalHeight : img.naturalWidth;
-        const rawH = swap ? img.naturalWidth : img.naturalHeight;
-        const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
-        const W = Math.round(rawW * scale), H = Math.round(rawH * scale);
+        const baseW = swap ? natH : natW;
+        const baseH = swap ? natW : natH;
+        const scale = Math.min(1, 1180 / Math.max(baseW, baseH));
+        const cw = Math.max(60, Math.round(baseW * scale));
+        const ch = Math.max(60, Math.round(baseH * scale));
 
-        const c1 = document.createElement('canvas'); c1.width = W; c1.height = H;
-        const ctx1 = c1.getContext('2d');
-        ctx1.save();
-        ctx1.translate(W / 2, H / 2);
-        ctx1.rotate((rot * Math.PI) / 180);
-        ctx1.drawImage(img, -img.naturalWidth * scale / 2, -img.naturalHeight * scale / 2, img.naturalWidth * scale, img.naturalHeight * scale);
-        ctx1.restore();
+        const workCanvas = document.createElement('canvas');
+        workCanvas.width = cw; workCanvas.height = ch;
+        const ctx = workCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.save();
+        ctx.translate(cw / 2, ch / 2);
+        ctx.rotate((rot * Math.PI) / 180);
+        const drawW = Math.round(natW * scale), drawH = Math.round(natH * scale);
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
 
-        const m1 = buildIntegralGray(ctx1, W, H);
-        const det1 = detectBubbleCandidates(m1);
-        const skewRad = estimateSkewAngle(det1.bubbles, det1.D);
+        let gi = buildGrayAndIntegral(workCanvas);
+        let det = detectBubbleCandidates(gi.gray, gi.integral, gi.w, gi.h);
 
-        let workCanvas = c1, metrics = m1, bubbles = det1.bubbles, D = det1.D;
-        if (Math.abs(skewRad) > 0.004) {
-          const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
-          const ctx2 = c2.getContext('2d');
-          ctx2.fillStyle = '#ffffff'; ctx2.fillRect(0, 0, W, H);
-          ctx2.save();
-          ctx2.translate(W / 2, H / 2);
-          ctx2.rotate(-skewRad);
-          ctx2.drawImage(c1, -W / 2, -H / 2);
-          ctx2.restore();
-          workCanvas = c2;
-          metrics = buildIntegralGray(ctx2, W, H);
-          const cosA = Math.cos(-skewRad), sinA = Math.sin(-skewRad);
-          bubbles = det1.bubbles.map(b => {
-            const dx = b.cx - W / 2, dy = b.cy - H / 2;
-            return { ...b, cx: W / 2 + dx * cosA - dy * sinA, cy: H / 2 + dx * sinA + dy * cosA };
-          });
+        // Auto-Deskew if slight tilt detected
+        const skewDeg = estimateSkewDeg(det.bubbles, det.D);
+        if (Math.abs(skewDeg) > 0.35 && Math.abs(skewDeg) < 12) {
+          const tmp = document.createElement('canvas');
+          tmp.width = cw; tmp.height = ch;
+          const tctx = tmp.getContext('2d');
+          tctx.fillStyle = '#ffffff';
+          tctx.fillRect(0, 0, cw, ch);
+          tctx.translate(cw / 2, ch / 2);
+          tctx.rotate((-skewDeg * Math.PI) / 180);
+          tctx.drawImage(workCanvas, -cw / 2, -ch / 2);
+          ctx.clearRect(0, 0, cw, ch);
+          ctx.drawImage(tmp, 0, 0);
+          gi = buildGrayAndIntegral(workCanvas);
+          det = detectBubbleCandidates(gi.gray, gi.integral, gi.w, gi.h);
         }
 
-        const lock = autoLockBubbleLattice(bubbles, D, W, H, state.numOptions);
-        const lockQuality = lock.matchedCount >= 180 ? 'high' : (lock.matchedCount >= 70 ? 'medium' : 'partial');
-
+        const lattice = fitLatticeQuads(det.bubbles, det.D, gi.w, gi.h);
         const sheet = {
-          fileName, img, isKey, rotation: rot,
-          workCanvas, metrics, bubbles, D,
-          blockQuads: lock.blockQuads, idQuad: lock.idQuad,
-          matchedCount: lock.matchedCount, lockQuality,
-          scan: null, id: '', name: 'BELUM COCOK', identityStatus: 'UNVERIFIED',
-          manualAssigned: false, correct: 0, wrong: 0, score: 0
+          fileName: fileName || 'LJK.jpg',
+          img,
+          workCanvas,
+          metrics: { ...gi, D: det.D, bubbles: det.bubbles, matchedCount: lattice.matchedCount },
+          isKey: Boolean(isKey),
+          rotation: rot,
+          D: det.D,
+          matchedCount: lattice.matchedCount,
+          lockQuality: lattice.lockQuality,
+          blockQuads: lattice.blockQuads,
+          idQuad: lattice.idQuad,
+          id: '',
+          name: '',
+          identityStatus: 'UNVERIFIED',
+          manualAssigned: false,
+          correct: 0, wrong: 0, score: 0,
+          scan: { scannedId: '', idCols: [], questions: [] }
         };
         readLatticeSheet(sheet, true);
         return sheet;
       }
 
-      // Crisp Overlay Drawer on Deskewed Working Canvas
-      function drawLatticeOverlay(ctx, sheet, activeBlockId = null) {
-        const W = sheet.workCanvas.width, H = sheet.workCanvas.height;
-        ctx.drawImage(sheet.workCanvas, 0, 0);
-        const letters = getOptionLetters();
-        const rDraw = Math.max(6, Math.min(11, (sheet.D || 18) * 0.52));
-
-        // 1. Zona ID Frame + Large Digit Labels
-        if (!sheet.isKey && sheet.idQuad) {
-          const iq = sheet.idQuad.map(p => ({ x: p.x * W, y: p.y * H }));
-          ctx.save();
-          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(iq[0].x - 10, iq[0].y - 24); ctx.lineTo(iq[1].x + 10, iq[1].y - 24);
-          ctx.lineTo(iq[2].x + 10, iq[2].y + 10); ctx.lineTo(iq[3].x - 10, iq[3].y + 10); ctx.closePath(); ctx.stroke();
-          ctx.restore();
-          ctx.fillStyle = '#0369a1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillText(`ZONA ID: ${sheet.scan.scannedId || '-'}`, iq[0].x - 8, iq[0].y - 30);
-
-          (sheet.scan.idCols || []).forEach(c => {
-            if (c.filled && c.pt) {
-              ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.arc(c.pt.x, c.pt.y, rDraw, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#0c4a6e'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
-              ctx.fillText(String(c.digit), c.topPt.x, c.topPt.y - 12);
-            }
-          });
+      // =========================================================================
+      // 3. EVALUASI PG, ZERO-SWAP GUARD & REKAP GABUNGAN
+      // =========================================================================
+      function applyScannedPgKey(sheet, fileName) {
+        if (!sheet) return;
+        sheet.isKey = true;
+        state.keySheet = sheet;
+        const qs = sheet.scan?.questions || [];
+        let filled = 0;
+        for (let i = 0; i < state.numQuestions; i++) {
+          const ans = qs[i]?.answer || '';
+          state.keyAnswers[i] = (ans && ans !== 'GANDA') ? ans : '';
+          if (state.keyAnswers[i]) filled++;
         }
+        evaluateAllPg();
+        saveLocalState();
+        renderKeyUI();
+        renderCombinedResults();
+        showToast(`Kunci PG (${fileName || 'Scan'}): ${filled}/${state.numQuestions} nomor terbaca (${sheet.matchedCount} bulatan).`, filled >= state.numQuestions * 0.7 ? 'success' : 'warning');
+      }
 
-        // 2. PG Bubbles (Green=Right, Red+KeyDot=Wrong, Amber dashed=Blank/Double)
-        sheet.scan.questions.forEach((q, idx) => {
-          if (!q.pts || !q.pts.length) return;
-          const kAns = state.keyAnswers[idx] || '';
-          const kIdx = letters.indexOf(kAns);
-          q.pts.forEach((pt, oIdx) => {
-            const ltr = letters[oIdx];
-            if (q.answer === ltr) {
-              ctx.strokeStyle = sheet.isKey ? '#2563eb' : (kAns && ltr === kAns ? '#10b981' : '#ef4444');
-              ctx.lineWidth = 2.8;
-              ctx.beginPath(); ctx.arc(pt.x, pt.y, rDraw, 0, Math.PI * 2); ctx.stroke();
-            }
-          });
-          if (!sheet.isKey && kIdx >= 0 && q.answer !== kAns && q.pts[kIdx]) {
-            ctx.fillStyle = '#10b981';
-            ctx.beginPath(); ctx.arc(q.pts[kIdx].x, q.pts[kIdx].y, 3.5, 0, Math.PI * 2); ctx.fill();
+      function reconcileIdentities() {
+        const masterMap = new Map();
+        state.masterStudents.forEach(m => {
+          const k = normId(m.id);
+          if (k) masterMap.set(k, m);
+        });
+        const idCounts = new Map();
+        state.results.forEach(r => {
+          const rawId = r.manualAssigned ? r.id : (r.scan?.scannedId || r.id || '');
+          const k = normId(rawId);
+          if (k) idCounts.set(k, (idCounts.get(k) || 0) + 1);
+        });
+
+        state.results.forEach(r => {
+          const rawId = r.manualAssigned ? r.id : (r.scan?.scannedId || r.id || '');
+          const k = normId(rawId);
+          const m = k ? masterMap.get(k) : null;
+          if (m) {
+            r.id = m.id;
+            r.name = m.name;
+            r.identityStatus = (idCounts.get(k) || 0) > 1 ? 'DUPLICATE' : 'VERIFIED';
+          } else if (r.manualAssigned && r.name) {
+            r.id = rawId || r.id || '-';
+            r.identityStatus = (k && (idCounts.get(k) || 0) > 1) ? 'DUPLICATE' : 'VERIFIED';
+          } else {
+            r.id = rawId || '(Tanpa ID)';
+            r.name = r.name && r.name !== 'BELUM COCOK' ? r.name : 'BELUM COCOK MASTER';
+            r.identityStatus = 'UNVERIFIED';
           }
-          if (!letters.includes(q.answer)) {
-            ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4;
-            ctx.beginPath(); ctx.arc(q.pts[0].x, q.pts[0].y, rDraw, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
+        });
+      }
+
+      function scorePgSheet(sheet) {
+        const qs = sheet.scan?.questions || [];
+        let correct = 0, wrong = 0, empty = 0, dbl = 0;
+        for (let i = 0; i < state.numQuestions; i++) {
+          const key = state.keyAnswers[i] || '';
+          const ans = qs[i]?.answer || '';
+          if (!ans) empty++;
+          else if (ans === 'GANDA') dbl++;
+          if (key) {
+            if (ans === key) correct++;
+            else wrong++;
+          }
+        }
+        const score = state.numQuestions > 0 ? (correct / state.numQuestions) * 100 : 0;
+        return { correct, wrong, empty, dbl, score };
+      }
+
+      function evaluateAllPg() {
+        state.results.forEach(r => {
+          const s = scorePgSheet(r);
+          r.correct = s.correct; r.wrong = s.wrong; r.score = s.score;
+        });
+
+        const totalRes = state.results.length;
+        const analysis = [];
+        for (let i = 0; i < state.numQuestions; i++) {
+          const keyAnswer = state.keyAnswers[i] || '-';
+          const cnt = { A: 0, B: 0, C: 0, D: 0, E: 0, OTHER: 0 };
+          let right = 0;
+          state.results.forEach(r => {
+            const ans = r.scan?.questions?.[i]?.answer || '';
+            if (cnt[ans] !== undefined) cnt[ans]++;
+            else cnt.OTHER++;
+            if (keyAnswer !== '-' && ans === keyAnswer) right++;
+          });
+          const pctCorrect = totalRes ? Math.round((right / totalRes) * 100) : 0;
+          const pctWrong = totalRes ? (100 - pctCorrect) : 0;
+          const diff = !totalRes ? '-' : (pctCorrect >= 70 ? 'Mudah' : (pctCorrect >= 35 ? 'Sedang' : 'Sukar'));
+          analysis.push({ qNum: i + 1, keyAnswer, cnt, pctCorrect, pctWrong, diff });
+        }
+        state.analysis = analysis;
+      }
+
+      function buildCombinedRows() {
+        const map = new Map();
+        state.results.forEach((pg, idx) => {
+          const key = normId(pg.id) ? `${normId(pg.id)}_${pg.identityStatus === 'DUPLICATE' ? idx : '0'}` : `pg_only_${idx}`;
+          const baseKey = normId(pg.id);
+          map.set(key, {
+            key, baseKey, pgIdx: idx,
+            id: pg.id, name: pg.name, identityStatus: pg.identityStatus,
+            pg, essay: baseKey ? (state.essayResults[baseKey] || null) : null
+          });
+        });
+
+        Object.entries(state.essayResults).forEach(([ek, es]) => {
+          const already = Array.from(map.values()).some(r => r.baseKey && r.baseKey === ek);
+          if (!already) {
+            const m = state.masterStudents.find(ms => normId(ms.id) === ek);
+            map.set(`es_${ek}`, {
+              key: `es_${ek}`, baseKey: ek, pgIdx: -1,
+              id: m?.id || es.id, name: m?.name || es.name,
+              identityStatus: m ? 'VERIFIED' : 'UNVERIFIED',
+              pg: null, essay: es
+            });
           }
         });
 
-        // 3. Manual Per-Block Calibration Pins
-        if (activeBlockId) {
-          const qNorm = activeBlockId === 'id' ? sheet.idQuad : sheet.blockQuads?.[activeBlockId];
-          if (qNorm) {
-            const pxQ = qNorm.map(p => ({ x: p.x * W, y: p.y * H }));
-            ctx.strokeStyle = activeBlockId === 'id' ? '#0891b2' : '#2563eb';
-            ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(pxQ[0].x, pxQ[0].y);
-            for (let i = 1; i < 4; i++) ctx.lineTo(pxQ[i].x, pxQ[i].y);
-            ctx.closePath(); ctx.stroke();
-            const lbls = ['TL', 'TR', 'BR', 'BL'];
-            pxQ.forEach((p, i) => {
-              ctx.fillStyle = activeBlockId === 'id' ? '#0891b2' : '#ef4444';
-              ctx.beginPath(); ctx.arc(p.x, p.y, 15, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-              ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText(lbls[i], p.x, p.y);
+        const rows = Array.from(map.values());
+        const essayMaxDefault = state.essayRubric.reduce((a, b) => a + (Number(b.maxScore) || 0), 0) || 20;
+        rows.forEach(r => {
+          const pgScore = r.pg ? r.pg.score : 0;
+          const esRaw = r.essay ? r.essay.rawScore : 0;
+          const esNorm = r.essay ? r.essay.normalizedScore : 0;
+          const esMax = r.essay ? (r.essay.maxTotal || essayMaxDefault) : essayMaxDefault;
+          if (state.formulaMode === 'bonus') {
+            r.finalScore = r.pg ? Math.min(100, pgScore + esRaw) : esNorm;
+          } else if (state.formulaMode === 'weighted') {
+            r.finalScore = (pgScore * (state.weightPg / 100)) + (esNorm * (state.weightEssay / 100));
+          } else {
+            const denom = state.numQuestions + esMax;
+            r.finalScore = denom > 0 ? (((r.pg?.correct || 0) + esRaw) / denom) * 100 : 0;
+          }
+        });
+        return rows;
+      }
+
+      // =========================================================================
+      // 4. UI RENDERERS (TAB 1, TAB 3, TAB 4, TAB 5 & MODAL VERIFIKASI)
+      // =========================================================================
+      function renderKeyUI() {
+        const letters = getOptionLetters();
+        const filled = state.keyAnswers.slice(0, state.numQuestions).filter(Boolean).length;
+        $('keyStatusBadge').textContent = `${filled} / ${state.numQuestions} Terisi`;
+        $('keyStatusBadge').className = `badge ${filled === state.numQuestions ? 'badge-success' : 'badge-warning'}`;
+        const strip = $('keyStrip');
+        strip.innerHTML = '';
+        for (let i = 0; i < state.numQuestions; i++) {
+          const ans = state.keyAnswers[i] || '';
+          const btn = document.createElement('button');
+          btn.className = `key-chip ${ans ? 'filled' : 'empty'}`;
+          btn.textContent = `${i + 1}:${ans || '?'}`;
+          btn.addEventListener('click', () => {
+            const idx = letters.indexOf(state.keyAnswers[i]);
+            state.keyAnswers[i] = idx === -1 ? letters[0] : (idx + 1 < letters.length ? letters[idx + 1] : '');
+            evaluateAllPg(); saveLocalState(); renderKeyUI(); renderCombinedResults();
+          });
+          strip.appendChild(btn);
+        }
+      }
+
+      function renderMasterUI() {
+        const box = $('masterListBox');
+        if (!state.masterStudents.length) {
+          box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px;">Belum ada siswa master. Gunakan Scan Daftar Hadir, CSV, atau tempel dari Excel.</div>';
+        } else {
+          box.innerHTML = state.masterStudents.map((m, i) => `
+            <div class="master-item">
+              <div><b>${escHtml(m.id)}</b> — ${escHtml(m.name)}</div>
+              <button class="btn btn-danger-soft btn-xs" data-del-m="${i}">✕</button>
+            </div>`).join('');
+          box.querySelectorAll('[data-del-m]').forEach(b => b.addEventListener('click', () => {
+            state.masterStudents.splice(parseInt(b.dataset.delM, 10), 1);
+            reconcileIdentities(); saveLocalState(); renderMasterUI(); renderCombinedResults();
+          }));
+        }
+        updateHeaderPills();
+        renderEssayStudentSelect();
+      }
+
+      function renderPgSavedList() {
+        $('pgSavedListBadge').textContent = `${state.results.length} Tersimpan`;
+        const tb = $('pgSavedListTbody');
+        if (!state.results.length) {
+          tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">Belum ada LJK PG yang diverifikasi &amp; disimpan.</td></tr>';
+          return;
+        }
+        tb.innerHTML = state.results.map((r, i) => {
+          const s = scorePgSheet(r);
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td><b>${escHtml(r.id)}</b></td>
+              <td><b>${escHtml(r.name)}</b></td>
+              <td><span class="badge badge-success">${s.correct}</span> / <span class="badge badge-danger">${s.wrong}</span> / <span class="badge badge-warning">${s.empty}</span></td>
+              <td><b>${r.score.toFixed(2)}</b></td>
+              <td class="row-flex" style="gap:4px;">
+                <button class="btn btn-xs" data-edit-pg="${i}">Periksa</button>
+                <button class="btn btn-danger-soft btn-xs" data-del-pg="${i}">🗑️</button>
+              </td>
+            </tr>`;
+        }).join('');
+        tb.querySelectorAll('[data-edit-pg]').forEach(b => b.addEventListener('click', () => openVerifyForEdit(parseInt(b.dataset.editPg, 10))));
+        tb.querySelectorAll('[data-del-pg]').forEach(b => b.addEventListener('click', () => {
+          state.results.splice(parseInt(b.dataset.delPg, 10), 1);
+          reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults();
+        }));
+      }
+
+      function renderCombinedResults() {
+        const allRows = buildCombinedRows();
+        const q = ($('searchResults').value || '').toLowerCase().trim();
+        const stFilter = $('filterStatus').value;
+
+        const filtered = allRows.filter(r => {
+          if (q && !`${r.id} ${r.name}`.toLowerCase().includes(q)) return false;
+          if (stFilter === 'VERIFIED' && r.identityStatus !== 'VERIFIED') return false;
+          if (stFilter === 'DUPLICATE' && r.identityStatus !== 'DUPLICATE') return false;
+          if (stFilter === 'UNVERIFIED' && r.identityStatus !== 'UNVERIFIED') return false;
+          if (stFilter === 'HAS_ESSAY' && !r.essay) return false;
+          return true;
+        });
+
+        $('statTotal').textContent = allRows.length;
+        const avg = allRows.length ? allRows.reduce((a, b) => a + b.finalScore, 0) / allRows.length : 0;
+        $('statAvg').textContent = `Rata-rata: ${avg.toFixed(2)}`;
+        if (allRows.length) {
+          const sorted = [...allRows].sort((a, b) => b.finalScore - a.finalScore);
+          $('statMaxVal').textContent = sorted[0].finalScore.toFixed(2);
+          $('statMaxWho').textContent = sorted[0].name;
+          $('statMinVal').textContent = sorted[sorted.length - 1].finalScore.toFixed(2);
+          $('statMinWho').textContent = sorted[sorted.length - 1].name;
+        } else {
+          $('statMaxVal').textContent = '-'; $('statMaxWho').textContent = '-';
+          $('statMinVal').textContent = '-'; $('statMinWho').textContent = '-';
+        }
+        const dup = allRows.filter(r => r.identityStatus === 'DUPLICATE').length;
+        const unv = allRows.filter(r => r.identityStatus === 'UNVERIFIED').length;
+        $('statGuardVal').textContent = (dup || unv) ? 'Perlu Cek ⚠️' : 'Aman ✓';
+        $('statGuardVal').style.color = (dup || unv) ? 'var(--warning)' : 'var(--success)';
+        $('statGuardSub').textContent = `${dup} Duplikat • ${unv} Belum Cocok`;
+
+        const tb = $('resultsTbody');
+        if (!filtered.length) {
+          tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:16px;">Belum ada data nilai.</td></tr>';
+        } else {
+          tb.innerHTML = filtered.map((r, i) => {
+            const stBadge = r.identityStatus === 'VERIFIED' ? '<span class="badge badge-success">Cocok</span>'
+              : (r.identityStatus === 'DUPLICATE' ? '<span class="badge badge-danger">Duplikat</span>' : '<span class="badge badge-warning">Belum Cocok</span>');
+            const passCls = r.finalScore >= state.kktp ? 'badge-success' : 'badge-danger';
+            return `
+              <tr>
+                <td>${i + 1}</td>
+                <td><b>${escHtml(r.id)}</b></td>
+                <td><b>${escHtml(r.name)}</b></td>
+                <td>${stBadge}</td>
+                <td>${r.pg ? `${r.pg.correct}/${r.pg.wrong}` : '-'}</td>
+                <td>${r.pg ? `<b>${r.pg.score.toFixed(2)}</b>` : '-'}</td>
+                <td>${r.essay ? `<span class="badge" style="background:${simColor(r.essay.avgSimilarity).bg};color:${simColor(r.essay.avgSimilarity).fg};">${r.essay.avgSimilarity}%</span>` : '-'}</td>
+                <td>${r.essay ? `<b>${r.essay.rawScore}/${r.essay.maxTotal}</b>` : '-'}</td>
+                <td><span class="badge ${passCls}" style="font-size:12px;">${r.finalScore.toFixed(2)}</span></td>
+                <td class="no-print">
+                  ${r.pgIdx >= 0 ? `<button class="btn btn-xs" data-res-edit="${r.pgIdx}">PG</button>` : ''}
+                </td>
+              </tr>`;
+          }).join('');
+          tb.querySelectorAll('[data-res-edit]').forEach(b => b.addEventListener('click', () => openVerifyForEdit(parseInt(b.dataset.resEdit, 10))));
+        }
+        renderPgSavedList();
+        updateHeaderPills();
+      }
+
+      function renderAnalysisTable() {
+        const showE = state.numOptions === 5;
+        $('analysisThead').innerHTML = `<tr><th>No</th><th>Kunci</th><th>A</th><th>B</th><th>C</th><th>D</th>${showE ? '<th>E</th>' : ''}<th>Kosong/Ganda</th><th>% Benar</th><th>Kesukaran</th></tr>`;
+        const tb = $('analysisTbody');
+        if (!state.analysis.length) {
+          tb.innerHTML = `<tr><td colspan="${showE ? 10 : 9}" style="text-align:center;color:var(--muted);padding:14px;">Belum ada analisis butir soal.</td></tr>`;
+          return;
+        }
+        tb.innerHTML = state.analysis.map(a => `
+          <tr>
+            <td><b>${a.qNum}</b></td>
+            <td><span class="badge badge-info">${a.keyAnswer}</span></td>
+            <td>${a.cnt.A}</td><td>${a.cnt.B}</td><td>${a.cnt.C}</td><td>${a.cnt.D}</td>
+            ${showE ? `<td>${a.cnt.E}</td>` : ''}
+            <td>${a.cnt.OTHER}</td>
+            <td><b>${a.pctCorrect}%</b></td>
+            <td><span class="badge ${a.diff === 'Mudah' ? 'badge-success' : (a.diff === 'Sukar' ? 'badge-danger' : 'badge-warning')}">${a.diff}</span></td>
+          </tr>`).join('');
+      }
+
+      function drawLoupe(loupeEl, canvasEl, srcCanvas, clientX, clientY, srcX, srcY) {
+        if (!loupeEl || !canvasEl || !srcCanvas) return;
+        const lctx = loupeEl.getContext('2d');
+        const stageRect = loupeEl.parentElement.getBoundingClientRect();
+        loupeEl.style.display = 'block';
+        loupeEl.style.left = `${Math.max(8, Math.min(stageRect.width - 152, clientX - stageRect.left - 72))}px`;
+        loupeEl.style.top = `${Math.max(8, clientY - stageRect.top - 165)}px`;
+        const srcSize = 58;
+        lctx.clearRect(0, 0, 144, 144);
+        lctx.drawImage(srcCanvas, srcX - srcSize / 2, srcY - srcSize / 2, srcSize, srcSize, 0, 0, 144, 144);
+        lctx.strokeStyle = '#ef4444'; lctx.lineWidth = 1.5;
+        lctx.beginPath(); lctx.moveTo(72, 0); lctx.lineTo(72, 144); lctx.moveTo(0, 72); lctx.lineTo(144, 72); lctx.stroke();
+      }
+
+      function drawSheetCanvas(canvas, sheet, opts = {}) {
+        const ctx = canvas.getContext('2d');
+        if (!sheet || !sheet.workCanvas) {
+          canvas.width = 480; canvas.height = 240;
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 480, 240);
+          ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Tidak ada pratinjau foto (data dimuat dari penyimpanan lokal).', 240, 120);
+          return;
+        }
+        const src = sheet.workCanvas;
+        const W = src.width, H = src.height;
+        const mode = opts.mode || 'full';
+        let sx = 0, sy = 0, sw = W, sh = H;
+
+        if (mode === 'zoom_id' && sheet.idQuad) {
+          const xs = sheet.idQuad.map(p => p.x * W), ys = sheet.idQuad.map(p => p.y * H);
+          sx = Math.max(0, Math.min(...xs) - W * 0.08);
+          sy = Math.max(0, Math.min(...ys) - H * 0.12);
+          sw = Math.min(W - sx, (Math.max(...xs) - Math.min(...xs)) + W * 0.16);
+          sh = Math.min(H - sy, (Math.max(...ys) - Math.min(...ys)) + H * 0.18);
+        } else if (mode === 'zoom_pg' && sheet.blockQuads) {
+          const defs = getActiveBlockDefs();
+          const allPts = defs.flatMap(d => sheet.blockQuads[d.id] || []);
+          if (allPts.length) {
+            const xs = allPts.map(p => p.x * W), ys = allPts.map(p => p.y * H);
+            sx = Math.max(0, Math.min(...xs) - W * 0.06);
+            sy = Math.max(0, Math.min(...ys) - H * 0.04);
+            sw = Math.min(W - sx, (Math.max(...xs) - Math.min(...xs)) + W * 0.12);
+            sh = Math.min(H - sy, (Math.max(...ys) - Math.min(...ys)) + H * 0.08);
+          }
+        }
+
+        canvas.width = Math.round(sw);
+        canvas.height = Math.round(sh);
+        ctx.drawImage(src, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+        const toX = (nx) => nx * W - sx;
+        const toY = (ny) => ny * H - sy;
+        const rad = Math.max(5, (sheet.D || 18) * 0.46);
+        const letters = getOptionLetters();
+
+        // Draw PG Question Bubbles
+        (sheet.scan?.questions || []).forEach((q, qi) => {
+          const key = state.keyAnswers[qi] || '';
+          const ans = q.answer || '';
+          (q.pts || []).forEach((pt, oi) => {
+            const x = toX(pt.x), y = toY(pt.y);
+            const isPicked = ans === letters[oi];
+            const isGanda = ans === 'GANDA';
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
+            if (isPicked) {
+              const ok = sheet.isKey || !key || ans === key;
+              ctx.strokeStyle = ok ? '#10b981' : '#ef4444';
+              ctx.lineWidth = 3;
+              ctx.stroke();
+            } else if (isGanda && q.scores?.[oi] >= getSens().minAbs) {
+              ctx.strokeStyle = '#a855f7';
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = 'rgba(14, 165, 233, 0.35)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          });
+          if (!ans && q.pts?.[0]) {
+            ctx.beginPath();
+            ctx.arc(toX(q.pts[0].x) - rad * 1.6, toY(q.pts[0].y), 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+          }
+        });
+
+        // Draw ID Bubbles
+        if (!sheet.isKey && sheet.scan?.idCols) {
+          sheet.scan.idCols.forEach(col => {
+            (col.pts || []).forEach((pt, d) => {
+              const x = toX(pt.x), y = toY(pt.y);
+              ctx.beginPath();
+              ctx.arc(x, y, rad * 0.85, 0, Math.PI * 2);
+              if (col.digit === String(d)) {
+                ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3; ctx.stroke();
+              } else {
+                ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)'; ctx.lineWidth = 1; ctx.stroke();
+              }
+            });
+          });
+        }
+
+        // Draw Active Block Pins if in calibration mode
+        if (opts.showPins && opts.activeBlock) {
+          const q = opts.activeBlock === 'id' ? sheet.idQuad : sheet.blockQuads?.[opts.activeBlock];
+          if (q) {
+            ctx.strokeStyle = opts.activeBlock === 'id' ? '#06b6d4' : '#10b981';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            q.forEach((p, idx) => idx === 0 ? ctx.moveTo(toX(p.x), toY(p.y)) : ctx.lineTo(toX(p.x), toY(p.y)));
+            ctx.closePath();
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const pinLabels = ['TL', 'TR', 'BR', 'BL'];
+            q.forEach((p, idx) => {
+              const px = toX(p.x), py = toY(p.y);
+              ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2);
+              ctx.fillStyle = '#ef4444'; ctx.fill();
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+              ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(pinLabels[idx], px, py);
             });
           }
         }
       }
 
-      function drawLoupe(loupeEl, stageCanvas, srcCanvas, clientX, clientY, imgX, imgY) {
-        const lctx = loupeEl.getContext('2d');
-        const rect = stageCanvas.parentElement.getBoundingClientRect();
-        loupeEl.style.display = 'block';
-        loupeEl.style.left = `${Math.max(6, Math.min(rect.width - 150, clientX - rect.left - 72))}px`;
-        loupeEl.style.top = `${Math.max(6, clientY - rect.top - 160)}px`;
-        const srcSize = 58;
-        lctx.clearRect(0, 0, 144, 144);
-        lctx.drawImage(srcCanvas, imgX - srcSize / 2, imgY - srcSize / 2, srcSize, srcSize, 0, 0, 144, 144);
-        lctx.strokeStyle = '#ef4444'; lctx.lineWidth = 1.5;
-        lctx.beginPath(); lctx.moveTo(72, 0); lctx.lineTo(72, 144); lctx.moveTo(0, 72); lctx.lineTo(144, 72); lctx.stroke();
+      function getActiveInspSheet() {
+        if (state.inspTarget === 'key') return state.keySheet;
+        if (state.inspTarget.startsWith('res:')) {
+          const idx = parseInt(state.inspTarget.split(':')[1], 10);
+          return state.results[idx] || null;
+        }
+        return state.keySheet || state.results[0] || null;
       }
 
-      // =========================================================================
-      // 3. MODAL VERIFIKASI MOBILE-FIRST V13 + BANTU BACA AI
-      // =========================================================================
+      function renderInspector() {
+        const sel = $('inspSheetSelect');
+        const options = [];
+        if (state.keySheet) options.push({ val: 'key', label: `[KUNCI JAWABAN] ${state.keySheet.fileName}` });
+        state.results.forEach((r, i) => options.push({ val: `res:${i}`, label: `[${r.id}] ${r.name}` }));
+        sel.innerHTML = options.length
+          ? options.map(o => `<option value="${o.val}">${escHtml(o.label)}</option>`).join('')
+          : '<option value="">-- Belum ada lembar dipindai --</option>';
+
+        if (options.some(o => o.val === state.inspTarget)) sel.value = state.inspTarget;
+        else if (options.length) { state.inspTarget = options[0].val; sel.value = state.inspTarget; }
+
+        const sheet = getActiveInspSheet();
+        $('inspLockBadge').textContent = sheet ? `🎯 Auto-Lock: ${sheet.matchedCount || 0} Bulatan` : '-';
+
+        const defs = getActiveBlockDefs();
+        const pills = [...defs.map(d => ({ id: d.id, label: d.label, isId: false })), ...(sheet && !sheet.isKey ? [{ id: 'id', label: '🆔 Area ID', isId: true }] : [])];
+        if (!pills.some(p => p.id === state.inspActiveBlock)) state.inspActiveBlock = pills[0]?.id || 'blk0';
+        const bar = $('blockPillBar');
+        bar.innerHTML = pills.map(p => `<button class="block-pill ${p.isId ? 'pill-id' : ''} ${state.inspActiveBlock === p.id ? 'active' : ''}" data-iblk="${p.id}">${p.label}</button>`).join('');
+        bar.querySelectorAll('[data-iblk]').forEach(b => b.addEventListener('click', () => { state.inspActiveBlock = b.dataset.iblk; renderInspector(); }));
+
+        drawSheetCanvas($('inspectorCanvas'), sheet, { mode: 'full', showPins: Boolean(sheet?.workCanvas), activeBlock: state.inspActiveBlock });
+
+        const strip = $('inspLiveStrip');
+        strip.innerHTML = '';
+        if (sheet?.scan?.questions) {
+          const letters = getOptionLetters();
+          sheet.scan.questions.slice(0, state.numQuestions).forEach((q, qi) => {
+            const ans = q.answer || '';
+            const key = state.keyAnswers[qi] || '';
+            const cls = sheet.isKey ? (ans ? 'filled' : 'empty') : (!ans ? 'empty' : (key ? (ans === key ? 'right' : 'wrong') : 'filled'));
+            const btn = document.createElement('button');
+            btn.className = `key-chip ${cls}`;
+            btn.textContent = `${qi + 1}:${ans || '?'}`;
+            btn.addEventListener('click', () => {
+              const idx = letters.indexOf(q.answer);
+              q.answer = idx === -1 ? letters[0] : (idx + 1 < letters.length ? letters[idx + 1] : '');
+              if (sheet.isKey) { state.keyAnswers[qi] = q.answer; renderKeyUI(); }
+              evaluateAllPg(); saveLocalState(); renderCombinedResults(); renderInspector();
+            });
+            strip.appendChild(btn);
+          });
+        }
+      }
+
+      // ---- Verification Modal (Mobile-First Staging Gate) ----
       function enqueuePgForVerification(sheet, source = 'upload') {
         state.pgPendingQueue.push({ sheet, source });
         if (!state.pgVerifyItem) openNextPendingPg();
-        else updateVerifyQueueBadge();
-      }
-
-      function updateVerifyQueueBadge() {
-        if (state.pgVerifyEditIdx >= 0) {
-          $('pgVerifyQueueBadge').textContent = 'Mode Edit';
-          $('pgVerifyStatusBadge').textContent = '✏️ EDIT LEMBAR TERSIMPAN';
-          $('pgVerifyStatusBadge').className = 'badge badge-info';
-        } else {
-          const total = state.pgPendingQueue.length + (state.pgVerifyItem ? 1 : 0);
-          $('pgVerifyQueueBadge').textContent = `Lembar 1 / ${Math.max(1, total)}`;
-          $('pgVerifyStatusBadge').textContent = '⏳ BELUM TERSIMPAN — VERIFIKASI';
-          $('pgVerifyStatusBadge').className = 'badge badge-warning';
-        }
+        else $('pgVerifyQueueBadge').textContent = `Lembar 1 / ${state.pgPendingQueue.length + 1}`;
       }
 
       function openNextPendingPg() {
         if (!state.pgPendingQueue.length) {
-          state.pgVerifyItem = null; state.pgVerifyEditIdx = -1;
+          state.pgVerifyItem = null;
           $('pgVerifyModal').classList.remove('open');
           return;
         }
-        state.pgVerifyEditIdx = -1;
         state.pgVerifyItem = state.pgPendingQueue.shift();
-        initVerifyModal(state.pgVerifyItem.sheet);
-      }
-
-      function openEditVerifiedPg(idx) {
-        const sheet = state.results[idx]; if (!sheet) return;
-        state.pgVerifyEditIdx = idx;
-        state.pgVerifyItem = { sheet, source: 'edit' };
-        initVerifyModal(sheet);
-      }
-
-      function initVerifyModal(sheet) {
+        state.pgVerifyEditIdx = -1;
         state.vViewMode = 'full';
-        state.vActiveBlock = 'blk0';
         state.vSelectedQ = -1;
+        setupVerifyModalForItem(state.pgVerifyItem.sheet);
+      }
+
+      function openVerifyForEdit(idx) {
+        const existing = state.results[idx];
+        if (!existing) return;
+        state.pgVerifyItem = { sheet: existing, source: 'edit' };
+        state.pgVerifyEditIdx = idx;
+        state.vViewMode = 'full';
+        state.vSelectedQ = -1;
+        setupVerifyModalForItem(existing);
+      }
+
+      function setupVerifyModalForItem(sheet) {
         $('vMasterSearch').value = '';
+        $('vManualNameInput').value = sheet.manualAssigned ? (sheet.name || '') : '';
+        $('vOmrIdInput').value = sheet.scan?.scannedId || sheet.id || '';
         $('chkVerOverwrite').checked = false;
-        $('vIdentPanel').classList.remove('highlight-err');
-
-        const rawId = sheet.scan?.scannedId || sheet.id || '';
-        $('vOmrIdInput').value = rawId;
-        const matchIdx = state.masterStudents.findIndex(m => normId(m.id) === normId(rawId));
-        renderVerifyMasterDropdown(matchIdx >= 0 ? String(matchIdx) : '');
-        $('vManualNameInput').value = matchIdx >= 0 ? '' : (state.pgVerifyEditIdx >= 0 ? (sheet.name || '') : '');
-
+        const mIdx = state.masterStudents.findIndex(m => normId(m.id) === normId($('vOmrIdInput').value));
+        renderVerifyMasterDropdown(mIdx >= 0 ? String(mIdx) : '');
         $('pgVerifyModal').classList.add('open');
         $('pgVerifyBody').scrollTop = 0;
         renderVerifyModal();
@@ -1912,680 +2299,400 @@
         const sel = $('vMasterSelect');
         const prev = forceVal !== null ? forceVal : sel.value;
         const q = ($('vMasterSearch').value || '').toLowerCase().trim();
-        const savedIds = new Set(state.results.filter((_, idx) => idx !== state.pgVerifyEditIdx).map(r => normId(r.id)));
-
-        let html = '<option value="">-- Pilih Siswa dari Daftar Master --</option>';
+        const doneIds = new Set(state.results.map((r, i) => i === state.pgVerifyEditIdx ? '' : normId(r.id)).filter(Boolean));
+        const opts = ['<option value="">-- Pilih Siswa dari Daftar Master --</option>'];
         state.masterStudents.forEach((m, i) => {
           if (q && !`${m.id} ${m.name}`.toLowerCase().includes(q)) return;
-          const done = savedIds.has(normId(m.id));
-          html += `<option value="${i}">${done ? '✓' : '○'} [${escHtml(m.id)}] ${escHtml(m.name)}${done ? ' (Sudah Scan)' : ''}</option>`;
+          const mark = doneIds.has(normId(m.id)) ? '✓' : '○';
+          opts.push(`<option value="${i}">${mark} [${escHtml(m.id)}] ${escHtml(m.name)}</option>`);
         });
-        sel.innerHTML = html;
+        sel.innerHTML = opts.join('');
         if (prev !== '' && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
       }
 
-      function getVerifyIdentity() {
-        const selVal = $('vMasterSelect').value;
-        let id = '', name = '', matched = false;
-        if (selVal !== '' && state.masterStudents[parseInt(selVal, 10)]) {
-          const m = state.masterStudents[parseInt(selVal, 10)];
-          id = m.id; name = m.name; matched = true;
-        } else {
-          id = ($('vOmrIdInput').value || '').trim();
-          name = ($('vManualNameInput').value || '').trim();
-        }
-        const dupIdx = id ? state.results.findIndex((r, idx) => idx !== state.pgVerifyEditIdx && normId(r.id) === normId(id)) : -1;
-        return { id, name, matched, dupIdx };
-      }
-
-      function computeSheetStats(sheet) {
-        const N = state.numQuestions, letters = getOptionLetters();
-        let right = 0, wrong = 0, emptyNums = [], doubleNums = [];
-        for (let i = 0; i < N; i++) {
-          const k = state.keyAnswers[i] || '';
-          const a = sheet.scan?.questions[i]?.answer || '';
-          if (a === 'GANDA') { doubleNums.push(i + 1); wrong++; }
-          else if (!letters.includes(a)) { emptyNums.push(i + 1); wrong++; }
-          else if (k && a === k) right++;
-          else wrong++;
-        }
-        return { right, wrong, emptyNums, doubleNums, score: N > 0 ? (right / N) * 100 : 0 };
-      }
-
-      function renderVerifyCanvas() {
-        const c = $('pgVerifyCanvas'), ctx = c.getContext('2d');
-        const sheet = state.pgVerifyItem?.sheet;
-        if (!sheet || !sheet.workCanvas) {
-          c.width = 400; c.height = 140;
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 400, 140);
-          ctx.fillStyle = '#cbd5e1'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('Mode edit data tersimpan (tanpa foto).', 200, 70);
-          return;
-        }
-        const W = sheet.workCanvas.width, H = sheet.workCanvas.height;
-        if (state.vViewMode === 'zoom_id' && sheet.idQuad) {
-          const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
-          drawLatticeOverlay(tmp.getContext('2d'), sheet, null);
-          const xs = sheet.idQuad.map(p => p.x * W), ys = sheet.idQuad.map(p => p.y * H);
-          const sx = Math.max(0, Math.min(...xs) - 35), sy = Math.max(0, Math.min(...ys) - 48);
-          const sw = Math.min(W - sx, (Math.max(...xs) - Math.min(...xs)) + 70);
-          const sh = Math.min(H - sy, (Math.max(...ys) - Math.min(...ys)) + 75);
-          c.width = Math.max(100, Math.round(sw)); c.height = Math.max(100, Math.round(sh));
-          ctx.drawImage(tmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
-        } else if (state.vViewMode === 'zoom_pg' && sheet.blockQuads?.blk0) {
-          const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
-          drawLatticeOverlay(tmp.getContext('2d'), sheet, null);
-          const allPts = Object.values(sheet.blockQuads).flat();
-          const xs = allPts.map(p => p.x * W), ys = allPts.map(p => p.y * H);
-          const sx = Math.max(0, Math.min(...xs) - 30), sy = Math.max(0, Math.min(...ys) - 30);
-          const sw = Math.min(W - sx, (Math.max(...xs) - Math.min(...xs)) + 60);
-          const sh = Math.min(H - sy, (Math.max(...ys) - Math.min(...ys)) + 60);
-          c.width = Math.max(100, Math.round(sw)); c.height = Math.max(100, Math.round(sh));
-          ctx.drawImage(tmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
-        } else {
-          c.width = W; c.height = H;
-          drawLatticeOverlay(ctx, sheet, state.vViewMode === 'blocks' ? state.vActiveBlock : null);
-        }
-      }
-
       function renderVerifyModal() {
-        const item = state.pgVerifyItem; if (!item) return;
+        const item = state.pgVerifyItem;
+        if (!item?.sheet) return;
         const sheet = item.sheet;
-        updateVerifyQueueBadge();
+        const totalQ = state.pgPendingQueue.length + 1;
+        $('pgVerifyQueueBadge').textContent = state.pgVerifyEditIdx >= 0 ? 'Mode Edit' : `Lembar 1 / ${totalQ}`;
+        $('pgVerifyLockBadge').textContent = `🎯 Auto-Lock: ${sheet.matchedCount || 0} Bulatan`;
+        $('pgVerifyStatusBadge').textContent = state.pgVerifyEditIdx >= 0 ? '✏️ EDIT LEMBAR TERSIMPAN' : '⏳ BELUM TERSIMPAN — VERIFIKASI';
 
-        // Honest Lock Quality Status (NEVER fake 4 Marker)
-        const lb = $('pgVerifyLockBadge');
-        if (sheet.lockQuality === 'high') {
-          lb.textContent = `🎯 Auto-Lock: ${sheet.matchedCount} Bulatan (Presisi Tinggi)`;
-          lb.className = 'badge badge-success';
-        } else if (sheet.lockQuality === 'medium') {
-          lb.textContent = `🎯 Auto-Lock: ${sheet.matchedCount} Bulatan`;
-          lb.className = 'badge badge-info';
-        } else if (sheet.lockQuality === 'saved') {
-          lb.textContent = '💾 Data Tersimpan';
-          lb.className = 'badge badge-gray';
-        } else {
-          lb.textContent = `⚠️ Lock Parsial (${sheet.matchedCount} Bulatan — Cek Kalibrasi / AI)`;
-          lb.className = 'badge badge-warning';
-        }
+        // Identity Status & Smart Suggestion (Levenshtein <= 1)
+        const mIdx = parseInt($('vMasterSelect').value, 10);
+        const manualName = $('vManualNameInput').value.trim();
+        const omrId = $('vOmrIdInput').value.trim();
+        const matchedMaster = (!isNaN(mIdx) && state.masterStudents[mIdx]) ? state.masterStudents[mIdx] : null;
+        const hasIdentity = Boolean(matchedMaster || manualName);
 
-        // Identitas & Smart 1-Digit Levenshtein Suggestion
-        const ident = getVerifyIdentity();
-        const badge = $('vIdentStatusBadge');
+        $('vIdentPanel').classList.toggle('highlight-err', false);
+        $('vIdentStatusBadge').textContent = matchedMaster ? `✓ ${matchedMaster.name}` : (manualName ? `✍️ ${manualName}` : '⚠️ Pilih Siswa');
+        $('vIdentStatusBadge').className = `badge ${hasIdentity ? 'badge-success' : 'badge-warning'}`;
+
+        // Fuzzy suggestion if ID close to a Master ID
         const sugWrap = $('vSuggestWrap');
-        sugWrap.classList.add('hidden'); sugWrap.innerHTML = '';
+        if (!matchedMaster && omrId.length >= 4 && state.masterStudents.length) {
+          const nOmr = normId(omrId);
+          const near = state.masterStudents.map((m, i) => ({ m, i, d: levenshtein(nOmr, normId(m.id)) })).filter(x => x.d === 1).slice(0, 2);
+          if (near.length) {
+            sugWrap.classList.remove('hidden');
+            sugWrap.innerHTML = `<div class="row-flex" style="gap:4px;"><span style="font-size:11px;font-weight:700;color:#0f766e;">Mungkin maksudnya:</span>` +
+              near.map(x => `<button class="btn btn-xs btn-primary" data-vsug="${x.i}">[${escHtml(x.m.id)}] ${escHtml(x.m.name)}</button>`).join('') + `</div>`;
+            sugWrap.querySelectorAll('[data-vsug]').forEach(b => b.addEventListener('click', () => {
+              const i = parseInt(b.dataset.vsug, 10);
+              $('vOmrIdInput').value = state.masterStudents[i].id;
+              renderVerifyMasterDropdown(String(i));
+              renderVerifyModal();
+            }));
+          } else sugWrap.classList.add('hidden');
+        } else sugWrap.classList.add('hidden');
 
-        if (ident.dupIdx >= 0) {
-          badge.className = 'badge badge-danger'; badge.textContent = '⚠️ Duplikat ID';
-          $('vDupWarnBox').classList.remove('hidden');
-        } else if (ident.id && ident.name) {
-          badge.className = 'badge badge-success'; badge.textContent = ident.matched ? '✓ Cocok Master' : '✓ Manual Valid';
-          $('vDupWarnBox').classList.add('hidden');
-          $('vIdentPanel').classList.remove('highlight-err');
-        } else {
-          badge.className = 'badge badge-warning'; badge.textContent = '⚠️ Pilih Siswa';
-          $('vDupWarnBox').classList.add('hidden');
-          const rawN = normId($('vOmrIdInput').value);
-          if (rawN.length >= 3 && state.masterStudents.length) {
-            let bestM = -1, bestD = 2;
-            state.masterStudents.forEach((m, idx) => {
-              const d = levenshtein(rawN, normId(m.id));
-              if (d <= bestD && d > 0) { bestD = d; bestM = idx; }
-            });
-            if (bestM >= 0) {
-              const sm = state.masterStudents[bestM];
-              sugWrap.classList.remove('hidden');
-              sugWrap.innerHTML = `<button class="btn btn-xs btn-primary" id="btnApplyIdSuggest">💡 Mirip: [${escHtml(sm.id)}] ${escHtml(sm.name)} — Klik untuk Pilih</button>`;
-              $('btnApplyIdSuggest').addEventListener('click', () => {
-                renderVerifyMasterDropdown(String(bestM));
-                $('vOmrIdInput').value = sm.id;
-                $('vManualNameInput').value = '';
-                renderVerifyModal();
-              });
-            }
-          }
-        }
+        // Duplicate warning
+        const checkId = normId(matchedMaster ? matchedMaster.id : omrId);
+        const dupIdx = checkId ? state.results.findIndex((r, i) => i !== state.pgVerifyEditIdx && normId(r.id) === checkId) : -1;
+        $('vDupWarnBox').classList.toggle('hidden', dupIdx < 0);
 
-        // Skor & Alert Pills
-        const st = computeSheetStats(sheet);
-        $('vSumScore').textContent = st.score.toFixed(2);
-        $('vSumRight').textContent = st.right;
-        $('vSumWrong').textContent = st.wrong;
-        $('vSumEmpty').textContent = st.emptyNums.length;
-        $('vSumDouble').textContent = st.doubleNums.length;
+        // Score Summary
+        const sc = scorePgSheet(sheet);
+        $('vSumScore').textContent = sc.score.toFixed(2);
+        $('vSumRight').textContent = sc.correct;
+        $('vSumWrong').textContent = sc.wrong;
+        $('vSumEmpty').textContent = sc.empty;
+        $('vSumDouble').textContent = sc.dbl;
 
-        const pills = $('vAlertPills');
-        const alerts = [
-          ...st.emptyNums.map(n => ({ n, lbl: `No.${n}: Kosong` })),
-          ...st.doubleNums.map(n => ({ n, lbl: `No.${n}: Ganda` }))
-        ];
-        pills.innerHTML = alerts.slice(0, 12).map(a => `<button class="v-alert-pill" data-vq="${a.n - 1}">${a.lbl}</button>`).join('') +
+        // Alert pills (Empty / Double)
+        const alerts = [];
+        (sheet.scan?.questions || []).slice(0, state.numQuestions).forEach((q, idx) => {
+          if (!q.answer) alerts.push({ idx, label: `No.${idx + 1}: Kosong` });
+          else if (q.answer === 'GANDA') alerts.push({ idx, label: `No.${idx + 1}: Ganda` });
+        });
+        const ap = $('vAlertPills');
+        ap.innerHTML = alerts.slice(0, 12).map(a => `<button class="v-alert-pill" data-vjmp="${a.idx}">${a.label}</button>`).join('') +
           (alerts.length > 12 ? `<span class="badge badge-warning">+${alerts.length - 12} lainnya</span>` : '');
-        pills.querySelectorAll('[data-vq]').forEach(b => b.addEventListener('click', () => {
-          state.vSelectedQ = parseInt(b.dataset.vq, 10); renderVerifyModal();
-        }));
+        ap.querySelectorAll('[data-vjmp]').forEach(b => b.addEventListener('click', () => { state.vSelectedQ = parseInt(b.dataset.vjmp, 10); renderVerifyModal(); }));
 
-        // View tabs & sub-bars
+        // View tabs & Block Calib bar
         document.querySelectorAll('.v-view-tab').forEach(b => b.classList.toggle('active', b.dataset.vmode === state.vViewMode));
         document.querySelectorAll('.ver-sens-btn').forEach(b => b.classList.toggle('btn-primary', b.dataset.sens === state.sensKey));
-        const showBlk = state.vViewMode === 'blocks';
-        $('vBlockCalibBar').classList.toggle('hidden', !showBlk);
-        if (showBlk) {
+        $('vBlockCalibBar').classList.toggle('hidden', state.vViewMode !== 'blocks');
+        if (state.vViewMode === 'blocks') {
           const defs = getActiveBlockDefs();
-          $('vBlockPills').innerHTML = `<button class="block-pill pill-id ${state.vActiveBlock === 'id' ? 'active' : ''}" data-vb="id">🆔 Zona ID</button>` +
-            defs.map(d => `<button class="block-pill ${state.vActiveBlock === d.id ? 'active' : ''}" data-vb="${d.id}">${d.label}</button>`).join('');
-          $('vBlockPills').querySelectorAll('[data-vb]').forEach(b => b.addEventListener('click', () => { state.vActiveBlock = b.dataset.vb; renderVerifyModal(); }));
+          const pills = [...defs.map(d => ({ id: d.id, label: d.label })), { id: 'id', label: '🆔 Area ID' }];
+          if (!pills.some(p => p.id === state.vActiveBlock)) state.vActiveBlock = pills[0].id;
+          const bp = $('vBlockPills');
+          bp.innerHTML = pills.map(p => `<button class="btn btn-xs ${state.vActiveBlock === p.id ? 'btn-primary' : ''}" data-vblk="${p.id}">${p.label}</button>`).join('');
+          bp.querySelectorAll('[data-vblk]').forEach(b => b.addEventListener('click', () => { state.vActiveBlock = b.dataset.vblk; renderVerifyModal(); }));
         }
+
+        drawSheetCanvas($('pgVerifyCanvas'), sheet, { mode: state.vViewMode === 'blocks' ? 'full' : state.vViewMode, showPins: state.vViewMode === 'blocks', activeBlock: state.vActiveBlock });
 
         // Quick Fix Bar
         const qfb = $('vQuickFixBar');
         const letters = getOptionLetters();
         if (state.vSelectedQ >= 0 && state.vSelectedQ < state.numQuestions) {
-          const cur = sheet.scan.questions[state.vSelectedQ]?.answer || '';
+          const curAns = sheet.scan.questions[state.vSelectedQ]?.answer || '';
           qfb.classList.remove('hidden');
-          qfb.innerHTML = `<b style="font-size:12px;color:#1e3a8a;">No. ${state.vSelectedQ + 1}:</b>` +
-            letters.map(l => `<button class="btn btn-xs ${cur === l ? 'btn-primary' : ''}" data-vfix="${l}">${l}</button>`).join('') +
-            `<button class="btn btn-xs ${!letters.includes(cur) ? 'btn-danger' : ''}" data-vfix="">Kosong</button>`;
-          qfb.querySelectorAll('[data-vfix]').forEach(b => b.addEventListener('click', () => {
-            if (sheet.scan.questions[state.vSelectedQ]) sheet.scan.questions[state.vSelectedQ].answer = b.dataset.vfix;
+          qfb.innerHTML = `<b style="font-size:12px;color:#1e40af;">No. ${state.vSelectedQ + 1}:</b>` +
+            letters.map(l => `<button class="btn btn-xs ${curAns === l ? 'btn-primary' : ''}" data-vqset="${l}">${l}</button>`).join('') +
+            `<button class="btn btn-xs ${!curAns ? 'btn-danger' : ''}" data-vqset="">Kosong</button>`;
+          qfb.querySelectorAll('[data-vqset]').forEach(b => b.addEventListener('click', () => {
+            sheet.scan.questions[state.vSelectedQ].answer = b.dataset.vqset;
             renderVerifyModal();
           }));
         } else qfb.classList.add('hidden');
 
-        // Strip Jawaban
-        const strip = $('vAnswerStrip'), frag = document.createDocumentFragment();
-        for (let i = 0; i < state.numQuestions; i++) {
-          const a = sheet.scan.questions[i]?.answer || '';
-          const k = state.keyAnswers[i] || '';
-          let cls = 'empty';
-          if (letters.includes(a)) cls = (k && a === k) ? 'right' : 'wrong';
+        // 1-Tap Answer Strip
+        const strip = $('vAnswerStrip');
+        strip.innerHTML = '';
+        (sheet.scan?.questions || []).slice(0, state.numQuestions).forEach((q, qi) => {
+          const ans = q.answer || '';
+          const key = state.keyAnswers[qi] || '';
+          const cls = !ans ? 'empty' : (key ? (ans === key ? 'right' : 'wrong') : 'filled');
           const btn = document.createElement('button');
           btn.className = `key-chip ${cls}`;
-          if (state.vSelectedQ === i) btn.style.outline = '2.5px solid #0f766e';
-          btn.textContent = `${i + 1}:${a === 'GANDA' ? '×' : (a || '?')}`;
-          btn.addEventListener('click', () => { state.vSelectedQ = i; renderVerifyModal(); });
-          frag.appendChild(btn);
-        }
-        strip.innerHTML = ''; strip.appendChild(frag);
-
-        $('btnVerSaveNext').textContent = state.pgPendingQueue.length > 0
-          ? `✅ Simpan & Lanjut (${state.pgPendingQueue.length}) ➔`
-          : '✅ Simpan & Scan PG Selanjutnya ➔';
-
-        renderVerifyCanvas();
+          if (qi === state.vSelectedQ) btn.style.boxShadow = '0 0 0 2.5px #2563eb';
+          btn.textContent = `${qi + 1}:${ans || '?'}`;
+          btn.addEventListener('click', () => { state.vSelectedQ = qi; renderVerifyModal(); });
+          strip.appendChild(btn);
+        });
       }
 
-      function commitVerifiedPg(andNext) {
-        const item = state.pgVerifyItem; if (!item) return;
-        const ident = getVerifyIdentity();
-        if (!ident.id || !ident.name) {
-          $('vIdentPanel').classList.add('highlight-err');
-          $('pgVerifyBody').scrollTo({ top: 0, behavior: 'smooth' });
-          showToast('Pilih siswa di dropdown Master atau isi ID & Nama Manual terlebih dahulu!', 'warning');
-          return;
-        }
-        if (ident.dupIdx >= 0 && !$('chkVerOverwrite').checked) {
-          $('vIdentPanel').classList.add('highlight-err');
-          $('pgVerifyBody').scrollTo({ top: 0, behavior: 'smooth' });
-          showToast('Siswa ini sudah dinilai. Centang "timpa nilai" atau pilih siswa lain.', 'warning');
-          return;
-        }
-
+      function commitVerifiedPg(openNext) {
+        const item = state.pgVerifyItem;
+        if (!item?.sheet) return;
         const sheet = item.sheet;
-        sheet.id = ident.id; sheet.name = ident.name;
-        sheet.manualAssigned = true; sheet.identityStatus = 'VERIFIED';
+        const mIdx = parseInt($('vMasterSelect').value, 10);
+        const matchedMaster = (!isNaN(mIdx) && state.masterStudents[mIdx]) ? state.masterStudents[mIdx] : null;
+        const manualName = $('vManualNameInput').value.trim();
+        const omrId = $('vOmrIdInput').value.trim();
 
-        if (state.pgVerifyEditIdx >= 0) state.results[state.pgVerifyEditIdx] = sheet;
-        else if (ident.dupIdx >= 0 && $('chkVerOverwrite').checked) state.results[ident.dupIdx] = sheet;
-        else state.results.push(sheet);
+        if (!matchedMaster && !manualName) {
+          $('vIdentPanel').classList.add('highlight-err');
+          $('pgVerifyBody').scrollTop = 0;
+          return showToast('Pilih siswa dari Daftar Master atau ketik Nama Manual terlebih dahulu!', 'warning');
+        }
 
-        reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults();
-        showToast(`Tersimpan: [${sheet.id}] ${sheet.name} — PG: ${computeSheetStats(sheet).score.toFixed(2)}`, 'success');
+        const finalId = matchedMaster ? matchedMaster.id : (omrId || `M${Date.now().toString().slice(-4)}`);
+        const finalName = matchedMaster ? matchedMaster.name : manualName;
+        const dupIdx = normId(finalId) ? state.results.findIndex((r, i) => i !== state.pgVerifyEditIdx && normId(r.id) === normId(finalId)) : -1;
+        if (dupIdx >= 0 && !$('chkVerOverwrite').checked) {
+          $('pgVerifyBody').scrollTop = 0;
+          return showToast('Siswa ini sudah dinilai. Centang kotak timpa untuk menimpa nilai lamanya.', 'warning');
+        }
 
-        const prevSource = item.source;
-        state.pgVerifyItem = null; state.pgVerifyEditIdx = -1;
+        sheet.id = finalId;
+        sheet.name = finalName;
+        sheet.manualAssigned = true;
+        if (sheet.scan) sheet.scan.scannedId = finalId;
 
-        if (andNext) {
-          if (state.pgPendingQueue.length > 0) openNextPendingPg();
-          else {
-            $('pgVerifyModal').classList.remove('open');
-            if (prevSource === 'live_cam') openCamera('student');
-            else if (prevSource === 'native_cam') $('inputNativeCamStudent').click();
-          }
+        if (state.pgVerifyEditIdx >= 0) {
+          state.results[state.pgVerifyEditIdx] = sheet;
+        } else if (dupIdx >= 0) {
+          state.results[dupIdx] = sheet;
         } else {
-          state.pgPendingQueue = [];
+          state.results.push(sheet);
+        }
+
+        reconcileIdentities();
+        evaluateAllPg();
+        saveLocalState();
+        renderCombinedResults();
+        showToast(`✓ Nilai PG ${finalName} (${sheet.score.toFixed(2)}) tersimpan.`, 'success');
+
+        const src = item.source;
+        state.pgVerifyItem = null;
+        state.pgVerifyEditIdx = -1;
+        if (state.pgPendingQueue.length) {
+          openNextPendingPg();
+        } else {
           $('pgVerifyModal').classList.remove('open');
+          if (openNext) {
+            if (src === 'live_cam') openCamera('student');
+            else if (src === 'native_cam') $('inputNativeCamStudent').click();
+          }
         }
       }
 
       // =========================================================================
-      // 4. GEMINI AI CLIENT, DOCX OFFLINE PARSER & SCAN DAFTAR HADIR
+      // 5. AI VISION (GEMINI), OFFLINE DOCX UNZIP, WORD PASTE & OCR DAFTAR HADIR
       // =========================================================================
-      async function callGeminiVision(prompt, imagesList = [], expectJson = false) {
-        if (!state.aiApiKey) {
-          $('aiSettingsModal').classList.add('open');
-          throw new Error('Gemini API Key belum diatur di Pengaturan AI.');
-        }
+      async function callGeminiVision(prompt, images = [], jsonMode = false) {
+        if (!state.aiApiKey) throw new Error('API Key belum diatur. Klik ⚙️ Pengaturan AI di kanan atas.');
         const model = autoMigrateModel(state.aiModel);
         const parts = [{ text: prompt }];
-        imagesList.forEach(im => {
-          const base64 = im.dataUrl.includes(',') ? im.dataUrl.split(',')[1] : im.dataUrl;
-          parts.push({ inline_data: { mime_type: im.mimeType || 'image/jpeg', data: base64 } });
+        images.forEach(im => {
+          const base64 = String(im.dataUrl || '').replace(/^data:[^;]+;base64,/, '');
+          if (base64) parts.push({ inline_data: { mime_type: im.mimeType || 'image/jpeg', data: base64 } });
         });
-        const genConfig = { temperature: 0.1 };
-        if (expectJson) genConfig.responseMimeType = 'application/json';
+        const body = { contents: [{ parts }] };
+        if (jsonMode) body.generationConfig = { response_mime_type: 'application/json' };
+
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.aiApiKey)}`;
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: genConfig }) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        }
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
         if (!text) throw new Error('Respons AI kosong.');
         return text;
       }
 
       function extractJsonFromText(text) {
-        const c = text.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const mObj = c.match(/\{[\s\S]*\}/), mArr = c.match(/\[[\s\S]*\]/);
-        if (mObj && (!mArr || c.indexOf('{') < c.indexOf('['))) return JSON.parse(mObj[0]);
-        if (mArr) return JSON.parse(mArr[0]);
-        return JSON.parse(c);
+        const cleaned = String(text || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+        try { return JSON.parse(cleaned); } catch (e) {}
+        const startObj = cleaned.indexOf('{'), startArr = cleaned.indexOf('[');
+        const start = (startArr !== -1 && (startObj === -1 || startArr < startObj)) ? startArr : startObj;
+        const end = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
+        if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
+        throw new Error('Format JSON dari AI tidak valid.');
       }
 
-      function loadTesseractDynamic() {
-        return new Promise((resolve, reject) => {
-          if (window.Tesseract) return resolve(window.Tesseract);
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          s.onload = () => resolve(window.Tesseract);
-          s.onerror = () => reject(new Error('Gagal memuat Tesseract.js.'));
-          document.head.appendChild(s);
-        });
-      }
-
-      async function extractZipEntryText(arrayBuffer, targetPath) {
-        const bytes = new Uint8Array(arrayBuffer), dv = new DataView(arrayBuffer);
+      async function extractZipEntryText(arrayBuffer, targetName) {
+        const u8 = new Uint8Array(arrayBuffer);
+        const dv = new DataView(arrayBuffer);
         let eocd = -1;
-        for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
           if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
         }
-        if (eocd < 0) throw new Error('Bukan file .docx yang valid.');
-        let ptr = dv.getUint32(eocd + 16, true);
-        const entries = dv.getUint16(eocd + 10, true);
+        if (eocd < 0) throw new Error('File bukan arsip .docx yang valid.');
+        const cdSize = dv.getUint32(eocd + 12, true);
+        const cdOff = dv.getUint32(eocd + 16, true);
         const dec = new TextDecoder('utf-8');
-        for (let i = 0; i < entries; i++) {
+        let ptr = cdOff;
+        while (ptr < cdOff + cdSize) {
           if (dv.getUint32(ptr, true) !== 0x02014b50) break;
-          const method = dv.getUint16(ptr + 10, true), compSize = dv.getUint32(ptr + 20, true);
-          const nLen = dv.getUint16(ptr + 28, true), eLen = dv.getUint16(ptr + 30, true), cLen = dv.getUint16(ptr + 32, true);
-          const lOff = dv.getUint32(ptr + 42, true);
-          const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nLen));
-          ptr += 46 + nLen + eLen + cLen;
-          if (name === targetPath) {
-            const start = lOff + 30 + dv.getUint16(lOff + 26, true) + dv.getUint16(lOff + 28, true);
-            const comp = bytes.subarray(start, start + compSize);
-            if (method === 0) return dec.decode(comp);
-            if (method === 8) {
-              if (typeof DecompressionStream === 'undefined') throw new Error('Browser tidak mendukung DecompressionStream; gunakan Tempel Tabel Word.');
+          const compMethod = dv.getUint16(ptr + 10, true);
+          const compSize = dv.getUint32(ptr + 20, true);
+          const nameLen = dv.getUint16(ptr + 28, true);
+          const extraLen = dv.getUint16(ptr + 30, true);
+          const commLen = dv.getUint16(ptr + 32, true);
+          const localOff = dv.getUint32(ptr + 42, true);
+          const name = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+          if (name === targetName) {
+            const lNameLen = dv.getUint16(localOff + 26, true);
+            const lExtraLen = dv.getUint16(localOff + 28, true);
+            const dataStart = localOff + 30 + lNameLen + lExtraLen;
+            const compData = u8.subarray(dataStart, dataStart + compSize);
+            if (compMethod === 0) return dec.decode(compData);
+            if (compMethod === 8) {
+              if (typeof DecompressionStream === 'undefined') throw new Error('Browser tidak mendukung unzip .docx offline. Gunakan Tempel Tabel Word.');
               const ds = new DecompressionStream('deflate-raw');
-              const w = ds.writable.getWriter(); w.write(comp); w.close();
-              const chunks = [], r = ds.readable.getReader();
-              while (true) { const { done, value } = await r.read(); if (done) break; chunks.push(value); }
-              const out = new Uint8Array(chunks.reduce((a, b) => a + b.length, 0));
-              let off = 0; for (const ch of chunks) { out.set(ch, off); off += ch.length; }
+              const writer = ds.writable.getWriter();
+              writer.write(compData); writer.close();
+              const out = await new Response(ds.readable).arrayBuffer();
               return dec.decode(out);
             }
+            throw new Error(`Metode kompresi ZIP tidak didukung (${compMethod}).`);
           }
+          ptr += 46 + nameLen + extraLen + commLen;
         }
-        throw new Error('Isi Word tidak ditemukan.');
+        throw new Error(`Isi ${targetName} tidak ditemukan dalam .docx.`);
       }
 
-      const ESSAY_HDR_RE = /^(no\.?|nomor|pokok\s*kunci|kunci\s*jawaban|rubrik|skor|bobot)/i;
       function parseDocxXml(xmlText) {
-        const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
-        const out = [];
-        for (const tbl of Array.from(xml.getElementsByTagNameNS('*', 'tbl'))) {
-          for (const tr of Array.from(tbl.getElementsByTagNameNS('*', 'tr'))) {
-            const cells = Array.from(tr.getElementsByTagNameNS('*', 'tc')).map(tc =>
-              Array.from(tc.getElementsByTagNameNS('*', 'p')).map(p => Array.from(p.getElementsByTagNameNS('*', 't')).map(t => t.textContent || '').join('').trim()).filter(Boolean).join('\n').trim()
+        const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+        const rows = [];
+        const tables = Array.from(doc.getElementsByTagName('w:tbl'));
+        tables.forEach(tbl => {
+          Array.from(tbl.getElementsByTagName('w:tr')).forEach(tr => {
+            const cells = Array.from(tr.getElementsByTagName('w:tc')).map(tc =>
+              Array.from(tc.getElementsByTagName('w:p')).map(p =>
+                Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')
+              ).join('\n').trim()
             );
-            if (cells.length < 2) continue;
-            const c0 = cells[0].replace(/\.$/, '').trim();
-            if (ESSAY_HDR_RE.test(c0) || !/^\d{1,2}$/.test(c0)) continue;
-            let rubricText = '', maxScore = 4;
-            if (cells.length >= 4) { rubricText = cells[2]; const m = cells[3].match(/\d+(\.\d+)?/); if (m) maxScore = parseFloat(m[0]); }
-            else if (cells.length === 3) { if (/^\d+(\.\d+)?$/.test(cells[2])) maxScore = parseFloat(cells[2]); else rubricText = cells[2]; }
-            if (cells[1].length >= 2) out.push({ no: parseInt(c0, 10), keyText: cells[1], rubricText, maxScore });
-          }
-        }
-        return out;
-      }
-
-      function parseWordClipboard(html, plain) {
-        const out = [];
-        if (html && /<table/i.test(html)) {
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-          for (const tr of Array.from(doc.querySelectorAll('tr'))) {
-            const cells = Array.from(tr.querySelectorAll('td,th')).map(td => td.innerText.replace(/\r/g, '').trim());
-            if (cells.length < 2) continue;
-            const c0 = cells[0].replace(/\.$/, '').trim();
-            if (ESSAY_HDR_RE.test(c0) || !/^\d{1,2}$/.test(c0)) continue;
-            let rubricText = '', maxScore = 4;
-            if (cells.length >= 4) { rubricText = cells[2]; const m = cells[3].match(/\d+(\.\d+)?/); if (m) maxScore = parseFloat(m[0]); }
-            else if (cells.length === 3) { if (/^\d+(\.\d+)?$/.test(cells[2])) maxScore = parseFloat(cells[2]); else rubricText = cells[2]; }
-            if (cells[1].length >= 2) out.push({ no: parseInt(c0, 10), keyText: cells[1], rubricText, maxScore });
-          }
-        }
-        if (!out.length && plain) {
-          plain.split(/\r?\n/).forEach(l => {
-            const p = l.split('\t').map(s => s.trim()).filter(Boolean);
-            if (p.length >= 2 && /^\d{1,2}\.?$/.test(p[0])) {
-              const m = (p[p.length - 1] || '').match(/^\d+(\.\d+)?$/);
-              out.push({ no: parseInt(p[0], 10), keyText: p[1], rubricText: p.length >= 4 ? p[2] : '', maxScore: m ? parseFloat(m[0]) : 4 });
+            if (cells.length >= 2 && /^\d{1,2}\.?$/.test(cells[0])) {
+              const no = parseInt(cells[0], 10);
+              const keyText = cells[1] || '';
+              const rubricText = cells.length >= 3 ? (cells[2] || '') : '';
+              const scoreCell = cells[cells.length - 1] || '';
+              const maxScore = /^\d+(\.\d+)?$/.test(scoreCell) && cells.length >= 3 ? parseFloat(scoreCell) : 4;
+              if (keyText.length > 3) rows.push({ no, keyText, rubricText: cells.length >= 4 ? rubricText : (cells.length === 3 && !/^\d+(\.\d+)?$/.test(cells[2]) ? cells[2] : ''), maxScore });
             }
           });
-        }
-        return out;
-      }
-
-      const ATT_BAN = ['no peserta', 'nama peserta', 'daftar hadir', 'smp negeri', 'mata pelajaran', 'ruang', 'tanggal', 'kelas', 'tanda tangan', 'pengawas', 'nip', 'tahun pelajaran', 'penilaian sumatif'];
-      const CLASS_CUT_RE = /\b(VII|VIII|IX|X|XI|XII|[7-9]|1[0-2])\s*[-]?\s*[A-K]\b/i;
-      const toTitle = (s) => s.toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
-      function fixIdTok(tok) {
-        const d = tok.replace(/[OoQq]/g, '0').replace(/[Il|!]/g, '1').replace(/[Ss]/g, '5').replace(/B/g, '8').replace(/[^0-9]/g, '');
-        return (d.length >= 4 && d.length <= 12 && d.length / Math.max(1, tok.length) >= 0.75) ? d : '';
-      }
-      function cleanAttPair(rawId, rawName) {
-        const comb = `${rawId || ''} ${rawName || ''}`.toLowerCase();
-        if (ATT_BAN.some(p => comb.includes(p))) return null;
-        const id = fixIdTok(String(rawId || '').trim());
-        if (!id) return null;
-        let name = String(rawName || '').trim();
-        const mc = name.match(CLASS_CUT_RE);
-        if (mc && mc.index > 1) name = name.slice(0, mc.index);
-        name = name.replace(/[0-9_|:;,.()\[\]{}\/\\\-+=*&^%$#@!~`"'<>?]/g, ' ').replace(/\s+/g, ' ').trim();
-        return name.length >= 2 ? { id, name: toTitle(name), checked: true } : null;
-      }
-
-      // =========================================================================
-      // 5. EVALUASI, REKAP GABUNGAN (DEFAULT OPSI C), ANALISIS & INSPEKTOR
-      // =========================================================================
-      function renderKeyUI() {
-        const N = state.numQuestions, letters = getOptionLetters();
-        let filled = 0;
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < N; i++) {
-          const ans = state.keyAnswers[i] || '';
-          if (ans && letters.includes(ans)) filled++;
-          const btn = document.createElement('button');
-          btn.className = `key-chip ${ans ? 'filled' : 'empty'}`;
-          btn.textContent = `${i + 1}:${ans || '?'}`;
-          btn.addEventListener('click', () => {
-            const seq = [...letters, ''];
-            state.keyAnswers[i] = seq[(seq.indexOf(state.keyAnswers[i] || '') + 1) % seq.length];
-            saveLocalState(); renderKeyUI(); evaluateAllPg(); renderCombinedResults();
-          });
-          frag.appendChild(btn);
-        }
-        $('keyStrip').innerHTML = ''; $('keyStrip').appendChild(frag);
-        $('keyStatusBadge').textContent = `${filled} / ${N} Terisi`;
-        $('keyStatusBadge').className = `badge ${filled === N ? 'badge-success' : 'badge-warning'}`;
-        updateHeaderPills();
-      }
-
-      function applyScannedPgKey(sheet, fileName) {
-        state.keySheet = sheet;
-        const letters = getOptionLetters();
-        for (let i = 0; i < state.numQuestions; i++) {
-          const a = sheet.scan.questions[i]?.answer || '';
-          state.keyAnswers[i] = letters.includes(a) ? a : '';
-        }
-        saveLocalState(); renderKeyUI(); evaluateAllPg(); renderCombinedResults();
-        showToast(`Kunci PG dibaca dari ${fileName} (${sheet.matchedCount} bulatan terkunci).`, 'success');
-      }
-
-      function renderMasterUI() {
-        updateHeaderPills();
-        const box = $('masterListBox');
-        if (!state.masterStudents.length) {
-          box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px;">Belum ada data siswa terdaftar.</div>';
-        } else {
-          box.innerHTML = state.masterStudents.map((m, idx) => `
-            <div class="master-item">
-              <div><b>${escHtml(m.id)}</b> — ${escHtml(m.name)}</div>
-              <button class="btn btn-danger-soft btn-xs" data-del-master="${idx}">✕</button>
-            </div>`).join('');
-          box.querySelectorAll('[data-del-master]').forEach(b => b.addEventListener('click', () => {
-            state.masterStudents.splice(parseInt(b.dataset.delMaster, 10), 1);
-            reconcileIdentities(); saveLocalState(); renderMasterUI(); renderCombinedResults();
-          }));
-        }
-        renderEssayStudentSelect();
-      }
-
-      function reconcileIdentities() {
-        const map = new Map(state.masterStudents.map(m => [normId(m.id), m]));
-        const counts = {};
-        state.results.forEach(r => {
-          if (!r.manualAssigned) {
-            const raw = r.scan?.scannedId || r.id || '';
-            const m = map.get(normId(raw));
-            if (m) { r.id = m.id; r.name = m.name; r.identityStatus = 'VERIFIED'; }
-            else { r.id = raw || 'TANPA-ID'; r.name = 'BELUM COCOK'; r.identityStatus = 'UNVERIFIED'; }
-          } else r.identityStatus = 'VERIFIED';
-          const k = normId(r.id);
-          if (k && r.id !== 'TANPA-ID') counts[k] = (counts[k] || 0) + 1;
-        });
-        state.results.forEach(r => { const k = normId(r.id); if (k && counts[k] > 1) r.identityStatus = 'DUPLICATE'; });
-      }
-
-      function evaluateAllPg() {
-        const N = state.numQuestions, letters = getOptionLetters();
-        state.results.forEach(r => {
-          let c = 0, w = 0;
-          for (let i = 0; i < N; i++) {
-            const k = state.keyAnswers[i] || '', a = r.scan?.questions[i]?.answer || '';
-            if (k && a === k) c++; else w++;
-          }
-          r.correct = c; r.wrong = w; r.score = N > 0 ? (c / N) * 100 : 0;
-        });
-        const total = state.results.length;
-        state.analysis = [];
-        for (let i = 0; i < N; i++) {
-          const k = state.keyAnswers[i] || '-';
-          const cnt = { A: 0, B: 0, C: 0, D: 0, E: 0, OTHER: 0 };
-          let rightCnt = 0;
-          state.results.forEach(r => {
-            const a = r.scan?.questions[i]?.answer || '';
-            if (letters.includes(a)) cnt[a]++; else cnt.OTHER++;
-            if (k !== '-' && a === k) rightCnt++;
-          });
-          const pct = (v) => total ? ((v / total) * 100).toFixed(1) : '0.0';
-          const pC = total ? (rightCnt / total) * 100 : 0;
-          state.analysis.push({
-            qNum: i + 1, keyAnswer: k, cnt,
-            pcts: { A: pct(cnt.A), B: pct(cnt.B), C: pct(cnt.C), D: pct(cnt.D), E: pct(cnt.E) },
-            pctCorrect: pC.toFixed(1), pctWrong: total ? (100 - pC).toFixed(1) : '0.0',
-            diff: !total ? '-' : pC >= 70 ? 'Mudah' : pC >= 35 ? 'Sedang' : 'Sukar'
-          });
-        }
-        updateHeaderPills();
-      }
-
-      function computeFinalScore(pg, essay) {
-        const pgScore = pg ? (pg.score || 0) : 0;
-        const pgCorrect = pg ? (pg.correct || 0) : 0;
-        const esRaw = essay ? (essay.rawScore || 0) : 0;
-        const esNorm = essay ? (essay.normalizedScore || 0) : 0;
-        const esMax = state.essayRubric.reduce((a, b) => a + (Number(b.maxScore) || 0), 0);
-        if (state.formulaMode === 'bonus') return Math.min(100, pgScore + esRaw);
-        if (state.formulaMode === 'raw_combined') return (state.numQuestions + esMax) > 0 ? ((pgCorrect + esRaw) / (state.numQuestions + esMax)) * 100 : 0;
-        const wP = state.weightPg / 100, wE = state.weightEssay / 100;
-        if (pg && essay) return pgScore * wP + esNorm * wE;
-        return pg ? (wE === 0 ? pgScore : pgScore * wP) : (wP === 0 ? esNorm : esNorm * wE);
-      }
-
-      function buildCombinedRows() {
-        const rows = [], used = new Set();
-        state.results.forEach((pg, pgIdx) => {
-          const k = normId(pg.id), es = k && state.essayResults[k] ? state.essayResults[k] : null;
-          if (es) used.add(k);
-          rows.push({ pgIdx, pg, essay: es, id: pg.id, name: pg.name, identityStatus: pg.identityStatus, finalScore: computeFinalScore(pg, es) });
-        });
-        Object.entries(state.essayResults).forEach(([k, es]) => {
-          if (used.has(k)) return;
-          rows.push({ pgIdx: -1, pg: null, essay: es, id: es.id, name: es.name, identityStatus: 'VERIFIED', finalScore: computeFinalScore(null, es) });
         });
         return rows;
       }
 
-      function renderSavedPgList() {
-        const tb = $('pgSavedListTbody');
-        $('pgSavedListBadge').textContent = `${state.results.length} Tersimpan`;
-        if (!state.results.length) {
-          tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">Belum ada LJK PG tersimpan.</td></tr>';
-          return;
-        }
-        const N = state.numQuestions, letters = getOptionLetters();
-        tb.innerHTML = state.results.map((r, idx) => {
-          let emp = 0;
-          for (let i = 0; i < N; i++) if (!letters.includes(r.scan?.questions[i]?.answer || '')) emp++;
-          return `
-            <tr>
-              <td>${idx + 1}</td><td><b>${escHtml(r.id)}</b></td><td><b>${escHtml(r.name)}</b></td>
-              <td><span style="color:var(--success);font-weight:700;">${r.correct}</span>/${r.wrong}/<span style="color:var(--warning);font-weight:700;">${emp}</span></td>
-              <td><span class="badge badge-info">${(r.score || 0).toFixed(2)}</span></td>
-              <td><div class="row-flex" style="gap:4px;"><button class="btn btn-xs" data-ed-pg="${idx}">🔍 Tinjau</button><button class="btn btn-danger-soft btn-xs" data-rm-pg="${idx}">🗑️</button></div></td>
-            </tr>`;
-        }).join('');
-        tb.querySelectorAll('[data-ed-pg]').forEach(b => b.addEventListener('click', () => openEditVerifiedPg(parseInt(b.dataset.edPg, 10))));
-        tb.querySelectorAll('[data-rm-pg]').forEach(b => b.addEventListener('click', () => {
-          state.results.splice(parseInt(b.dataset.rmPg, 10), 1);
-          reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults();
-        }));
-      }
-
-      function renderCombinedResults() {
-        renderSavedPgList();
-        const all = buildCombinedRows();
-        const q = ($('searchResults').value || '').toLowerCase().trim(), stF = $('filterStatus').value;
-        const rows = all.filter(r => {
-          if (stF === 'VERIFIED' && r.identityStatus !== 'VERIFIED') return false;
-          if (stF === 'DUPLICATE' && r.identityStatus !== 'DUPLICATE') return false;
-          if (stF === 'UNVERIFIED' && r.identityStatus !== 'UNVERIFIED') return false;
-          if (stF === 'HAS_ESSAY' && !r.essay) return false;
-          return !q || `${r.id} ${r.name}`.toLowerCase().includes(q);
-        });
-        $('statTotal').textContent = all.length;
-        if (all.length) {
-          $('statAvg').textContent = `Rata-rata: ${(all.reduce((a, b) => a + b.finalScore, 0) / all.length).toFixed(2)}`;
-          const s = [...all].sort((a, b) => b.finalScore - a.finalScore);
-          $('statMaxVal').textContent = s[0].finalScore.toFixed(2); $('statMaxWho').textContent = s[0].name;
-          $('statMinVal').textContent = s[s.length - 1].finalScore.toFixed(2); $('statMinWho').textContent = s[s.length - 1].name;
-        } else {
-          $('statAvg').textContent = 'Rata-rata: 0.00'; $('statMaxVal').textContent = '-'; $('statMaxWho').textContent = '-'; $('statMinVal').textContent = '-'; $('statMinWho').textContent = '-';
-        }
-        const dup = all.filter(r => r.identityStatus === 'DUPLICATE').length;
-        const unv = all.filter(r => r.identityStatus === 'UNVERIFIED').length;
-        $('statGuardVal').textContent = (dup || unv) ? 'Perlu Cek!' : 'Aman ✓';
-        $('statGuardVal').style.color = (dup || unv) ? 'var(--danger)' : 'var(--success)';
-        $('statGuardSub').textContent = `${dup} Duplikat • ${unv} Belum Cocok`;
-
-        const tb = $('resultsTbody');
-        if (!rows.length) tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Belum ada data penilaian.</td></tr>';
-        else {
-          tb.innerHTML = rows.map((r, i) => {
-            const sb = r.identityStatus === 'VERIFIED' ? '<span class="badge badge-success">COCOK</span>' : r.identityStatus === 'DUPLICATE' ? '<span class="badge badge-danger">DUPLIKAT</span>' : '<span class="badge badge-warning">CEK ID</span>';
-            const sim = r.essay ? Math.round(r.essay.avgSimilarity || 0) : null;
-            const fb = `<span class="badge ${r.finalScore >= state.kktp ? 'badge-success' : 'badge-danger'}">${r.finalScore.toFixed(2)}</span>`;
-            return `
-              <tr>
-                <td>${i + 1}</td><td><b>${escHtml(r.id)}</b></td><td><b>${escHtml(r.name)}</b></td><td>${sb}</td>
-                <td>${r.pg ? `${r.pg.correct}/${r.pg.wrong}` : '-'}</td>
-                <td><b>${r.pg ? r.pg.score.toFixed(2) : '-'}</b></td>
-                <td>${sim !== null ? `<span class="badge" style="background:${simColor(sim).bg};color:${simColor(sim).fg};">${sim}%</span>` : '-'}</td>
-                <td><b>${r.essay ? `${r.essay.rawScore}/${r.essay.maxTotal}` : '-'}</b></td>
-                <td>${fb}</td>
-                <td class="no-print"><div class="row-flex" style="gap:4px;">${r.pgIdx >= 0 ? `<button class="btn btn-xs" data-res-ed="${r.pgIdx}">🔍</button><button class="btn btn-danger-soft btn-xs" data-res-rm="${r.pgIdx}">🗑️</button>` : ''}</div></td>
-              </tr>`;
-          }).join('');
-          tb.querySelectorAll('[data-res-ed]').forEach(b => b.addEventListener('click', () => openEditVerifiedPg(parseInt(b.dataset.resEd, 10))));
-          tb.querySelectorAll('[data-res-rm]').forEach(b => b.addEventListener('click', () => {
-            state.results.splice(parseInt(b.dataset.resRm, 10), 1);
-            reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults();
-          }));
-        }
-        updateHeaderPills();
-      }
-
-      function renderAnalysisTable() {
-        const showE = state.numOptions === 5;
-        $('analysisThead').innerHTML = `<tr><th>No</th><th>Kunci</th><th>A</th><th>B</th><th>C</th><th>D</th>${showE ? '<th>E</th>' : ''}<th>Kosong</th><th>% Benar</th><th>% Salah</th><th>Kesukaran</th></tr>`;
-        $('analysisTbody').innerHTML = state.analysis.length ? state.analysis.map(a => `
-          <tr>
-            <td><b>${a.qNum}</b></td><td><span class="badge badge-info">${a.keyAnswer}</span></td>
-            <td>${a.cnt.A} (${a.pcts.A}%)</td><td>${a.cnt.B} (${a.pcts.B}%)</td><td>${a.cnt.C} (${a.pcts.C}%)</td><td>${a.cnt.D} (${a.pcts.D}%)</td>
-            ${showE ? `<td>${a.cnt.E} (${a.pcts.E}%)</td>` : ''}<td>${a.cnt.OTHER}</td>
-            <td style="color:var(--success);font-weight:700;">${a.pctCorrect}%</td><td style="color:var(--danger);font-weight:700;">${a.pctWrong}%</td>
-            <td><span class="badge ${a.diff === 'Mudah' ? 'badge-success' : a.diff === 'Sedang' ? 'badge-warning' : 'badge-danger'}">${a.diff}</span></td>
-          </tr>`).join('') : `<tr><td colspan="${showE ? 11 : 10}" style="text-align:center;padding:18px;color:var(--muted);">Belum ada data.</td></tr>`;
-      }
-
-      // Tab 5 Inspector
-      function getActiveInspSheet() {
-        if (state.inspTarget === 'key') return state.keySheet;
-        if (state.inspTarget.startsWith('student:')) return state.results[parseInt(state.inspTarget.split(':')[1], 10)] || null;
-        if (state.keySheet) { state.inspTarget = 'key'; return state.keySheet; }
-        const firstWithImg = state.results.findIndex(r => r.workCanvas);
-        if (firstWithImg >= 0) { state.inspTarget = `student:${firstWithImg}`; return state.results[firstWithImg]; }
-        return null;
-      }
-
-      function renderInspector() {
-        const sel = $('inspSheetSelect'), opts = [];
-        if (state.keySheet) opts.push(`<option value="key">[KUNCI] ${escHtml(state.keySheet.fileName)}</option>`);
-        state.results.forEach((r, i) => { if (r.workCanvas) opts.push(`<option value="student:${i}">[${escHtml(r.id)}] ${escHtml(r.name)}</option>`); });
-        sel.innerHTML = opts.length ? opts.join('') : '<option value="">Belum ada foto LJK</option>';
-        if (state.inspTarget) sel.value = state.inspTarget;
-
-        const sheet = getActiveInspSheet();
-        const c = $('inspectorCanvas'), ctx = c.getContext('2d');
-        if (!sheet || !sheet.workCanvas) {
-          $('inspLockBadge').textContent = '-';
-          c.width = 420; c.height = 180;
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 420, 180);
-          ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('Unggah foto Kunci PG atau LJK Siswa di Tab 1', 210, 90);
-          $('inspLiveStrip').innerHTML = ''; return;
-        }
-
-        $('inspLockBadge').textContent = `🎯 ${sheet.matchedCount} Bulatan (D=${sheet.D}px)`;
-        const defs = getActiveBlockDefs();
-        $('blockPillBar').innerHTML = (!sheet.isKey ? `<button class="block-pill pill-id ${state.inspActiveBlock === 'id' ? 'active' : ''}" data-ib="id">🆔 Zona ID (0–9)</button>` : '') +
-          defs.map(d => `<button class="block-pill ${state.inspActiveBlock === d.id ? 'active' : ''}" data-ib="${d.id}">${d.label}</button>`).join('');
-        $('blockPillBar').querySelectorAll('[data-ib]').forEach(b => b.addEventListener('click', () => { state.inspActiveBlock = b.dataset.ib; renderInspector(); }));
-
-        c.width = sheet.workCanvas.width; c.height = sheet.workCanvas.height;
-        drawLatticeOverlay(ctx, sheet, state.inspActiveBlock);
-
-        const strip = $('inspLiveStrip'), frag = document.createDocumentFragment(), letters = getOptionLetters();
-        sheet.scan.questions.forEach((q, i) => {
-          const btn = document.createElement('button');
-          const k = state.keyAnswers[i] || '';
-          btn.className = `key-chip ${!q.answer ? 'empty' : (sheet.isKey ? 'filled' : (k && q.answer === k ? 'right' : 'wrong'))}`;
-          btn.textContent = `${q.qNum}:${q.answer || '?'}`;
-          btn.addEventListener('click', () => {
-            const seq = [...letters, ''];
-            q.answer = seq[(seq.indexOf(q.answer || '') + 1) % seq.length];
-            if (sheet.isKey) { state.keyAnswers[i] = q.answer; renderKeyUI(); }
-            evaluateAllPg(); saveLocalState(); renderCombinedResults(); renderInspector();
+      function parseWordClipboard(html, plain) {
+        const out = [];
+        if (html && html.includes('<tr')) {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          Array.from(doc.querySelectorAll('tr')).forEach(tr => {
+            const cells = Array.from(tr.querySelectorAll('td,th')).map(td => td.innerText.replace(/\s+\n/g, '\n').trim());
+            if (cells.length >= 2 && /^\d{1,2}\.?$/.test(cells[0])) {
+              const no = parseInt(cells[0], 10);
+              const keyText = cells[1] || '';
+              const last = cells[cells.length - 1] || '';
+              const hasMax = cells.length >= 3 && /^\d+(\.\d+)?$/.test(last);
+              const maxScore = hasMax ? parseFloat(last) : 4;
+              const rubricText = cells.length >= 4 ? cells[2] : (cells.length === 3 && !hasMax ? cells[2] : '');
+              if (keyText.length > 2) out.push({ no, keyText, rubricText, maxScore });
+            }
           });
-          frag.appendChild(btn);
+        }
+        if (out.length) return out;
+        String(plain || '').split(/\r?\n/).forEach(line => {
+          const parts = line.split('\t').map(s => s.trim());
+          if (parts.length >= 2 && /^\d{1,2}\.?$/.test(parts[0])) {
+            const last = parts[parts.length - 1];
+            const hasMax = parts.length >= 3 && /^\d+(\.\d+)?$/.test(last);
+            out.push({ no: parseInt(parts[0], 10), keyText: parts[1], rubricText: parts.length >= 4 ? parts[2] : '', maxScore: hasMax ? parseFloat(last) : 4 });
+          }
         });
-        strip.innerHTML = ''; strip.appendChild(frag);
+        return out;
+      }
+
+      const ATT_BLACKLIST = /(no\.?\s*peserta|nama\s*peserta|nama\s*siswa|tanda\s*tangan|daftar\s*hadir|ruang|kelas|smpn|mts|kabupaten|dinas|pendidikan|ujian|penilaian|semester|paraf|ket\.?|jumlah)/i;
+
+      function fixIdTok(tok) {
+        const fixed = String(tok || '').trim()
+          .replace(/[OoQq]/g, '0').replace(/[Il|!]/g, '1').replace(/[Zz]/g, '2')
+          .replace(/[Ss]/g, '5').replace(/[Bb]/g, '8').replace(/[^0-9]/g, '');
+        return (fixed.length >= 4 && fixed.length <= 12) ? fixed : '';
+      }
+
+      function cleanAttPair(rawId, rawName) {
+        const id = fixIdTok(rawId);
+        let name = String(rawName || '')
+          .replace(/\b(VII|VIII|IX|[789])\s*[A-Z]\b/gi, '')
+          .replace(/[0-9_|:;[\]{}()<>\\\/=*+~`]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!id || name.length < 3 || ATT_BLACKLIST.test(name)) return null;
+        return { id, name, checked: true };
+      }
+
+      let tesseractPromise = null;
+      function loadTesseractDynamic() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (!tesseractPromise) {
+          tesseractPromise = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+            s.onload = () => resolve(window.Tesseract);
+            s.onerror = () => reject(new Error('Gagal memuat Tesseract.js. Pastikan terhubung internet atau gunakan Mode AI.'));
+            document.head.appendChild(s);
+          });
+        }
+        return tesseractPromise;
       }
 
       // =========================================================================
-      // 6. ESSAY UI RENDERERS
+      // 6. ESSAY AUTO-SCORING ENGINE (V14) & UI RENDERERS
       // =========================================================================
+      function computeAutoEssayScore(item, maxScore, policy = state.essayPolicy) {
+        const mScore = Math.max(0, Number(maxScore) || 4);
+        const tr = String(item?.transcript || '').trim();
+        const trLow = tr.toLowerCase();
+        const isBlankText = !tr || tr === '-' || trLow === 'tidak dijawab' || trLow === 'kosong' || trLow === 'tidak ada jawaban';
+        const hasAns = item?.has_answer !== undefined ? Boolean(item.has_answer) : !isBlankText;
+
+        if (!hasAns || isBlankText) {
+          return { score: 0, similarity: 0, reason: 'Kosong', appliedFloor: false };
+        }
+
+        const sim = Math.max(0, Math.min(100, Math.round(Number(item.similarity ?? item.similarityPct) || 0)));
+        const raw = (sim / 100) * mScore;
+        const step = Number(policy?.roundStep) === 1 ? 1 : 0.5;
+        const rounded = Math.round(raw / step) * step;
+
+        const minAttempt = Math.max(0, Number(policy?.minAttemptScore) || 0);
+        const relates = item?.relates_to_question !== undefined ? Boolean(item.relates_to_question) : (sim >= 5 || tr.length >= 8);
+
+        let finalScore = rounded;
+        let appliedFloor = false;
+        if (minAttempt > 0 && hasAns && (relates || sim >= 5)) {
+          const floorVal = Math.min(mScore, minAttempt);
+          if (rounded < floorVal) {
+            finalScore = floorVal;
+            appliedFloor = true;
+          }
+        }
+        finalScore = Math.max(0, Math.min(mScore, Number(finalScore.toFixed(2))));
+        return {
+          score: finalScore,
+          similarity: sim,
+          appliedFloor,
+          reason: appliedFloor ? 'Min. Menjawab' : `Otomatis ${sim}%`
+        };
+      }
+
+      function renderEssayPolicyUI() {
+        $('essayMinAttemptSelect').value = String(state.essayPolicy.minAttemptScore);
+        $('essayRoundStepSelect').value = String(state.essayPolicy.roundStep);
+        const minLbl = state.essayPolicy.minAttemptScore > 0
+          ? `Ada jawaban mengacu soal = Minimal ${String(state.essayPolicy.minAttemptScore).replace('.', ',')} poin`
+          : 'Ketat murni sesuai % kesamaan';
+        const stepLbl = state.essayPolicy.roundStep === 1 ? 'Bilangan bulat' : 'Kelipatan 0,5';
+        $('essayPolicyPreview').textContent = `Rumus Aktif: Kosong = 0 | ${minLbl} | Selebihnya proporsional dari % kesamaan (${stepLbl}).`;
+      }
+
       function renderEssayRubricList() {
         const tot = state.essayRubric.reduce((a, b) => a + (Number(b.maxScore) || 0), 0);
         $('essayMaxTotalBadge').textContent = `Total Maks: ${tot} poin`;
@@ -2635,13 +2742,29 @@
         $('esSumNorm').textContent = rec.normalizedScore.toFixed(2);
         $('esSumSim').textContent = `${rec.avgSimilarity}%`;
         $('essayResultHeaderText').textContent = `[${rec.id}] ${rec.name} (${rec.pagesCount} hal)`;
+
+        // Smart Mismatch Warning Banner
+        const substantialAnswered = (rec.items || []).filter(it => (it.has_answer !== false) && String(it.transcript || '').trim().length >= 25).length;
+        $('essayMismatchBanner').classList.toggle('hidden', !(substantialAnswered >= 2 && rec.avgSimilarity < 20));
+
         const box = $('essayResultItems');
         box.innerHTML = rec.items.map((it, idx) => {
           const c = simColor(it.similarityPct);
+          const reasonBadge = it.isManual
+            ? '<span class="badge badge-info">✍️ Manual</span>'
+            : (it.appliedFloor ? '<span class="badge badge-purple">✨ Min. Menjawab</span>' : `<span class="badge badge-success">🤖 ${escHtml(it.reason || ('Otomatis ' + it.similarityPct + '%'))}</span>`);
+          const pageBadge = it.page && it.page !== '-' ? `<span class="badge badge-gray">${escHtml(it.page)}</span>` : '';
+          const matchedText = Array.isArray(it.matchedPoints) ? it.matchedPoints.join('; ') : (it.matched_points || it.matchedPoints || '-');
+          const missingText = Array.isArray(it.missingPoints) ? it.missingPoints.join('; ') : (it.missing_points || it.missingPoints || 'Lengkap');
           return `
             <div class="essay-item-card">
-              <div class="row-flex" style="justify-content:space-between;">
-                <div class="row-flex"><b>No. ${it.no}</b><span class="badge" style="background:${c.bg};color:${c.fg};">${it.similarityPct}%</span></div>
+              <div class="row-flex" style="justify-content:space-between;gap:6px;">
+                <div class="row-flex" style="gap:5px;">
+                  <b>No. ${it.no}</b>
+                  <span class="badge" style="background:${c.bg};color:${c.fg};">${it.similarityPct}%</span>
+                  ${reasonBadge}
+                  ${pageBadge}
+                </div>
                 <div class="row-flex" style="gap:4px;">
                   <button class="btn btn-xs" data-eadj="${idx}" data-d="-0.5">-0.5</button>
                   <input type="number" step="0.5" value="${it.score}" class="input" style="width:54px;padding:3px;min-height:30px;text-align:center;font-weight:800;" data-einp="${idx}" />
@@ -2649,23 +2772,39 @@
                   <button class="btn btn-xs" data-eadj="${idx}" data-d="0.5">+0.5</button>
                   <button class="btn btn-success btn-xs" data-eset="${idx}" data-v="${it.maxScore}">Penuh</button>
                   <button class="btn btn-danger-soft btn-xs" data-eset="${idx}" data-v="0">0</button>
+                  <button class="btn btn-xs" data-ereset="${idx}" title="Kembalikan ke Skor Otomatis">Reset Auto</button>
                 </div>
               </div>
               <div class="sim-bar-track"><div class="sim-bar-fill" style="width:${it.similarityPct}%;background:${c.bar};"></div></div>
-              <div class="essay-read-box"><b>Transkrip:</b> ${escHtml(it.transcript || '[tidak terbaca — cek guru]')}</div>
+              <div class="essay-read-box"><b>Transkrip:</b> ${escHtml(it.transcript || '(Kosong / Tidak Dijawab)')}</div>
               <div class="essay-points-grid">
-                <div class="pt-box-ok"><b>✓ Cocok:</b> ${(it.matchedPoints || []).map(escHtml).join('; ') || '-'}</div>
-                <div class="pt-box-miss"><b>△ Kurang:</b> ${(it.missingPoints || []).map(escHtml).join('; ') || 'Lengkap'}</div>
+                <div class="pt-box-ok"><b>✓ Cocok:</b> ${escHtml(matchedText || '-')}</div>
+                <div class="pt-box-miss"><b>△ Kurang:</b> ${escHtml(missingText || 'Lengkap')}</div>
               </div>
             </div>`;
         }).join('');
         const upd = (i, v) => {
           rec.items[i].score = Math.max(0, Math.min(rec.items[i].maxScore, Math.round(v * 2) / 2));
+          rec.items[i].isManual = true;
+          rec.items[i].appliedFloor = false;
+          rec.items[i].reason = 'Manual';
           recalcEssay(rec); saveLocalState(); renderEssayResultDetail(rec); renderEssaySavedTable(); renderCombinedResults();
         };
         box.querySelectorAll('[data-einp]').forEach(el => el.addEventListener('change', () => upd(parseInt(el.dataset.einp, 10), parseFloat(el.value) || 0)));
         box.querySelectorAll('[data-eadj]').forEach(el => el.addEventListener('click', () => { const i = parseInt(el.dataset.eadj, 10); upd(i, (rec.items[i].score || 0) + parseFloat(el.dataset.d)); }));
         box.querySelectorAll('[data-eset]').forEach(el => el.addEventListener('click', () => upd(parseInt(el.dataset.eset, 10), parseFloat(el.dataset.v))));
+        box.querySelectorAll('[data-ereset]').forEach(el => el.addEventListener('click', () => {
+          const i = parseInt(el.dataset.ereset, 10);
+          const it = rec.items[i];
+          const auto = computeAutoEssayScore(it, it.maxScore, state.essayPolicy);
+          it.score = auto.score;
+          it.similarityPct = auto.similarity;
+          it.appliedFloor = auto.appliedFloor;
+          it.reason = auto.reason;
+          it.isManual = false;
+          recalcEssay(rec); saveLocalState(); renderEssayResultDetail(rec); renderEssaySavedTable(); renderCombinedResults();
+          showToast(`No. ${it.no} dikembalikan ke skor otomatis (${auto.score}/${it.maxScore}).`, 'info');
+        }));
       }
 
       function renderEssaySavedTable() {
@@ -3028,6 +3167,38 @@
       $('btnAddEssayQ').addEventListener('click', () => { state.essayRubric.push({ no: state.essayRubric.length + 1, keyText: '', rubricText: '', maxScore: 4 }); state.numEssayQuestions = state.essayRubric.length; $('numEssayQuestions').value = state.numEssayQuestions; saveLocalState(); renderEssayRubricList(); });
       $('btnClearEssayKey').addEventListener('click', () => { state.essayRubric = [{ no: 1, keyText: '', rubricText: '', maxScore: 4 }]; state.numEssayQuestions = 1; $('numEssayQuestions').value = 1; saveLocalState(); renderEssayRubricList(); });
       $('essaySubjectInput').addEventListener('input', () => { state.essaySubject = $('essaySubjectInput').value; saveLocalState(); });
+      $('essayMinAttemptSelect').addEventListener('change', () => {
+        state.essayPolicy.minAttemptScore = parseFloat($('essayMinAttemptSelect').value) || 0;
+        saveLocalState(); renderEssayPolicyUI();
+      });
+      $('essayRoundStepSelect').addEventListener('change', () => {
+        state.essayPolicy.roundStep = parseFloat($('essayRoundStepSelect').value) === 1 ? 1 : 0.5;
+        saveLocalState(); renderEssayPolicyUI();
+      });
+      $('btnRecalcAllEssays').addEventListener('click', () => {
+        const entries = Object.values(state.essayResults);
+        if (!entries.length) return showToast('Belum ada siswa yang dinilai essay.', 'warning');
+        let updatedCount = 0;
+        entries.forEach(rec => {
+          (rec.items || []).forEach(it => {
+            if (!it.isManual) {
+              const auto = computeAutoEssayScore(it, it.maxScore, state.essayPolicy);
+              it.score = auto.score;
+              it.similarityPct = auto.similarity;
+              it.appliedFloor = auto.appliedFloor;
+              it.reason = auto.reason;
+              updatedCount++;
+            }
+          });
+          recalcEssay(rec);
+        });
+        saveLocalState();
+        renderEssaySavedTable();
+        renderCombinedResults();
+        const curKey = Object.keys(state.essayResults).find(k => $('essayResultHeaderText').textContent.includes(`[${state.essayResults[k].id}]`));
+        if (curKey) renderEssayResultDetail(state.essayResults[curKey]);
+        showToast(`Berhasil menghitung ulang ${updatedCount} butir soal dari ${entries.length} siswa tanpa memanggil API.`, 'success');
+      });
       $('btnEssayNextStudent').addEventListener('click', () => { const s = $('essayStudentSelect'); if (s.options.length > 1) { s.selectedIndex = (s.selectedIndex + 1) % s.options.length || 1; state.essayQueue = []; renderEssayPagesGrid(); } });
       $('btnEssayCamLive').addEventListener('click', () => openCamera('essay_page'));
       $('btnEssayCamNative').addEventListener('click', () => $('inputEssayNativeCam').click());
@@ -3054,17 +3225,39 @@
         if (!state.essayQueue.length) return showToast('Tambahkan foto lembar essay.', 'warning');
         $('essayAiProgress').classList.remove('hidden'); $('btnRunEssayAi').disabled = true;
         try {
-          const prompt = `Nilai ${state.essayQueue.length} foto essay siswa (tulisan tangan acak, sketsa/diagram, tabel). Mapel: ${state.essaySubject || 'Umum'}. Kunci: ${JSON.stringify(state.essayRubric)}. Kembalikan HANYA JSON: {"items":[{"no":1,"similarityPct":75,"score":3,"transcript":"...","matchedPoints":["..."],"missingPoints":["..."]}]}`;
+          const rubricClean = state.essayRubric.map(r => ({ no: r.no, kunci: r.keyText, rubrik: r.rubricText }));
+          const prompt = `Analisis ${state.essayQueue.length} foto lembar jawaban essay siswa (baca tulisan tangan acak, gambar/sketsa/diagram, dan tabel). Mapel/Topik: ${state.essaySubject || 'Umum'}. Kunci Jawaban Guru: ${JSON.stringify(rubricClean)}. JANGAN menghitung skor angka. Untuk setiap nomor soal 1..${state.essayRubric.length}, kembalikan HANYA JSON valid dengan format persis: {"items":[{"number":1,"page":"Hal 1","transcript":"isi bacaan jawaban siswa atau kosong jika tidak dijawab","has_answer":true,"relates_to_question":true,"similarity":75,"matched_points":"poin yang cocok/mendekati atau -","missing_points":"poin yang masih kurang atau -"}]}. Aturan: has_answer=false jika kosong/dilewati; relates_to_question=true jika siswa berusaha menjawab sesuai topik/soal meskipun sebagian salah/kurang lengkap, false HANYA jika kosong atau coretan acak tak relevan; similarity adalah integer 0..100 (0 jika kosong).`;
           const parsed = extractJsonFromText(await callGeminiVision(prompt, state.essayQueue, true));
-          const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+          const rawItems = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
           const items = state.essayRubric.map(r => {
-            const f = rawItems.find(x => Number(x.no) === Number(r.no));
-            return { no: r.no, maxScore: r.maxScore, similarityPct: f ? Math.max(0, Math.min(100, Math.round(Number(f.similarityPct) || 0))) : 0, score: f ? Math.max(0, Math.min(r.maxScore, Number(f.score) || 0)) : 0, transcript: f?.transcript || '[tidak terbaca — cek guru]', matchedPoints: f?.matchedPoints || [], missingPoints: f?.missingPoints || [] };
+            const f = rawItems.find(x => Number(x.number ?? x.no) === Number(r.no)) || {};
+            const baseItem = {
+              no: r.no,
+              maxScore: r.maxScore,
+              page: String(f.page || '-'),
+              transcript: String(f.transcript || '').trim(),
+              has_answer: f.has_answer !== undefined ? Boolean(f.has_answer) : Boolean(String(f.transcript || '').trim()),
+              relates_to_question: f.relates_to_question !== undefined ? Boolean(f.relates_to_question) : false,
+              similarity: Math.max(0, Math.min(100, Math.round(Number(f.similarity ?? f.similarityPct) || 0))),
+              matched_points: Array.isArray(f.matched_points) ? f.matched_points.join('; ') : String(f.matched_points || f.matchedPoints || '-'),
+              missing_points: Array.isArray(f.missing_points) ? f.missing_points.join('; ') : String(f.missing_points || f.missingPoints || '-')
+            };
+            const auto = computeAutoEssayScore(baseItem, r.maxScore, state.essayPolicy);
+            return {
+              ...baseItem,
+              similarityPct: auto.similarity,
+              score: auto.score,
+              appliedFloor: auto.appliedFloor,
+              reason: auto.reason,
+              isManual: false,
+              matchedPoints: baseItem.matched_points,
+              missingPoints: baseItem.missing_points
+            };
           });
           const rec = { id: st.id, name: st.name, pagesCount: state.essayQueue.length, items, rawScore: 0, maxTotal: 0, normalizedScore: 0, avgSimilarity: 0 };
           recalcEssay(rec); state.essayResults[normId(st.id)] = rec;
           saveLocalState(); renderEssayResultDetail(rec); renderEssaySavedTable(); renderEssayStudentSelect(); renderCombinedResults();
-          showToast(`Essay ${st.name} dinilai (${rec.rawScore}/${rec.maxTotal}).`, 'success');
+          showToast(`Essay ${st.name} dinilai otomatis (${rec.rawScore}/${rec.maxTotal}).`, 'success');
         } catch (e) { showToast(`Gagal: ${e.message}`, 'error'); } finally { $('essayAiProgress').classList.add('hidden'); $('btnRunEssayAi').disabled = false; }
       });
 
@@ -3094,7 +3287,7 @@
       $('btnCancelExport').addEventListener('click', () => { state.pendingExportFn = null; $('exportGuardModal').classList.remove('open'); });
       $('btnConfirmExport').addEventListener('click', () => { $('exportGuardModal').classList.remove('open'); if (state.pendingExportFn) { const f = state.pendingExportFn; state.pendingExportFn = null; f(); } });
       const buildExport = () => [['No', 'Nomor_ID', 'Nama_Lengkap', 'Benar_PG', 'Salah_PG', 'Nilai_PG', 'Kesamaan_Essay_%', 'Skor_Essay', 'Nilai_Akhir'], ...buildCombinedRows().map((r, i) => [i + 1, r.id, r.name, r.pg?.correct ?? 0, r.pg?.wrong ?? 0, r.pg ? r.pg.score.toFixed(2) : '', r.essay ? r.essay.avgSimilarity : '', r.essay ? r.essay.rawScore : '', r.finalScore.toFixed(2)])];
-      $('btnExportResultsCsv').addEventListener('click', () => withGuard(() => downloadCsv(`Rekap_V13_${new Date().toISOString().slice(0, 10)}.csv`, buildExport())));
+      $('btnExportResultsCsv').addEventListener('click', () => withGuard(() => downloadCsv(`Rekap_V14_${new Date().toISOString().slice(0, 10)}.csv`, buildExport())));
       $('btnCopyExcelResults').addEventListener('click', () => withGuard(() => showToast(copyTextSafe(buildExport().map(r => r.join('\t')).join('\r\n')) ? 'Disalin! Tinggal Ctrl+V di Excel.' : 'Gagal menyalin.', 'success')));
       $('btnExportAnalysisCsv').addEventListener('click', () => {
         const showE = state.numOptions === 5;
@@ -3184,7 +3377,7 @@
       $('btnCamFallbackNative').addEventListener('click', triggerNative);
 
       // =========================================================================
-      // 8. INISIALISASI AWAL V13
+      // 8. INISIALISASI AWAL V14
       // =========================================================================
       loadLocalState();
       $('numQuestionsInput').value = state.numQuestions;
@@ -3200,6 +3393,7 @@
       setSens(state.sensKey, false);
       renderKeyUI();
       renderMasterUI();
+      renderEssayPolicyUI();
       renderEssayRubricList();
       renderEssayPagesGrid();
       renderEssaySavedTable();
