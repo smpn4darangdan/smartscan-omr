@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartScan OMR &amp; Essay Pro V10</title>
+  <title>SmartScan OMR &amp; Essay Pro V11</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -73,6 +73,7 @@
       background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.22);
     }
     .pill-v10 { background: #10b981; border-color: #34d399; color: #022c22; }
+    .pill-v11 { background: #10b981; border-color: #34d399; color: #022c22; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     /* Buttons */
@@ -361,6 +362,59 @@
     }
     .paste-word-box:focus { background: #fff; border-style: solid; }
 
+    /* Staging & Preview Gate Modal (V11) */
+    .verify-modal-box {
+      max-width: 1120px; width: 100%; max-height: 95vh;
+    }
+    .verify-grid {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .verify-grid { grid-template-columns: 1fr; }
+    }
+    .verify-stage-wrap {
+      position: relative; background: #0f172a; border-radius: 12px; overflow: hidden;
+      display: flex; justify-content: center; align-items: center; min-height: 260px;
+    }
+    #pgVerifyCanvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
+    #pgVerifyLoupe {
+      position: absolute; width: 150px; height: 150px; border-radius: 50%;
+      border: 3px solid #2563eb; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      pointer-events: none; display: none; z-index: 25; background: #fff;
+    }
+    .verify-summary-4 {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .verify-summary-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .v-stat {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; text-align: center;
+    }
+    .v-stat-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .v-stat-val { font-size: 18px; font-weight: 900; margin-top: 2px; }
+    .verify-alert-banner {
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+    .verify-alert-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+    .verify-alert-ok { background: #d1fae5; border: 1px solid #34d399; color: #065f46; }
+    .quick-fix-bar {
+      background: #eff6ff; border: 1.5px solid #60a5fa; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .verify-check-box {
+      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px;
+      padding: 10px 12px; margin-top: 12px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+    }
+    .verify-check-box.checked { background: #ecfdf5; border-color: #10b981; }
+    .verify-check-box input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: #059669; }
+    .verify-footer-sticky {
+      position: sticky; bottom: 0; z-index: 15;
+      padding: 12px 16px; border-top: 1px solid var(--border); background: #f8fafc;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
     /* Toast */
     .toast-wrap {
       position: fixed; bottom: 16px; right: 16px; left: 16px; z-index: 100;
@@ -387,11 +441,11 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo">V10</div>
+        <div class="brand-logo">V11</div>
         <div>
           <h1 class="brand-title">
             SmartScan OMR &amp; Essay Pro
-            <span class="pill pill-v10">V10</span>
+            <span class="pill pill-v11">V11</span>
           </h1>
           <div class="brand-sub">
             <span class="pill">🔒 Data Lokal Perangkat Ini</span>
@@ -582,6 +636,32 @@
             <input id="sensSlider" type="range" min="4" max="40" value="14" style="width:100%;" />
             <div style="font-size:11px;color:var(--muted);margin-top:4px;">Perubahan sensitivitas langsung memindai ulang Kunci PG &amp; seluruh lembar siswa.</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Langkah 4: Daftar LJK PG Tersimpan & Terverifikasi -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Daftar LJK PG Tersimpan &amp; Terverifikasi</h2>
+            <p class="card-desc">Hanya lembar yang sudah melewati <b>Pratinjau &amp; Verifikasi Wajib</b> yang masuk ke daftar ini dan Rekap Nilai.</p>
+          </div>
+          <span id="pgSavedListBadge" class="badge badge-success">0 Tersimpan</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nomor ID</th>
+                <th>Nama Lengkap</th>
+                <th>Benar / Salah / Kosong</th>
+                <th>Nilai PG</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pgSavedListTbody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1065,6 +1145,141 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL PRATINJAU & VERIFIKASI WAJIB SCAN PG (V11) ==================== -->
+  <div id="pgVerifyModal" class="modal-backdrop">
+    <div class="modal-box verify-modal-box">
+      <div class="modal-head" style="background:#fffbeb;border-bottom-color:#fde68a;">
+        <div class="row-flex" style="gap:8px;">
+          <span id="pgVerifyStatusBadge" class="badge badge-warning" style="font-size:12px;">⏳ BELUM TERSIMPAN — PERLU VERIFIKASI</span>
+          <h3 id="pgVerifyTitle" style="font-size:14px;">Pratinjau &amp; Verifikasi Scan PG</h3>
+        </div>
+        <div class="row-flex" style="gap:8px;">
+          <span id="pgVerifyQueueBadge" class="badge badge-info">Lembar 1 dari 1</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="verify-grid">
+          <!-- KOLOM KIRI: KANVAS INTERAKTIF + TOOLBAR CEPAT + KALIBRASI PIN -->
+          <div>
+            <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;gap:6px;">
+              <div class="row-flex" style="gap:4px;">
+                <button id="btnVerRotCCW" class="btn btn-xs">↺ -90°</button>
+                <button id="btnVerRotCW" class="btn btn-xs">↻ +90°</button>
+                <button class="btn btn-xs ver-sens-btn" data-delta="8">Ultra Tipis</button>
+                <button class="btn btn-xs ver-sens-btn" data-delta="14">Cerdas</button>
+                <button class="btn btn-xs ver-sens-btn" data-delta="22">Ketat</button>
+              </div>
+              <button id="btnVerToggleCalib" class="btn btn-teal btn-xs">🎯 Kalibrasi Pin Blok Di Sini</button>
+            </div>
+
+            <!-- Panel Kalibrasi Pin Blok Inline (muncul saat toggle aktif) -->
+            <div id="pgVerifyCalibPanel" class="hidden" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+              <div id="pgVerifyBlockPills" class="row-flex" style="gap:5px;margin-bottom:8px;"></div>
+              <div class="row-flex" style="justify-content:space-between;gap:6px;">
+                <div class="row-flex" style="gap:4px;">
+                  <span style="font-size:11px;font-weight:700;color:#1e3a8a;">Geser Halus:</span>
+                  <button id="btnVerNudgeUp" class="btn btn-xs">↑</button>
+                  <button id="btnVerNudgeDown" class="btn btn-xs">↓</button>
+                  <button id="btnVerNudgeLeft" class="btn btn-xs">←</button>
+                  <button id="btnVerNudgeRight" class="btn btn-xs">→</button>
+                </div>
+                <button id="btnVerSaveGlobalTpl" class="btn btn-success btn-xs">💾 Simpan Jadi Template Global</button>
+              </div>
+            </div>
+
+            <div class="verify-stage-wrap">
+              <canvas id="pgVerifyCanvas"></canvas>
+              <canvas id="pgVerifyLoupe" width="150" height="150"></canvas>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+              <span style="color:#059669;font-weight:700;">● Benar</span> &nbsp;
+              <span style="color:#dc2626;font-weight:700;">● Salah</span> &nbsp;
+              <span style="color:#d97706;font-weight:700;">● Kosong/Ganda</span> &nbsp;
+              <span style="color:#06b6d4;font-weight:700;">● Area ID</span>
+              <span id="pgVerifyFileLabel" style="float:right;font-weight:700;"></span>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN: IDENTITAS SISWA + RINGKASAN + KOREKSI JAWABAN -->
+          <div>
+            <!-- 1. Pemeriksaan Identitas Siswa -->
+            <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface-2);margin-bottom:10px;">
+              <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:800;">1. Identitas Siswa (ID &amp; Nama)</span>
+                <span id="pgVerifyOmrIdBadge" class="badge badge-gray">ID Terbaca OMR: -</span>
+              </div>
+              <div id="pgVerifyIdentityBanner" class="verify-alert-banner verify-alert-warn" style="margin-bottom:8px;">
+                ⚠️ ID Belum Terbaca / Tidak Cocok Master — Pilih Manual di Bawah
+              </div>
+
+              <div id="pgVerifyDupWrap" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#fee2e2;border:1px solid #f87171;border-radius:8px;font-size:12px;color:#991b1b;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;">
+                  <input id="chkVerAllowOverwrite" type="checkbox" style="width:16px;height:16px;" />
+                  Izinkan timpa nilai PG lama siswa ini
+                </label>
+              </div>
+
+              <div class="field" style="margin-bottom:6px;">
+                <input id="pgVerifyMasterSearch" type="text" class="input" placeholder="🔍 Ketik nama atau no peserta untuk filter dropdown..." style="padding:7px 10px;" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <select id="pgVerifyMasterSelect" class="input" style="padding:8px 10px;font-weight:600;"></select>
+              </div>
+
+              <div class="row-flex" style="justify-content:space-between;">
+                <button id="btnVerToggleManualId" type="button" class="btn btn-xs">✏️ Siswa belum ada di Master? Input Manual</button>
+              </div>
+              <div id="pgVerifyManualWrap" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+                <div class="row-flex" style="gap:6px;">
+                  <input id="pgVerifyManualId" type="text" class="input" placeholder="No Peserta / ID" style="width:125px;padding:7px 9px;" />
+                  <input id="pgVerifyManualName" type="text" class="input" placeholder="Nama Lengkap Siswa" style="flex:1;padding:7px 9px;" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Ringkasan Skor Real-Time -->
+            <div class="verify-summary-4">
+              <div class="v-stat"><div class="v-stat-lbl">Benar</div><div id="verSumRight" class="v-stat-val" style="color:var(--success);">0</div></div>
+              <div class="v-stat"><div class="v-stat-lbl">Salah</div><div id="verSumWrong" class="v-stat-val" style="color:var(--danger);">0</div></div>
+              <div class="v-stat"><div class="v-stat-lbl">Kosong/Ganda</div><div id="verSumEmpty" class="v-stat-val" style="color:var(--warning);">0</div></div>
+              <div class="v-stat"><div class="v-stat-lbl">Nilai PG</div><div id="verSumScore" class="v-stat-val" style="color:var(--primary);">0.00</div></div>
+            </div>
+
+            <!-- 3. Banner Peringatan Kosong/Ganda -->
+            <div id="pgVerifyEmptyBanner" class="verify-alert-banner verify-alert-ok">
+              ✅ Semua soal terbaca jelas (0 kosong, 0 ganda).
+            </div>
+
+            <!-- 4. Bar Koreksi Cepat 1-Tap -->
+            <div id="pgVerifyQuickFixBar" class="quick-fix-bar hidden"></div>
+
+            <!-- 5. Strip Verifikasi Jawaban Siswa -->
+            <div style="font-size:11px;font-weight:800;color:#334155;margin-bottom:5px;">KLIK NOMOR SOAL UNTUK KOREKSI 1-TAP:</div>
+            <div id="pgVerifyStrip" class="key-strip" style="max-height:170px;"></div>
+
+            <!-- 6. Checkbox Konfirmasi Verifikasi Wajib -->
+            <label id="pgVerifyCheckLabel" class="verify-check-box">
+              <input id="chkPgVerified" type="checkbox" />
+              <span style="font-size:12px;font-weight:700;color:#0f172a;">
+                Saya sudah memeriksa presisi deteksi, jawaban kosong/tidak tepat, dan identitas siswa (Terverifikasi)
+              </span>
+            </label>
+            <div id="pgVerifyHint" style="font-size:11px;color:var(--danger);font-weight:700;margin-top:5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="verify-footer-sticky">
+        <button id="btnVerCancel" class="btn btn-danger-soft">🗑️ Batal / Foto Ulang</button>
+        <div class="row-flex" style="gap:8px;">
+          <button id="btnVerSaveFinish" class="btn btn-primary" disabled>💾 Simpan &amp; Selesai</button>
+          <button id="btnVerSaveNext" class="btn btn-success" disabled>✅ Simpan &amp; Scan PG Selanjutnya ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL KAMERA LIVE OMR ==================== -->
   <div id="cameraModal" class="cam-modal">
     <div class="cam-top">
@@ -1105,12 +1320,12 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const $ = (id) => document.getElementById(id);
-      const STORAGE_KEY = 'smartscan_omr_v10_state';
-      const AI_KEY_STORAGE = 'smartscan_omr_v10_ai';
+      const STORAGE_KEY = 'smartscan_omr_v11_state';
+      const AI_KEY_STORAGE = 'smartscan_omr_v11_ai';
       const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
       // =========================================================================
-      // 1. STATE APLIKASI V10 (KALIBRASI PER-BLOK INDEPENDEN)
+      // 1. STATE APLIKASI V11 (STAGING & PREVIEW GATE + KALIBRASI PER-BLOK)
       // =========================================================================
       const state = {
         numQuestions: 40,
@@ -1152,6 +1367,15 @@
         inspTarget: '',
         inspActiveBlock: 'blk0', // 'blk0', 'blk1', ..., 'id'
         draggingPin: null,
+        // Staging & Preview Gate V11
+        pgPendingQueue: [],      // [{ sheet, source }]
+        pgVerifyItem: null,      // { sheet, source }
+        pgVerifyEditIdx: -1,     // >= 0 jika sedang meninjau/edit lembar yang sudah tersimpan
+        pgVerifyCalibMode: false,
+        pgVerifyActiveBlock: 'blk0',
+        pgVerifyDraggingPin: null,
+        pgVerifySelectedQ: -1,
+        pgVerifyManualMode: false,
         // Camera
         camTarget: 'student',
         camStream: null,
@@ -1302,6 +1526,20 @@
 
       function saveLocalState() {
         try {
+          const serializedResults = state.results.map(r => ({
+            fileName: r.fileName,
+            id: r.id,
+            name: r.name,
+            identityStatus: r.identityStatus,
+            manualAssigned: Boolean(r.manualAssigned),
+            correct: r.correct || 0,
+            wrong: r.wrong || 0,
+            score: r.score || 0,
+            rotation: r.rotation || 0,
+            blockQuads: r.blockQuads || null,
+            scannedId: r.scan?.scannedId || r.id || '',
+            answers: (r.scan?.questions || []).map(q => q.answer || '')
+          }));
           const payload = {
             numQuestions: state.numQuestions,
             blockSize: state.blockSize,
@@ -1317,6 +1555,7 @@
             keyAnswers: state.keyAnswers,
             globalBlockTemplate: state.globalBlockTemplate,
             masterStudents: state.masterStudents,
+            savedResults: serializedResults,
             numEssayQuestions: state.numEssayQuestions,
             essaySubject: state.essaySubject,
             essayRubric: state.essayRubric,
@@ -1329,6 +1568,7 @@
       function loadLocalState() {
         try {
           const rawAi = localStorage.getItem(AI_KEY_STORAGE)
+            || localStorage.getItem('smartscan_omr_v10_ai')
             || localStorage.getItem('smartscan_omr_v9_ai')
             || localStorage.getItem('smartscan_omr_v8_ai')
             || localStorage.getItem('smartscan_omr_v7_ai');
@@ -1339,6 +1579,7 @@
             localStorage.setItem(AI_KEY_STORAGE, JSON.stringify({ apiKey: state.aiApiKey, model: state.aiModel }));
           }
           const raw = localStorage.getItem(STORAGE_KEY)
+            || localStorage.getItem('smartscan_omr_v10_state')
             || localStorage.getItem('smartscan_omr_v9_state')
             || localStorage.getItem('smartscan_omr_v8_state');
           if (raw) {
@@ -1357,6 +1598,29 @@
             if (Array.isArray(d.keyAnswers)) state.keyAnswers = d.keyAnswers;
             if (d.globalBlockTemplate) state.globalBlockTemplate = d.globalBlockTemplate;
             if (Array.isArray(d.masterStudents)) state.masterStudents = d.masterStudents;
+            if (Array.isArray(d.savedResults)) {
+              state.results = d.savedResults.map(sr => ({
+                fileName: sr.fileName || 'Tersimpan',
+                img: null, workCanvas: null, W: 0, H: 0, imgMetrics: null, isKey: false,
+                rotation: sr.rotation || 0,
+                blockQuads: sr.blockQuads || createDefaultBlockQuads(),
+                id: sr.id || '',
+                name: sr.name || 'BELUM COCOK',
+                identityStatus: sr.identityStatus || 'VERIFIED',
+                manualAssigned: Boolean(sr.manualAssigned),
+                correct: sr.correct || 0,
+                wrong: sr.wrong || 0,
+                score: sr.score || 0,
+                scan: {
+                  scannedId: sr.scannedId || sr.id || '',
+                  idPts: [],
+                  questions: (sr.answers || []).map((ans, idx) => ({
+                    qNum: idx + 1, blockId: `blk${Math.floor(idx / Math.max(1, state.blockSize))}`,
+                    answer: ans || '', scores: [], deltas: [], pts: [], step: 16
+                  }))
+                }
+              }));
+            }
             if (d.numEssayQuestions) state.numEssayQuestions = d.numEssayQuestions;
             if (typeof d.essaySubject === 'string') state.essaySubject = d.essaySubject;
             if (Array.isArray(d.essayRubric) && d.essayRubric.length) state.essayRubric = d.essayRubric;
@@ -1539,6 +1803,7 @@
       }
 
       function readSheetBlocks(sheet) {
+        if (!sheet || !sheet.imgMetrics) return;
         const { gray, integ, W, H } = sheet.imgMetrics;
         const unit = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
         const letters = getOptionLetters();
@@ -2008,6 +2273,7 @@
       }
 
       function renderCombinedResults() {
+        renderSavedPgListTable();
         const allRows = buildCombinedRows();
         const q = ($('searchResults').value || '').toLowerCase().trim();
         const stFilter = $('filterStatus').value;
@@ -2067,20 +2333,433 @@
                 <td>${finalBadge}</td>
                 <td class="no-print">
                   <div class="row-flex">
-                    ${r.pgIdx >= 0 ? `<button class="btn btn-xs" data-insp-idx="${r.pgIdx}">🔍 Inspeksi</button>` : ''}
+                    ${r.pgIdx >= 0 ? `<button class="btn btn-xs" data-ver-edit="${r.pgIdx}">🔍 Tinjau</button>` : ''}
+                    ${r.pgIdx >= 0 && r.pg?.workCanvas ? `<button class="btn btn-xs" data-insp-idx="${r.pgIdx}">🎯 Blok</button>` : ''}
                     ${r.pgIdx >= 0 ? `<button class="btn btn-danger-soft btn-xs" data-del-pg="${r.pgIdx}">🗑️</button>` : ''}
                   </div>
                 </td>
               </tr>
             `;
           }).join('');
+          tbody.querySelectorAll('[data-ver-edit]').forEach(b => b.addEventListener('click', () => openEditVerifiedPg(parseInt(b.dataset.verEdit, 10))));
           tbody.querySelectorAll('[data-insp-idx]').forEach(b => b.addEventListener('click', () => { state.inspTarget = `student:${b.dataset.inspIdx}`; switchTab('tabInspector'); }));
           tbody.querySelectorAll('[data-del-pg]').forEach(b => b.addEventListener('click', () => {
             state.results.splice(parseInt(b.dataset.delPg, 10), 1);
-            reconcileIdentities(); evaluateAllPg(); renderCombinedResults();
+            reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults();
           }));
         }
         updateHeaderPills();
+      }
+
+      function renderSavedPgListTable() {
+        const tbody = $('pgSavedListTbody');
+        if (!tbody) return;
+        $('pgSavedListBadge').textContent = `${state.results.length} Tersimpan`;
+        if (!state.results.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Belum ada LJK PG yang diverifikasi &amp; disimpan.</td></tr>';
+          return;
+        }
+        const N = state.numQuestions, letters = getOptionLetters();
+        tbody.innerHTML = state.results.map((r, idx) => {
+          let emptyCnt = 0;
+          for (let i = 0; i < N; i++) {
+            const a = r.scan?.questions[i]?.answer || '';
+            if (!letters.includes(a)) emptyCnt++;
+          }
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><b>${escHtml(r.id)}</b></td>
+              <td><b>${escHtml(r.name)}</b></td>
+              <td><span style="color:var(--success);font-weight:700;">${r.correct}</span> / <span style="color:var(--danger);font-weight:700;">${r.wrong}</span> / <span style="color:var(--warning);font-weight:700;">${emptyCnt}</span></td>
+              <td><span class="badge badge-info">${(r.score || 0).toFixed(2)}</span></td>
+              <td>
+                <div class="row-flex" style="gap:4px;">
+                  <button class="btn btn-xs" data-saved-edit="${idx}">🔍 Tinjau/Edit</button>
+                  <button class="btn btn-danger-soft btn-xs" data-saved-del="${idx}">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        tbody.querySelectorAll('[data-saved-edit]').forEach(b => b.addEventListener('click', () => openEditVerifiedPg(parseInt(b.dataset.savedEdit, 10))));
+        tbody.querySelectorAll('[data-saved-del]').forEach(b => b.addEventListener('click', () => {
+          state.results.splice(parseInt(b.dataset.savedDel, 10), 1);
+          reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults();
+        }));
+      }
+
+      // =========================================================================
+      // 7B. STAGING & PREVIEW GATE WAJIB SCAN PG (V11)
+      // =========================================================================
+      function enqueuePgForVerification(sheet, source = 'upload') {
+        state.pgPendingQueue.push({ sheet, source });
+        if (!state.pgVerifyItem) openNextPendingPg();
+        else updatePgVerifyQueueBadge();
+      }
+
+      function updatePgVerifyQueueBadge() {
+        if (state.pgVerifyEditIdx >= 0) {
+          $('pgVerifyQueueBadge').textContent = 'Mode Tinjau / Edit';
+          $('pgVerifyStatusBadge').textContent = '✏️ MODE EDIT LEMBAR TERSIMPAN';
+          $('pgVerifyStatusBadge').className = 'badge badge-info';
+        } else {
+          const total = state.pgPendingQueue.length + (state.pgVerifyItem ? 1 : 0);
+          $('pgVerifyQueueBadge').textContent = `Lembar 1 dari ${Math.max(1, total)}`;
+          $('pgVerifyStatusBadge').textContent = '⏳ BELUM TERSIMPAN — PERLU VERIFIKASI';
+          $('pgVerifyStatusBadge').className = 'badge badge-warning';
+        }
+      }
+
+      function openNextPendingPg() {
+        if (!state.pgPendingQueue.length) {
+          state.pgVerifyItem = null;
+          state.pgVerifyEditIdx = -1;
+          $('pgVerifyModal').classList.remove('open');
+          return;
+        }
+        state.pgVerifyEditIdx = -1;
+        state.pgVerifyItem = state.pgPendingQueue.shift();
+        initPgVerifyModalForSheet(state.pgVerifyItem.sheet);
+      }
+
+      function openEditVerifiedPg(idx) {
+        const sheet = state.results[idx];
+        if (!sheet) return;
+        state.pgVerifyEditIdx = idx;
+        state.pgVerifyItem = { sheet, source: 'edit' };
+        initPgVerifyModalForSheet(sheet);
+      }
+
+      function initPgVerifyModalForSheet(sheet) {
+        state.pgVerifyCalibMode = false;
+        state.pgVerifyActiveBlock = 'blk0';
+        state.pgVerifySelectedQ = -1;
+        state.pgVerifyManualMode = false;
+        $('pgVerifyCalibPanel').classList.add('hidden');
+        $('pgVerifyManualWrap').classList.add('hidden');
+        $('pgVerifyQuickFixBar').classList.add('hidden');
+        $('pgVerifyMasterSearch').value = '';
+        $('chkVerAllowOverwrite').checked = false;
+        $('chkPgVerified').checked = state.pgVerifyEditIdx >= 0;
+
+        // Cocokkan ID OMR otomatis dengan Master Siswa
+        const rawOmr = sheet.scan?.scannedId || sheet.id || '';
+        const matchIdx = state.masterStudents.findIndex(m => normId(m.id) === normId(rawOmr));
+        if (matchIdx >= 0) {
+          sheet.id = state.masterStudents[matchIdx].id;
+          sheet.name = state.masterStudents[matchIdx].name;
+          sheet.manualAssigned = true;
+        } else if (state.pgVerifyEditIdx >= 0 && sheet.id && sheet.name) {
+          state.pgVerifyManualMode = true;
+          $('pgVerifyManualWrap').classList.remove('hidden');
+          $('pgVerifyManualId').value = sheet.id;
+          $('pgVerifyManualName').value = sheet.name;
+        } else {
+          $('pgVerifyManualId').value = rawOmr;
+          $('pgVerifyManualName').value = '';
+        }
+
+        $('pgVerifyModal').classList.add('open');
+        renderPgVerifyMasterDropdown(matchIdx >= 0 ? String(matchIdx) : '');
+        renderPgVerifyModal();
+      }
+
+      function renderPgVerifyMasterDropdown(forceVal = null) {
+        const sel = $('pgVerifyMasterSelect');
+        const prev = forceVal !== null ? forceVal : sel.value;
+        const q = ($('pgVerifyMasterSearch').value || '').toLowerCase().trim();
+        const savedMap = new Map();
+        state.results.forEach((r, idx) => {
+          if (idx !== state.pgVerifyEditIdx) savedMap.set(normId(r.id), r);
+        });
+
+        let html = '<option value="">-- Pilih Siswa dari Daftar Master --</option>';
+        state.masterStudents.forEach((m, i) => {
+          if (q && !`${m.id} ${m.name}`.toLowerCase().includes(q)) return;
+          const existing = savedMap.get(normId(m.id));
+          const label = existing
+            ? `✓ [${m.id}] ${m.name} (PG: ${existing.score.toFixed(2)})`
+            : `○ [${m.id}] ${m.name}`;
+          html += `<option value="${i}">${escHtml(label)}</option>`;
+        });
+        sel.innerHTML = html;
+        if (prev !== '' && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
+      }
+
+      function getPgVerifyIdentityState() {
+        const selVal = $('pgVerifyMasterSelect').value;
+        let id = '', name = '', matchedMaster = false;
+        if (selVal !== '' && state.masterStudents[parseInt(selVal, 10)]) {
+          const m = state.masterStudents[parseInt(selVal, 10)];
+          id = m.id; name = m.name; matchedMaster = true;
+        } else if (state.pgVerifyManualMode) {
+          id = ($('pgVerifyManualId').value || '').trim();
+          name = ($('pgVerifyManualName').value || '').trim();
+        }
+        const dupIdx = id ? state.results.findIndex((r, idx) => idx !== state.pgVerifyEditIdx && normId(r.id) === normId(id)) : -1;
+        return { id, name, matchedMaster, dupIdx };
+      }
+
+      function computeSheetTempStats(sheet) {
+        const N = state.numQuestions, letters = getOptionLetters();
+        let right = 0, wrong = 0, emptyNums = [];
+        for (let i = 0; i < N; i++) {
+          const k = state.keyAnswers[i] || '';
+          const a = sheet.scan?.questions[i]?.answer || '';
+          if (!letters.includes(a)) {
+            emptyNums.push(i + 1);
+            wrong++;
+          } else if (k && a === k) {
+            right++;
+          } else {
+            wrong++;
+          }
+        }
+        const score = N > 0 ? (right / N) * 100 : 0;
+        return { right, wrong, emptyNums, score };
+      }
+
+      function drawPgVerifyCanvas() {
+        const c = $('pgVerifyCanvas'), ctx = c.getContext('2d');
+        const sheet = state.pgVerifyItem?.sheet;
+        if (!sheet || !sheet.workCanvas) {
+          c.width = 440; c.height = 200;
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 440, 200);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Foto tidak tersimpan di localStorage (mode edit jawaban).', 220, 100);
+          return;
+        }
+        c.width = sheet.W; c.height = sheet.H;
+        ctx.drawImage(sheet.workCanvas, 0, 0);
+
+        const letters = getOptionLetters();
+        sheet.scan.questions.forEach((q, idx) => {
+          if (!q.pts || !q.pts.length) return;
+          const rDraw = Math.max(6, (q.step || 18) * 0.36);
+          const kAns = state.keyAnswers[idx] || '';
+          if (letters.includes(q.answer)) {
+            const aIdx = letters.indexOf(q.answer);
+            ctx.strokeStyle = (kAns && q.answer === kAns) ? '#10b981' : '#ef4444';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath(); ctx.arc(q.pts[aIdx].x, q.pts[aIdx].y, rDraw, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.2;
+            ctx.beginPath(); ctx.arc(q.pts[0].x, q.pts[0].y, rDraw * 0.85, 0, Math.PI * 2); ctx.stroke();
+          }
+          // Label nomor soal kecil di kiri bulatan A
+          ctx.fillStyle = 'rgba(15,23,42,0.78)';
+          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(q.qNum), q.pts[0].x - rDraw - 3, q.pts[0].y);
+        });
+
+        // Overlay Area ID
+        if (sheet.scan.idPts && sheet.scan.idPts.length) {
+          ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+          sheet.scan.idPts.forEach(p => {
+            ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(5, (p.step || 16) * 0.36), 0, Math.PI * 2); ctx.stroke();
+          });
+        }
+
+        // Jika Mode Kalibrasi Pin Blok Aktif
+        if (state.pgVerifyCalibMode && sheet.blockQuads) {
+          const defs = getBlockDefs();
+          const allKeys = [...defs.map(d => d.id), 'id'];
+          allKeys.forEach(bk => {
+            const nq = sheet.blockQuads[bk]; if (!nq) return;
+            const pxQ = nq.map(p => ({ x: p.x * sheet.W, y: p.y * sheet.H }));
+            const isAct = bk === state.pgVerifyActiveBlock;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pxQ[0].x, pxQ[0].y);
+            for (let i = 1; i < 4; i++) ctx.lineTo(pxQ[i].x, pxQ[i].y);
+            ctx.closePath();
+            if (isAct) { ctx.strokeStyle = bk === 'id' ? '#a855f7' : '#2563eb'; ctx.lineWidth = 3; }
+            else { ctx.setLineDash([6, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.85)'; ctx.lineWidth = 1.6; }
+            ctx.stroke(); ctx.restore();
+
+            if (isAct) {
+              const def = defs.find(d => d.id === bk);
+              const pinLabels = def ? def.pinLabels : [`D1-0`, `D${state.idDigits}-0`, `D${state.idDigits}-9`, `D1-9`];
+              pxQ.forEach((p, idx) => {
+                ctx.fillStyle = bk === 'id' ? '#7c3aed' : '#ef4444';
+                ctx.beginPath(); ctx.arc(p.x, p.y, 15, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(pinLabels[idx], p.x, p.y);
+              });
+            }
+          });
+        }
+      }
+
+      function renderPgVerifyCalibPills() {
+        const defs = getBlockDefs();
+        const bar = $('pgVerifyBlockPills');
+        bar.innerHTML = defs.map(d => `<button class="block-pill ${state.pgVerifyActiveBlock === d.id ? 'active' : ''}" style="padding:4px 9px;font-size:11px;" data-vblk="${d.id}">${d.label}</button>`).join('') +
+          `<button class="block-pill pill-id ${state.pgVerifyActiveBlock === 'id' ? 'active' : ''}" style="padding:4px 9px;font-size:11px;" data-vblk="id">🆔 Area ID</button>`;
+        bar.querySelectorAll('[data-vblk]').forEach(b => b.addEventListener('click', () => {
+          state.pgVerifyActiveBlock = b.dataset.vblk;
+          renderPgVerifyCalibPills(); drawPgVerifyCanvas();
+        }));
+      }
+
+      function renderPgVerifyQuickFixBar() {
+        const bar = $('pgVerifyQuickFixBar');
+        const sheet = state.pgVerifyItem?.sheet;
+        const qi = state.pgVerifySelectedQ;
+        if (!sheet || qi < 0 || qi >= state.numQuestions) { bar.classList.add('hidden'); return; }
+        bar.classList.remove('hidden');
+        const letters = getOptionLetters();
+        const cur = sheet.scan.questions[qi]?.answer || '';
+        bar.innerHTML = `<b style="font-size:12px;color:#1e3a8a;">Koreksi No. ${qi + 1}:</b>` +
+          letters.map(l => `<button class="btn btn-xs ${cur === l ? 'btn-primary' : ''}" data-vfix="${l}">${l}</button>`).join('') +
+          `<button class="btn btn-xs ${!letters.includes(cur) ? 'btn-danger' : ''}" data-vfix="">Kosong (-)</button>`;
+        bar.querySelectorAll('[data-vfix]').forEach(b => b.addEventListener('click', () => {
+          if (sheet.scan.questions[qi]) sheet.scan.questions[qi].answer = b.dataset.vfix;
+          renderPgVerifyModal();
+        }));
+      }
+
+      function renderPgVerifyModal() {
+        const item = state.pgVerifyItem;
+        if (!item) return;
+        const sheet = item.sheet;
+        updatePgVerifyQueueBadge();
+        $('pgVerifyFileLabel').textContent = sheet.fileName || '';
+        $('pgVerifyOmrIdBadge').textContent = `ID Terbaca OMR: ${sheet.scan?.scannedId || 'Tidak Terbaca'}`;
+
+        // Sensitivitas tombol aktif
+        document.querySelectorAll('.ver-sens-btn').forEach(b => b.classList.toggle('btn-primary', parseInt(b.dataset.delta, 10) === state.minDelta));
+
+        // Identitas
+        const ident = getPgVerifyIdentityState();
+        const idBanner = $('pgVerifyIdentityBanner');
+        if (ident.dupIdx >= 0) {
+          idBanner.className = 'verify-alert-banner';
+          idBanner.style.background = '#fee2e2'; idBanner.style.border = '1px solid #f87171'; idBanner.style.color = '#991b1b';
+          idBanner.textContent = `⚠️ Duplikat! [${ident.id}] ${ident.name} sudah memiliki nilai PG tersimpan.`;
+          $('pgVerifyDupWrap').classList.remove('hidden');
+        } else if (ident.id && ident.name) {
+          idBanner.className = 'verify-alert-banner verify-alert-ok';
+          idBanner.style = '';
+          idBanner.textContent = `✅ Terverifikasi ${ident.matchedMaster ? 'Master' : 'Manual'}: [${ident.id}] ${ident.name}`;
+          $('pgVerifyDupWrap').classList.add('hidden');
+        } else {
+          idBanner.className = 'verify-alert-banner verify-alert-warn';
+          idBanner.style = '';
+          idBanner.textContent = '⚠️ ID Belum Terbaca / Tidak Cocok Master — Pilih Manual di Bawah';
+          $('pgVerifyDupWrap').classList.add('hidden');
+        }
+
+        // Statistik & Peringatan Kosong/Ganda
+        const st = computeSheetTempStats(sheet);
+        $('verSumRight').textContent = st.right;
+        $('verSumWrong').textContent = st.wrong;
+        $('verSumEmpty').textContent = st.emptyNums.length;
+        $('verSumScore').textContent = st.score.toFixed(2);
+
+        const eb = $('pgVerifyEmptyBanner');
+        if (st.emptyNums.length > 0) {
+          eb.className = 'verify-alert-banner verify-alert-warn';
+          eb.textContent = `⚠️ Ditemukan ${st.emptyNums.length} soal kosong/ganda: No. ${st.emptyNums.join(', ')}. Klik nomor di bawah untuk periksa/koreksi!`;
+        } else {
+          eb.className = 'verify-alert-banner verify-alert-ok';
+          eb.textContent = '✅ Semua soal terbaca jelas (0 kosong, 0 ganda).';
+        }
+
+        // Strip Verifikasi Jawaban Siswa
+        const strip = $('pgVerifyStrip');
+        const letters = getOptionLetters();
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < state.numQuestions; i++) {
+          const q = sheet.scan.questions[i];
+          const a = q?.answer || '';
+          const k = state.keyAnswers[i] || '';
+          let cls = 'empty';
+          if (letters.includes(a)) cls = (k && a === k) ? 'right' : 'wrong';
+          const btn = document.createElement('button');
+          btn.className = `key-chip ${cls}`;
+          if (state.pgVerifySelectedQ === i) btn.style.outline = '2.5px solid #2563eb';
+          btn.textContent = `${i + 1}:${a === 'GANDA' ? '×' : (a || '?')}`;
+          btn.addEventListener('click', () => {
+            state.pgVerifySelectedQ = i;
+            renderPgVerifyModal();
+          });
+          frag.appendChild(btn);
+        }
+        strip.innerHTML = ''; strip.appendChild(frag);
+        renderPgVerifyQuickFixBar();
+        if (state.pgVerifyCalibMode) renderPgVerifyCalibPills();
+        drawPgVerifyCanvas();
+        updatePgVerifyButtons();
+      }
+
+      function updatePgVerifyButtons() {
+        const ident = getPgVerifyIdentityState();
+        const checked = $('chkPgVerified').checked;
+        $('pgVerifyCheckLabel').classList.toggle('checked', checked);
+        const dupBlocked = ident.dupIdx >= 0 && !$('chkVerAllowOverwrite').checked;
+        const canSave = Boolean(ident.id && ident.name) && !dupBlocked && checked;
+
+        $('btnVerSaveFinish').disabled = !canSave;
+        $('btnVerSaveNext').disabled = !canSave;
+
+        if (!ident.id || !ident.name) $('pgVerifyHint').textContent = 'Pilih siswa di dropdown Master (atau isi ID & Nama manual) terlebih dahulu.';
+        else if (dupBlocked) $('pgVerifyHint').textContent = 'Centang "Izinkan timpa nilai PG lama siswa ini" atau pilih siswa lain.';
+        else if (!checked) $('pgVerifyHint').textContent = 'Centang kotak verifikasi di atas sebelum menyimpan.';
+        else $('pgVerifyHint').textContent = '';
+
+        $('btnVerSaveNext').textContent = state.pgPendingQueue.length > 0
+          ? `✅ Simpan & Lanjut (${state.pgPendingQueue.length} Antrean) ➔`
+          : '✅ Simpan & Scan PG Selanjutnya ➔';
+      }
+
+      function commitVerifiedPg(andNext) {
+        const item = state.pgVerifyItem;
+        if (!item) return;
+        const ident = getPgVerifyIdentityState();
+        if (!ident.id || !ident.name) return;
+
+        const sheet = item.sheet;
+        sheet.id = ident.id;
+        sheet.name = ident.name;
+        sheet.manualAssigned = true;
+        sheet.identityStatus = 'VERIFIED';
+
+        if (state.pgVerifyEditIdx >= 0) {
+          state.results[state.pgVerifyEditIdx] = sheet;
+        } else if (ident.dupIdx >= 0 && $('chkVerAllowOverwrite').checked) {
+          state.results[ident.dupIdx] = sheet;
+        } else {
+          state.results.push(sheet);
+        }
+
+        reconcileIdentities();
+        evaluateAllPg();
+        saveLocalState();
+        renderCombinedResults();
+
+        const st = computeSheetTempStats(sheet);
+        showToast(`Tersimpan: [${sheet.id}] ${sheet.name} — PG: ${st.score.toFixed(2)}`, 'success');
+
+        const prevSource = item.source;
+        state.pgVerifyItem = null;
+        state.pgVerifyEditIdx = -1;
+
+        if (andNext) {
+          if (state.pgPendingQueue.length > 0) {
+            openNextPendingPg();
+          } else {
+            $('pgVerifyModal').classList.remove('open');
+            if (prevSource === 'live_cam') openCamera('student');
+            else if (prevSource === 'native_cam') $('inputNativeCamStudent').click();
+            else showToast('Semua lembar selesai diverifikasi! Silakan scan lembar berikutnya.', 'info');
+          }
+        } else {
+          state.pgPendingQueue = [];
+          $('pgVerifyModal').classList.remove('open');
+        }
       }
 
       function renderAnalysisTable() {
@@ -2698,8 +3377,7 @@
       $('inputNativeCamStudent').addEventListener('change', async (e) => {
         const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
         const { img } = await loadImageFromFile(f);
-        state.results.push(buildSheetV10(f.name, img, false, 0));
-        reconcileIdentities(); evaluateAllPg(); renderCombinedResults();
+        enqueuePgForVerification(buildSheetV10(f.name, img, false, 0), 'native_cam');
       });
       async function processStudentFiles(files) {
         if (!files || !files.length) return;
@@ -2707,10 +3385,12 @@
         for (let i = 0; i < files.length; i++) {
           $('uploadProgressText').textContent = `Memproses ${i + 1} / ${files.length}: ${files[i].name}`;
           $('uploadProgressFill').style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
-          try { const { img } = await loadImageFromFile(files[i]); state.results.push(buildSheetV10(files[i].name, img, false, 0)); } catch (e) {}
+          try {
+            const { img } = await loadImageFromFile(files[i]);
+            enqueuePgForVerification(buildSheetV10(files[i].name, img, false, 0), 'upload');
+          } catch (e) {}
         }
-        reconcileIdentities(); evaluateAllPg(); renderCombinedResults();
-        setTimeout(() => $('uploadProgressWrap').classList.add('hidden'), 600);
+        setTimeout(() => $('uploadProgressWrap').classList.add('hidden'), 500);
       }
       const dz = $('studentDropzone');
       dz.addEventListener('click', () => $('inputStudentFiles').click());
@@ -3044,14 +3724,138 @@ Kembalikan HANYA JSON valid:
             if (state.essayQueue.length < 6) { state.essayQueue.push({ dataUrl: c.toDataURL('image/jpeg', 0.88), mimeType: 'image/jpeg' }); renderEssayPagesGrid(); showToast(`Halaman Essay ke-${state.essayQueue.length} ditambahkan.`, 'success'); }
             closeCamera();
           } else {
-            state.results.push(buildSheetV10(fname, im, false, 0));
-            reconcileIdentities(); evaluateAllPg(); renderCombinedResults();
-            showToast('Lembar siswa berhasil dipindai & dinilai!', 'success');
             closeCamera();
+            enqueuePgForVerification(buildSheetV10(fname, im, false, 0), 'live_cam');
           }
         };
         im.src = c.toDataURL('image/jpeg', 0.92);
       });
+
+      // =========================================================================
+      // 11B. EVENT LISTENERS MODAL PRATINJAU & VERIFIKASI WAJIB SCAN PG (V11)
+      // =========================================================================
+      $('pgVerifyMasterSearch').addEventListener('input', () => { renderPgVerifyMasterDropdown(); renderPgVerifyModal(); });
+      $('pgVerifyMasterSelect').addEventListener('change', () => {
+        if ($('pgVerifyMasterSelect').value !== '') { state.pgVerifyManualMode = false; $('pgVerifyManualWrap').classList.add('hidden'); }
+        renderPgVerifyModal();
+      });
+      $('btnVerToggleManualId').addEventListener('click', () => {
+        state.pgVerifyManualMode = !state.pgVerifyManualMode;
+        $('pgVerifyManualWrap').classList.toggle('hidden', !state.pgVerifyManualMode);
+        if (state.pgVerifyManualMode) $('pgVerifyMasterSelect').value = '';
+        renderPgVerifyModal();
+      });
+      $('pgVerifyManualId').addEventListener('input', renderPgVerifyModal);
+      $('pgVerifyManualName').addEventListener('input', renderPgVerifyModal);
+      $('chkVerAllowOverwrite').addEventListener('change', updatePgVerifyButtons);
+      $('chkPgVerified').addEventListener('change', updatePgVerifyButtons);
+
+      const rotateVerifySheet = (delta) => {
+        const item = state.pgVerifyItem;
+        if (!item || !item.sheet || !item.sheet.img) return;
+        item.sheet = buildSheetV10(item.sheet.fileName, item.sheet.img, false, (item.sheet.rotation || 0) + delta);
+        renderPgVerifyModal();
+      };
+      $('btnVerRotCCW').addEventListener('click', () => rotateVerifySheet(-90));
+      $('btnVerRotCW').addEventListener('click', () => rotateVerifySheet(90));
+      document.querySelectorAll('.ver-sens-btn').forEach(b => b.addEventListener('click', () => {
+        updateSensitivity(b.dataset.delta, false);
+        if (state.pgVerifyItem?.sheet?.imgMetrics) readSheetBlocks(state.pgVerifyItem.sheet);
+        renderPgVerifyModal();
+      }));
+
+      $('btnVerToggleCalib').addEventListener('click', () => {
+        state.pgVerifyCalibMode = !state.pgVerifyCalibMode;
+        $('pgVerifyCalibPanel').classList.toggle('hidden', !state.pgVerifyCalibMode);
+        if (state.pgVerifyCalibMode) renderPgVerifyCalibPills();
+        drawPgVerifyCanvas();
+      });
+
+      const nudgeVerifyBlock = (dx, dy) => {
+        const sheet = state.pgVerifyItem?.sheet;
+        if (!sheet || !sheet.blockQuads?.[state.pgVerifyActiveBlock]) return;
+        sheet.blockQuads[state.pgVerifyActiveBlock].forEach(p => {
+          p.x = Math.max(0, Math.min(1, p.x + dx));
+          p.y = Math.max(0, Math.min(1, p.y + dy));
+        });
+        readSheetBlocks(sheet);
+        renderPgVerifyModal();
+      };
+      $('btnVerNudgeUp').addEventListener('click', () => nudgeVerifyBlock(0, -0.0025));
+      $('btnVerNudgeDown').addEventListener('click', () => nudgeVerifyBlock(0, 0.0025));
+      $('btnVerNudgeLeft').addEventListener('click', () => nudgeVerifyBlock(-0.0025, 0));
+      $('btnVerNudgeRight').addEventListener('click', () => nudgeVerifyBlock(0.0025, 0));
+
+      $('btnVerSaveGlobalTpl').addEventListener('click', () => {
+        const sheet = state.pgVerifyItem?.sheet;
+        if (!sheet || !sheet.blockQuads) return;
+        state.globalBlockTemplate = cloneBlockQuads(sheet.blockQuads);
+        state.pgPendingQueue.forEach(q => {
+          if (q.sheet?.imgMetrics) { q.sheet.blockQuads = cloneBlockQuads(state.globalBlockTemplate); readSheetBlocks(q.sheet); }
+        });
+        saveLocalState(); updateHeaderPills();
+        showToast('Template Kalibrasi Blok Global disimpan! Lembar berikutnya otomatis presisi.', 'success');
+      });
+
+      // Drag Pin + Loupe 2.5x di dalam Modal Verifikasi
+      function drawPgVerifyLoupe(clientX, clientY, imgX, imgY, sheet) {
+        const loupe = $('pgVerifyLoupe'), lctx = loupe.getContext('2d');
+        const stageRect = $('pgVerifyCanvas').parentElement.getBoundingClientRect();
+        loupe.style.display = 'block';
+        loupe.style.left = `${Math.max(8, Math.min(stageRect.width - 158, clientX - stageRect.left - 75))}px`;
+        loupe.style.top = `${Math.max(8, clientY - stageRect.top - 170)}px`;
+        const srcSize = 60;
+        lctx.clearRect(0, 0, 150, 150);
+        lctx.drawImage(sheet.workCanvas, imgX - srcSize / 2, imgY - srcSize / 2, srcSize, srcSize, 0, 0, 150, 150);
+        lctx.strokeStyle = '#ef4444'; lctx.lineWidth = 1.5;
+        lctx.beginPath(); lctx.moveTo(75, 0); lctx.lineTo(75, 150); lctx.moveTo(0, 75); lctx.lineTo(150, 75); lctx.stroke();
+      }
+      const getVerNormPt = (e) => {
+        const c = $('pgVerifyCanvas'), r = c.getBoundingClientRect();
+        return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) };
+      };
+      $('pgVerifyCanvas').addEventListener('pointerdown', (e) => {
+        const sheet = state.pgVerifyItem?.sheet;
+        if (!state.pgVerifyCalibMode || !sheet || !sheet.workCanvas || !sheet.blockQuads?.[state.pgVerifyActiveBlock]) return;
+        const qd = sheet.blockQuads[state.pgVerifyActiveBlock], pt = getVerNormPt(e);
+        let bestIdx = -1, bestD = 0.05;
+        qd.forEach((p, idx) => { const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < bestD) { bestD = d; bestIdx = idx; } });
+        if (bestIdx >= 0) {
+          state.pgVerifyDraggingPin = bestIdx;
+          $('pgVerifyCanvas').setPointerCapture(e.pointerId);
+          drawPgVerifyLoupe(e.clientX, e.clientY, qd[bestIdx].x * sheet.W, qd[bestIdx].y * sheet.H, sheet);
+        }
+      });
+      $('pgVerifyCanvas').addEventListener('pointermove', (e) => {
+        if (state.pgVerifyDraggingPin === null) return;
+        const sheet = state.pgVerifyItem?.sheet;
+        if (!sheet || !sheet.blockQuads?.[state.pgVerifyActiveBlock]) return;
+        const qd = sheet.blockQuads[state.pgVerifyActiveBlock], pt = getVerNormPt(e);
+        qd[state.pgVerifyDraggingPin].x = pt.x; qd[state.pgVerifyDraggingPin].y = pt.y;
+        readSheetBlocks(sheet);
+        renderPgVerifyModal();
+        drawPgVerifyLoupe(e.clientX, e.clientY, pt.x * sheet.W, pt.y * sheet.H, sheet);
+      });
+      $('pgVerifyCanvas').addEventListener('pointerup', () => {
+        if (state.pgVerifyDraggingPin === null) return;
+        state.pgVerifyDraggingPin = null; $('pgVerifyLoupe').style.display = 'none';
+      });
+
+      $('btnVerCancel').addEventListener('click', () => {
+        const prevSource = state.pgVerifyItem?.source;
+        state.pgVerifyItem = null;
+        state.pgVerifyEditIdx = -1;
+        if (state.pgPendingQueue.length > 0) {
+          openNextPendingPg();
+        } else {
+          $('pgVerifyModal').classList.remove('open');
+          if (prevSource === 'live_cam') openCamera('student');
+          else if (prevSource === 'native_cam') $('inputNativeCamStudent').click();
+        }
+      });
+      $('btnVerSaveFinish').addEventListener('click', () => commitVerifiedPg(false));
+      $('btnVerSaveNext').addEventListener('click', () => commitVerifiedPg(true));
+
       const triggerCamNative = () => {
         closeCamera();
         if (state.camTarget === 'key_pg') $('inputNativeCamKey').click();
