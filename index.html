@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartScan OMR &amp; Essay Pro V12</title>
+  <title>SmartScan OMR &amp; Essay Pro V13 — Mesin Bubble-Lattice Auto-Lock</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -12,8 +12,9 @@
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --blue: #2563eb;
       --success: #059669;
       --success-bg: #d1fae5;
       --warning: #d97706;
@@ -22,7 +23,6 @@
       --danger-bg: #fee2e2;
       --purple: #7c3aed;
       --purple-bg: #ede9fe;
-      --teal: #0d9488;
       --cyan: #0891b2;
       --radius: 14px;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
@@ -35,100 +35,83 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 48px;
+      padding-bottom: 52px;
     }
     button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
 
     /* Header */
     .app-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0f766e 100%);
+      background: linear-gradient(135deg, #0f4c5c 0%, #134e4a 100%);
       color: #fff;
       padding: 12px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: sticky; top: 0; z-index: 40;
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.22);
     }
     .header-inner {
-      max-width: 1260px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      max-width: 1260px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.28);
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 15px; letter-spacing: 0.5px; flex-shrink: 0;
+      font-weight: 900; font-size: 15px; flex-shrink: 0;
     }
     .brand-title { font-size: 15px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .brand-sub { font-size: 11px; color: #cbd5e1; margin-top: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .brand-sub { font-size: 11px; color: #ccfbf1; margin-top: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
       background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.22);
     }
-    .pill-v12 { background: #10b981; border-color: #34d399; color: #022c22; }
+    .pill-v13 { background: #34d399; border-color: #6ee7b7; color: #022c22; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-    /* Buttons */
+    /* Buttons (touch target >= 40-44px where primary) */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: transform 0.1s, background 0.15s, border-color 0.15s;
-      min-height: 38px; text-decoration: none; white-space: nowrap;
+      cursor: pointer; transition: transform 0.1s, background 0.15s;
+      min-height: 42px; text-decoration: none; white-space: nowrap;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; border-radius: 8px; }
-    .btn-xs { padding: 4px 8px; font-size: 11px; min-height: 28px; border-radius: 7px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; min-height: 36px; border-radius: 9px; }
+    .btn-xs { padding: 5px 9px; font-size: 11.5px; min-height: 32px; border-radius: 8px; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
     .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
-    .btn-success:hover { background: #047857; }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
     .btn-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
-    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-amber { background: var(--warning); color: #fff; border-color: var(--warning); }
     .btn-ghost-light { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.26); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* Nav Tabs */
     .nav-wrap {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky; top: 64px; z-index: 35;
-      overflow-x: auto; scrollbar-width: none;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 66px; z-index: 35; overflow-x: auto; scrollbar-width: none;
     }
     .nav-wrap::-webkit-scrollbar { display: none; }
-    .nav-tabs {
-      max-width: 1260px; margin: 0 auto;
-      display: flex; gap: 4px; padding: 8px 10px; min-width: max-content;
-    }
+    .nav-tabs { max-width: 1260px; margin: 0 auto; display: flex; gap: 4px; padding: 8px 10px; min-width: max-content; }
     .tab-btn {
-      padding: 8px 12px; border-radius: 10px; border: none; background: transparent;
+      padding: 9px 13px; border-radius: 10px; border: none; background: transparent;
       color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 40px;
     }
-    .tab-btn.active { background: #eff6ff; color: var(--primary); box-shadow: inset 0 0 0 1px #bfdbfe; }
-    .tab-count {
-      background: var(--border); color: var(--text); font-size: 11px;
-      padding: 1px 6px; border-radius: 999px; font-weight: 700;
-    }
+    .tab-btn.active { background: #f0fdfa; color: var(--primary); box-shadow: inset 0 0 0 1.5px #99f6e4; }
+    .tab-count { background: var(--border); color: var(--text); font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 700; }
     .tab-btn.active .tab-count { background: var(--primary); color: #fff; }
 
     /* Layout & Cards */
     .container { max-width: 1260px; margin: 14px auto; padding: 0 10px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
     .card-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -149,16 +132,13 @@
     .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .input, select.input, textarea.input {
       width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
-      background: #fff; color: var(--text); font-size: 13px; outline: none;
+      background: #fff; color: var(--text); font-size: 13px; outline: none; min-height: 40px;
     }
-    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
     .row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     /* Badges */
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-success { background: var(--success-bg); color: #065f46; }
     .badge-warning { background: var(--warning-bg); color: #92400e; }
     .badge-danger { background: var(--danger-bg); color: #991b1b; }
@@ -174,8 +154,8 @@
       max-height: 200px; overflow-y: auto;
     }
     .key-chip {
-      padding: 5px 7px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; min-width: 46px; text-align: center;
+      padding: 6px 7px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; min-width: 48px; text-align: center;
     }
     .key-chip.filled { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; }
     .key-chip.empty { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
@@ -184,37 +164,25 @@
 
     /* Dropzone */
     .dropzone {
-      border: 2px dashed #94a3b8; border-radius: 12px; padding: 16px;
+      border: 2px dashed #94a3b8; border-radius: 12px; padding: 18px;
       text-align: center; background: var(--surface-2); cursor: pointer;
     }
-    .dropzone.dragover { border-color: var(--primary); background: #eff6ff; }
+    .dropzone.dragover { border-color: var(--primary); background: #f0fdfa; }
     .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
 
     /* Master List */
-    .master-list {
-      max-height: 210px; overflow-y: auto; border: 1px solid var(--border);
-      border-radius: 10px; background: var(--surface-2);
-    }
-    .master-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 12px;
-    }
+    .master-list { max-height: 210px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+    .master-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
     .master-item:last-child { border-bottom: none; }
 
     /* Stat Cards & Formula Mode */
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; box-shadow: var(--shadow);
-    }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
     .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--text); }
     .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .mode-card {
-      border: 2px solid var(--border); border-radius: 12px; padding: 11px;
-      cursor: pointer; background: var(--surface-2); transition: all 0.15s;
-    }
-    .mode-card.active { border-color: var(--primary); background: #eff6ff; }
+    .mode-card { border: 2px solid var(--border); border-radius: 12px; padding: 11px; cursor: pointer; background: var(--surface-2); transition: all 0.15s; }
+    .mode-card.active { border-color: var(--primary); background: #f0fdfa; }
     .mode-card-title { font-size: 12.5px; font-weight: 800; margin-bottom: 3px; }
     .mode-card-desc { font-size: 11px; color: var(--muted); }
 
@@ -224,12 +192,12 @@
     th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { background: #f8fafc; font-weight: 800; color: #334155; white-space: nowrap; }
 
-    /* Essay Thumbnails & Cards */
+    /* Essay */
     .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
     .thumb-card { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0f172a; aspect-ratio: 3/4; }
     .thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(15,23,42,0.85); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
-    .thumb-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 999px; border: none; background: rgba(220,38,38,0.92); color: #fff; font-weight: 800; cursor: pointer; }
+    .thumb-del { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 999px; border: none; background: rgba(220,38,38,0.92); color: #fff; font-weight: 800; cursor: pointer; }
     .sim-bar-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0 8px; }
     .sim-bar-fill { height: 100%; border-radius: 999px; }
     .essay-item-card { border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: #fff; margin-bottom: 10px; }
@@ -240,121 +208,57 @@
     .pt-box-miss { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 7px; font-size: 11px; color: #92400e; }
 
     /* Block Selector Pills */
-    .block-pill-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; padding: 8px;
-      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; margin-bottom: 10px;
-    }
-    .block-pill {
-      padding: 6px 10px; border-radius: 999px; border: 1.5px solid #93c5fd;
-      background: #fff; color: #1e3a8a; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
+    .block-pill-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; margin-bottom: 10px; }
+    .block-pill { padding: 6px 10px; border-radius: 999px; border: 1.5px solid #5eead4; background: #fff; color: #115e59; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .block-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .block-pill.pill-id { border-color: #67e8f9; color: #155e75; }
     .block-pill.pill-id.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
 
     /* Canvas Stages & Loupe */
-    .stage-wrap {
-      position: relative; background: #0f172a; border-radius: 12px; overflow: hidden;
-      display: flex; justify-content: center; align-items: center; min-height: 220px;
-    }
+    .stage-wrap { position: relative; background: #0f172a; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; align-items: center; min-height: 220px; }
     #inspectorCanvas { max-width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
     .loupe-canvas {
       position: absolute; width: 144px; height: 144px; border-radius: 50%;
-      border: 3px solid #2563eb; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      border: 3px solid var(--primary); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       pointer-events: none; display: none; z-index: 25; background: #fff;
     }
 
     /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.74);
-      z-index: 60; display: none; align-items: center; justify-content: center; padding: 8px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.74); z-index: 60; display: none; align-items: center; justify-content: center; padding: 8px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fff; border-radius: 16px; width: 100%; max-width: 720px;
-      max-height: 94dvh; display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-    }
-    .modal-head {
-      padding: 12px 14px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #f8fafc; flex-shrink: 0;
-    }
+    .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 720px; max-height: 94dvh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+    .modal-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc; flex-shrink: 0; flex-wrap: wrap; }
     .modal-head h3 { margin: 0; font-size: 14px; font-weight: 800; }
     .modal-body { padding: 12px 14px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
-    .modal-foot {
-      padding: 10px 14px; border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; background: #f8fafc; flex-shrink: 0;
-    }
+    .modal-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; background: #f8fafc; flex-shrink: 0; }
 
-    /* V12 Mobile-First Verification Modal */
+    /* Mobile-First Verification Modal */
     .verify-modal-box { max-width: 860px; }
-    .v-ident-panel {
-      background: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 12px;
-      padding: 11px 12px; margin-bottom: 10px; transition: box-shadow 0.2s, border-color 0.2s;
-    }
-    .v-ident-panel.highlight-err {
-      border-color: var(--danger); box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
-      background: #fef2f2;
-    }
-    .v-score-bar {
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px;
-    }
-    .v-score-cell {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
-      padding: 6px 4px; text-align: center;
-    }
+    .v-ident-panel { background: #f0fdfa; border: 2px solid #5eead4; border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; transition: box-shadow 0.2s, border-color 0.2s; }
+    .v-ident-panel.highlight-err { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22); background: #fef2f2; }
+    .v-score-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .v-score-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 6px 4px; text-align: center; }
     .v-score-lbl { font-size: 9.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
     .v-score-num { font-size: 15px; font-weight: 900; margin-top: 1px; }
     .v-alert-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-    .v-alert-pill {
-      padding: 4px 8px; border-radius: 999px; border: 1px solid #f59e0b;
-      background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .v-view-tabs {
-      display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; scrollbar-width: none;
-    }
+    .v-alert-pill { padding: 4px 8px; border-radius: 999px; border: 1px solid #f59e0b; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .v-view-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; scrollbar-width: none; }
     .v-view-tabs::-webkit-scrollbar { display: none; }
-    .v-view-tab {
-      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--muted); font-size: 11.5px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
+    .v-view-tab { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .v-view-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .v-canvas-stage {
-      position: relative; background: #0f172a; border-radius: 12px; overflow: hidden;
-      display: flex; justify-content: center; align-items: center; margin-bottom: 8px;
-    }
-    #pgVerifyCanvas {
-      max-height: 46vh; max-width: 100%; width: auto; height: auto;
-      display: block; object-fit: contain; touch-action: none; cursor: crosshair;
-    }
-    .quick-fix-bar {
-      background: #eff6ff; border: 1.5px solid #60a5fa; border-radius: 10px;
-      padding: 8px 10px; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    }
-    .verify-footer-sticky {
-      padding: 10px 12px; border-top: 1px solid var(--border); background: #f8fafc;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0;
-    }
+    .v-canvas-stage { position: relative; background: #0f172a; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; align-items: center; margin-bottom: 8px; }
+    #pgVerifyCanvas { max-height: 46vh; max-width: 100%; width: auto; height: auto; display: block; object-fit: contain; touch-action: none; cursor: crosshair; }
+    .quick-fix-bar { background: #eff6ff; border: 1.5px solid #60a5fa; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .verify-footer-sticky { padding: 10px 12px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
 
-    /* Camera Live Fullscreen Modal */
-    .cam-modal {
-      position: fixed; inset: 0; background: #020617; color: #fff; z-index: 80;
-      display: none; flex-direction: column;
-    }
+    /* Camera Live Modal */
+    .cam-modal { position: fixed; inset: 0; background: #020617; color: #fff; z-index: 80; display: none; flex-direction: column; }
     .cam-modal.open { display: flex; }
-    .cam-top { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(15,23,42,0.9); }
+    .cam-top { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; background: rgba(15,23,42,0.92); }
     .cam-stage { position: relative; flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #000; }
     #camVideo { width: 100%; height: 100%; object-fit: contain; }
-    .cam-guide {
-      position: absolute; inset: 7% 7%; border: 2px dashed rgba(56, 189, 248, 0.85);
-      border-radius: 12px; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
-    }
-    .cam-corner-tag {
-      border: 2px solid #10b981; background: rgba(16,185,129,0.22);
-      border-radius: 6px; padding: 3px 7px; font-size: 10.5px; font-weight: 800; color: #a7f3d0;
-    }
+    .cam-guide { position: absolute; inset: 6% 6%; border: 2px dashed rgba(52, 211, 153, 0.85); border-radius: 12px; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; }
+    .cam-guide-lbl { background: rgba(15, 76, 92, 0.82); color: #ccfbf1; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; align-self: center; }
     .cam-footer { padding: 12px 14px; background: rgba(15,23,42,0.95); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 
     /* Crop Stage & Paste Word */
@@ -363,15 +267,8 @@
     .paste-word-box { border: 2px dashed #6366f1; background: #eef2ff; border-radius: 12px; padding: 14px; min-height: 110px; font-size: 13px; color: #312e81; outline: none; overflow-y: auto; max-height: 220px; }
 
     /* Toast */
-    .toast-wrap {
-      position: fixed; bottom: 14px; right: 12px; left: 12px; z-index: 120;
-      display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto; background: #0f172a; color: #fff; padding: 10px 14px;
-      border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      max-width: 440px; width: fit-content; border-left: 4px solid #3b82f6;
-    }
+    .toast-wrap { position: fixed; bottom: 14px; right: 12px; left: 12px; z-index: 120; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+    .toast { pointer-events: auto; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-width: 460px; width: fit-content; border-left: 4px solid #3b82f6; }
     .toast.success { border-left-color: #10b981; }
     .toast.warning { border-left-color: #f59e0b; }
     .toast.error { border-left-color: #ef4444; }
@@ -388,11 +285,11 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo">V12</div>
+        <div class="brand-logo">V13</div>
         <div>
           <h1 class="brand-title">
             SmartScan OMR &amp; Essay Pro
-            <span class="pill pill-v12">V12</span>
+            <span class="pill pill-v13">V13 Bubble-Lattice</span>
           </h1>
           <div class="brand-sub">
             <span class="pill">🔒 Data Lokal Perangkat Ini</span>
@@ -427,7 +324,7 @@
         <div class="card-head">
           <div>
             <h2 class="card-title">Langkah 1. Konfigurasi LJK &amp; Kunci Jawaban PG</h2>
-            <p class="card-desc">Mesin <b>4-Marker Fiducial Lock + Homography</b> memisahkan ketat <b>Zona ID</b> (atas) dan <b>Zona PG</b> (bawah).</p>
+            <p class="card-desc">Mesin <b>Direct Bubble-Lattice Auto-Lock</b> langsung mengunci kisi ~500 bulatan (tahan bayangan &amp; tanpa perlu 4 kotak sudut).</p>
           </div>
           <div class="row-flex">
             <span id="keyStatusBadge" class="badge badge-warning">0 / 40 Terisi</span>
@@ -437,9 +334,9 @@
 
         <div class="grid-3" style="margin-bottom:10px;background:var(--surface-2);padding:10px;border-radius:10px;border:1px solid var(--border);">
           <div class="field" style="margin-bottom:0;">
-            <label>Jumlah Soal PG (5–100):</label>
+            <label>Jumlah Soal PG (1–100):</label>
             <div class="row-flex" style="gap:4px;">
-              <input id="numQuestionsInput" type="number" min="5" max="100" value="40" class="input" style="width:70px;padding:6px;" />
+              <input id="numQuestionsInput" type="number" min="1" max="100" value="40" class="input" style="width:72px;padding:6px;min-height:34px;" />
               <button class="btn btn-xs q-preset" data-q="25">25</button>
               <button class="btn btn-xs btn-primary q-preset" data-q="40">40</button>
               <button class="btn btn-xs q-preset" data-q="50">50</button>
@@ -448,7 +345,7 @@
           </div>
           <div class="field" style="margin-bottom:0;">
             <label>Pilihan Jawaban:</label>
-            <select id="numOptionsSelect" class="input" style="padding:7px 10px;">
+            <select id="numOptionsSelect" class="input" style="padding:7px 10px;min-height:34px;">
               <option value="4" selected>4 Opsi (A–D, Standar SMP)</option>
               <option value="5">5 Opsi (A–E)</option>
             </select>
@@ -456,9 +353,9 @@
           <div class="field" style="margin-bottom:0;">
             <label>Sensitivitas Arsiran:</label>
             <div class="row-flex" style="gap:4px;">
-              <button class="btn btn-xs sens-preset" data-delta="9">Ultra Tipis</button>
-              <button class="btn btn-xs btn-primary sens-preset" data-delta="15">Cerdas</button>
-              <button class="btn btn-xs sens-preset" data-delta="23">Ketat</button>
+              <button class="btn btn-xs sens-preset" data-sens="thin">Ultra Tipis</button>
+              <button class="btn btn-xs btn-primary sens-preset" data-sens="smart">Cerdas</button>
+              <button class="btn btn-xs sens-preset" data-sens="strict">Ketat</button>
             </div>
           </div>
         </div>
@@ -467,16 +364,16 @@
           <button id="btnCamLiveKey" class="btn btn-success btn-sm">📷 Kamera Live Kunci</button>
           <button id="btnCamNativeKey" class="btn btn-sm">📱 Kamera HP</button>
           <button id="btnUploadKey" class="btn btn-primary btn-sm">📁 Upload Foto Kunci</button>
-          <button id="btnOpenKeyInspector" class="btn btn-teal btn-sm">🎯 Cek &amp; Kalibrasi Kunci</button>
+          <button id="btnOpenKeyInspector" class="btn btn-blue btn-sm">🎯 Cek &amp; Kalibrasi Kunci</button>
           <input id="inputUploadKey" type="file" accept="image/*" class="hidden" />
           <input id="inputNativeCamKey" type="file" accept="image/*" capture="environment" class="hidden" />
         </div>
 
         <div style="margin-bottom:10px;padding:9px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">
-          <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:5px;">⌨️ Input Kunci Cepat via Teks / Tempel (Akurasi 100% — contoh: ABCD ACDC...):</label>
+          <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:5px;">⌨️ Input Kunci Cepat via Teks / Tempel (contoh: ABCD ACDC...):</label>
           <div class="row-flex">
             <input id="quickFillInput" type="text" class="input" placeholder="Ketik atau tempel huruf kunci..." style="flex:1;" />
-            <button id="btnApplyQuickFill" class="btn btn-teal btn-sm">Terapkan</button>
+            <button id="btnApplyQuickFill" class="btn btn-primary btn-sm">Terapkan</button>
           </div>
         </div>
 
@@ -492,7 +389,7 @@
             <p class="card-desc">Scan Daftar Hadir otomatis membuang kop surat, header tabel, kode kelas &amp; tanda tangan.</p>
           </div>
           <div class="row-flex">
-            <button id="btnOpenAttendanceModal" class="btn btn-success btn-sm">📷 Scan Daftar Hadir</button>
+            <button id="btnOpenAttendanceModal" class="btn btn-success btn-sm">📷 Scan Daftar Hadir Cerdas</button>
             <button id="btnDownloadTemplateCsv" class="btn btn-sm">⬇️ Template CSV</button>
             <button id="btnClearMaster" class="btn btn-danger-soft btn-sm">Kosongkan</button>
           </div>
@@ -508,7 +405,7 @@
               </label>
             </div>
             <div class="field">
-              <textarea id="pasteMasterArea" rows="3" class="input" placeholder="Tempel 2 kolom dari Excel/Sheets:&#10;090301&#9;Ahmad Hasbi Mukafi&#10;090302&#9;Akbar Agustian"></textarea>
+              <textarea id="pasteMasterArea" rows="3" class="input" placeholder="Tempel 2 kolom dari Excel/Sheets:&#10;070237&#9;Sifa Aprilia Nirmala&#10;090301&#9;Ahmad Hasbi Mukafi"></textarea>
             </div>
             <button id="btnImportMasterText" class="btn btn-primary btn-sm">Impor Teks ke Master</button>
           </div>
@@ -528,42 +425,24 @@
         <div class="card-head">
           <div>
             <h2 class="card-title">Langkah 3. Pindai Lembar Jawaban PG Siswa</h2>
-            <p class="card-desc">Setiap hasil scan masuk ke <b>Verifikasi Mobile-First</b> dulu (cek ID, pilih siswa, koreksi kosong/ganda) sebelum disimpan.</p>
+            <p class="card-desc">Setiap hasil scan masuk ke <b>Verifikasi Mobile-First</b> sebelum disimpan ke Rekap Nilai.</p>
           </div>
-          <div class="row-flex">
-            <span id="globalTemplateBadge" class="badge badge-gray">Template: Default</span>
-            <span id="pgScannedBadge" class="badge badge-info">0 Lembar PG</span>
-          </div>
+          <span id="pgScannedBadge" class="badge badge-info">0 Lembar PG</span>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <div class="row-flex" style="margin-bottom:10px;">
-              <button id="btnCamLiveStudent" class="btn btn-success">📷 Kamera Live OMR</button>
-              <button id="btnCamNativeStudent" class="btn">📱 Kamera HP (Native)</button>
-              <input id="inputNativeCamStudent" type="file" accept="image/*" capture="environment" class="hidden" />
-            </div>
-            <div id="studentDropzone" class="dropzone">
-              <div style="font-weight:700;font-size:13px;">🖼️ Upload Foto / Batch Galeri LJK Siswa</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:3px;">Otomatis mengunci 4 kotak hitam sudut &amp; meluruskan perspektif</div>
-              <input id="inputStudentFiles" type="file" accept="image/*" multiple class="hidden" />
-            </div>
-            <div id="uploadProgressWrap" class="hidden" style="margin-top:8px;">
-              <div id="uploadProgressText" style="font-size:12px;font-weight:700;color:var(--primary);">Memproses...</div>
-              <div class="progress-bar"><div id="uploadProgressFill" class="progress-fill"></div></div>
-            </div>
-          </div>
-
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;">
-            <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:800;">SLIDER HALUS SENSITIVITAS</span>
-              <span id="deltaLabel" class="badge badge-info">Cerdas (Delta 15)</span>
-            </div>
-            <input id="sensSlider" type="range" min="5" max="38" value="15" style="width:100%;" />
-            <div style="font-size:11px;color:var(--muted);margin-top:6px;">
-              Semakin kecil angka Delta, semakin peka terhadap arsiran pensil tipis.
-            </div>
-          </div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <button id="btnCamLiveStudent" class="btn btn-success">📷 Kamera Live OMR</button>
+          <button id="btnCamNativeStudent" class="btn">📱 Kamera HP (Native)</button>
+          <input id="inputNativeCamStudent" type="file" accept="image/*" capture="environment" class="hidden" />
+        </div>
+        <div id="studentDropzone" class="dropzone">
+          <div style="font-weight:700;font-size:13px;">🖼️ Upload Foto / Batch Galeri LJK Siswa</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Direct Bubble-Lattice Auto-Lock: otomatis luruskan miring, pisahkan Zona ID &amp; PG, tahan bayangan HP</div>
+          <input id="inputStudentFiles" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+        <div id="uploadProgressWrap" class="hidden" style="margin-top:8px;">
+          <div id="uploadProgressText" style="font-size:12px;font-weight:700;color:var(--primary);">Memproses...</div>
+          <div class="progress-bar"><div id="uploadProgressFill" class="progress-fill"></div></div>
         </div>
       </div>
 
@@ -599,9 +478,9 @@
           <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;">
             <div style="font-size:11px;font-weight:800;color:#334155;margin-bottom:6px;">3 CARA CEPAT IMPORT KUNCI ESSAY:</div>
             <div class="row-flex">
-              <button id="btnImportEssayDocx" class="btn btn-teal btn-sm">📄 Upload Word (.docx)</button>
+              <button id="btnImportEssayDocx" class="btn btn-primary btn-sm">📄 Upload Word (.docx)</button>
               <button id="btnOpenPasteWordModal" class="btn btn-purple btn-sm">📋 Tempel Tabel Word</button>
-              <button id="btnImportEssayImg" class="btn btn-primary btn-sm">📷 Foto Kunci (AI)</button>
+              <button id="btnImportEssayImg" class="btn btn-blue btn-sm">📷 Foto Kunci (AI)</button>
               <input id="inputEssayKeyDocx" type="file" accept=".docx" class="hidden" />
               <input id="inputEssayKeyImg" type="file" accept="image/*" class="hidden" />
             </div>
@@ -610,7 +489,7 @@
 
           <div class="row-flex" style="margin-bottom:10px;">
             <label style="font-size:12px;font-weight:700;">Jumlah Soal:</label>
-            <input id="numEssayQuestions" type="number" min="1" max="20" value="5" class="input" style="width:64px;padding:6px;" />
+            <input id="numEssayQuestions" type="number" min="1" max="20" value="5" class="input" style="width:68px;padding:6px;min-height:34px;" />
             <button id="btnAddEssayQ" class="btn btn-sm">+ Soal</button>
             <button id="btnClearEssayKey" class="btn btn-danger-soft btn-sm">Kosongkan</button>
           </div>
@@ -634,12 +513,12 @@
             <label>Pilih Siswa dari Master:</label>
             <div class="row-flex">
               <select id="essayStudentSelect" class="input" style="flex:1;"></select>
-              <button id="btnEssayNextStudent" class="btn btn-sm">Berikutnya →</button>
+              <button id="btnEssayNextStudent" class="btn btn-sm">Siswa Berikutnya ➔</button>
             </div>
           </div>
           <div class="row-flex" style="margin-bottom:10px;">
-            <input id="essayManualId" type="text" class="input" placeholder="ID Manual..." style="width:120px;padding:7px;" />
-            <input id="essayManualName" type="text" class="input" placeholder="Nama Manual..." style="flex:1;padding:7px;" />
+            <input id="essayManualId" type="text" class="input" placeholder="ID Manual..." style="width:120px;" />
+            <input id="essayManualName" type="text" class="input" placeholder="Nama Manual..." style="flex:1;" />
           </div>
           <div class="row-flex" style="margin-bottom:10px;">
             <button id="btnEssayCamLive" class="btn btn-success btn-sm">📷 Kamera Live</button>
@@ -651,7 +530,7 @@
           </div>
 
           <div id="essayPagesGrid" class="thumb-grid" style="margin-bottom:10px;"></div>
-          <button id="btnRunEssayAi" class="btn btn-purple" style="width:100%;padding:12px;">
+          <button id="btnRunEssayAi" class="btn btn-purple" style="width:100%;">
             🤖 Nilai Essay &amp; Hitung Persentase Kesamaan (AI Vision)
           </button>
           <div id="essayAiProgress" class="hidden" style="margin-top:8px;padding:10px;background:#ede9fe;color:#5b21b6;border-radius:10px;font-size:12px;font-weight:700;">
@@ -694,7 +573,7 @@
           </div>
           <div class="row-flex">
             <label style="font-size:12px;font-weight:700;">KKTP:</label>
-            <input id="kktpInput" type="number" min="0" max="100" value="75" class="input" style="width:68px;padding:6px;" />
+            <input id="kktpInput" type="number" min="0" max="100" value="75" class="input" style="width:68px;padding:6px;min-height:34px;" />
           </div>
         </div>
 
@@ -713,13 +592,13 @@
           </div>
         </div>
 
-        <div id="formulaWeightedControls" class="hidden" style="padding:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;">
+        <div id="formulaWeightedControls" class="hidden" style="padding:10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;">
           <div class="row-flex" style="justify-content:space-between;">
             <div class="row-flex">
               <label style="font-size:12px;font-weight:700;">PG (%):</label>
-              <input id="weightPgInput" type="number" min="0" max="100" value="70" class="input" style="width:68px;padding:6px;" />
+              <input id="weightPgInput" type="number" min="0" max="100" value="70" class="input" style="width:68px;padding:6px;min-height:34px;" />
               <label style="font-size:12px;font-weight:700;">Essay (%):</label>
-              <input id="weightEssayInput" type="number" min="0" max="100" value="30" class="input" style="width:68px;padding:6px;" />
+              <input id="weightEssayInput" type="number" min="0" max="100" value="30" class="input" style="width:68px;padding:6px;min-height:34px;" />
             </div>
             <div class="row-flex">
               <button class="btn btn-xs weight-preset" data-pg="70" data-es="30">70/30</button>
@@ -785,26 +664,22 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: INSPEKTOR & KALIBRASI PRESISI ==================== -->
+    <!-- ==================== TAB 5: INSPEKTOR & KALIBRASI ==================== -->
     <section id="tabInspector" class="tab-panel hidden">
       <div class="card">
         <div class="card-head">
           <div class="row-flex" style="flex:1;">
             <select id="inspSheetSelect" class="input" style="max-width:280px;"></select>
-            <div class="row-flex" style="gap:4px;">
-              <button id="btnInspModeCorners" class="btn btn-sm btn-primary">🎯 Kalibrasi 4 Sudut LJK</button>
-              <button id="btnInspModeBlocks" class="btn btn-sm">🔧 Kalibrasi Per-Blok</button>
-            </div>
+            <span id="inspLockBadge" class="badge badge-info">-</span>
           </div>
           <div class="row-flex">
             <button id="btnInspRotCCW" class="btn btn-xs">↺ -90°</button>
             <button id="btnInspRotCW" class="btn btn-xs">↻ +90°</button>
-            <button id="btnInspResetCalib" class="btn btn-xs">Reset</button>
-            <button id="btnSaveGlobalTemplate" class="btn btn-success btn-sm">💾 Simpan Template &amp; Terapkan ke Semua</button>
+            <button id="btnInspAutoRelock" class="btn btn-primary btn-xs">🎯 Auto-Lock Ulang</button>
           </div>
         </div>
 
-        <div id="inspBlockBarWrap" class="hidden">
+        <div id="inspBlockBarWrap">
           <div id="blockPillBar" class="block-pill-bar"></div>
           <div class="row-flex" style="margin-bottom:10px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">
             <span style="font-size:11.5px;font-weight:700;">Geser Halus Blok Aktif:</span>
@@ -812,6 +687,7 @@
             <button class="btn btn-xs" id="btnNudgeDown">↓</button>
             <button class="btn btn-xs" id="btnNudgeLeft">←</button>
             <button class="btn btn-xs" id="btnNudgeRight">→</button>
+            <span style="font-size:11px;color:var(--muted);margin-left:auto;">Seret 4 pin sudut blok pada kanvas untuk koreksi manual</span>
           </div>
         </div>
 
@@ -828,40 +704,42 @@
     </section>
   </main>
 
-  <!-- ==================== MODAL PRATINJAU & VERIFIKASI MOBILE-FIRST (V12) ==================== -->
+  <!-- ==================== MODAL VERIFIKASI MOBILE-FIRST (V13) ==================== -->
   <div id="pgVerifyModal" class="modal-backdrop">
     <div class="modal-box verify-modal-box">
       <div class="modal-head" style="background:#fffbeb;border-bottom-color:#fde68a;">
         <div class="row-flex" style="gap:6px;">
-          <span id="pgVerifyStatusBadge" class="badge badge-warning">⏳ VERIFIKASI SCAN PG</span>
-          <span id="pgVerifyMarkerBadge" class="badge badge-cyan">4 Marker ✓</span>
+          <span id="pgVerifyStatusBadge" class="badge badge-warning">⏳ BELUM TERSIMPAN — VERIFIKASI</span>
+          <span id="pgVerifyLockBadge" class="badge badge-success">🎯 Auto-Lock</span>
         </div>
         <span id="pgVerifyQueueBadge" class="badge badge-info">Lembar 1 / 1</span>
       </div>
 
       <div id="pgVerifyBody" class="modal-body">
-        <!-- 1. PANEL IDENTITAS SISWA (PALING ATAS — SELALU LANGSUNG TERLIHAT DI HP!) -->
+        <!-- 1. PANEL IDENTITAS SISWA (PALING ATAS) -->
         <div id="vIdentPanel" class="v-ident-panel">
           <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
-            <b style="font-size:12.5px;color:#0c4a6e;">1. Identitas Siswa (Zona ID Terpisah)</b>
-            <span id="vIdentStatusBadge" class="badge badge-warning">⚠️ Belum Cocok</span>
+            <b style="font-size:12.5px;color:#115e59;">1. Identitas Siswa (Zona ID Terpisah)</b>
+            <span id="vIdentStatusBadge" class="badge badge-warning">⚠️ Pilih Siswa</span>
           </div>
 
           <div class="row-flex" style="margin-bottom:6px;gap:6px;">
-            <div style="width:130px;">
-              <input id="vOmrIdInput" type="text" class="input" placeholder="ID OMR..." style="padding:7px 9px;font-weight:800;" />
+            <div style="width:132px;">
+              <input id="vOmrIdInput" type="text" class="input" placeholder="ID OMR..." style="padding:7px 9px;font-weight:800;min-height:36px;" />
             </div>
             <div style="flex:1;">
-              <input id="vMasterSearch" type="text" class="input" placeholder="🔍 Cari nama / no peserta..." style="padding:7px 9px;" />
+              <input id="vMasterSearch" type="text" class="input" placeholder="🔍 Cari nama / no peserta..." style="padding:7px 9px;min-height:36px;" />
             </div>
           </div>
+
+          <div id="vSuggestWrap" class="hidden" style="margin-bottom:6px;"></div>
 
           <div class="field" style="margin-bottom:6px;">
             <select id="vMasterSelect" class="input" style="padding:8px 10px;font-weight:700;"></select>
           </div>
 
-          <div id="vManualNameWrap" class="row-flex" style="gap:6px;">
-            <input id="vManualNameInput" type="text" class="input" placeholder="Atau ketik Nama Siswa Manual jika belum ada di Master..." style="padding:7px 9px;font-size:12px;" />
+          <div class="row-flex" style="gap:6px;">
+            <input id="vManualNameInput" type="text" class="input" placeholder="Atau ketik Nama Siswa Manual jika belum ada di Master..." style="padding:7px 9px;font-size:12px;min-height:36px;" />
           </div>
 
           <div id="vDupWarnBox" class="hidden" style="margin-top:6px;padding:7px 9px;background:#fee2e2;border:1px solid #f87171;border-radius:8px;font-size:11.5px;color:#991b1b;">
@@ -872,7 +750,7 @@
           </div>
         </div>
 
-        <!-- 2. RINGKASAN SKOR & PERINGATAN KOSONG/GANDA (1 BARIS RINGKAS) -->
+        <!-- 2. RINGKASAN SKOR & ALERT PILLS -->
         <div class="v-score-bar">
           <div class="v-score-cell"><div class="v-score-lbl">Nilai PG</div><div id="vSumScore" class="v-score-num" style="color:var(--primary);">0.00</div></div>
           <div class="v-score-cell"><div class="v-score-lbl">Benar</div><div id="vSumRight" class="v-score-num" style="color:var(--success);">0</div></div>
@@ -882,31 +760,30 @@
         </div>
         <div id="vAlertPills" class="v-alert-pills"></div>
 
-        <!-- 3. TAB MODE PRATINJAU KANVAS + TOOLBAR CEPAT -->
+        <!-- 3. TAB MODE KANVAS + TOOLBAR + BANTU BACA AI -->
         <div class="v-view-tabs">
-          <button class="v-view-tab active" data-vmode="warped">📄 Hasil Warped (ID + PG)</button>
-          <button class="v-view-tab" data-vmode="zoom_id">🆔 Zoom Zona ID</button>
+          <button class="v-view-tab active" data-vmode="full">📄 Utuh (ID+PG)</button>
+          <button class="v-view-tab" data-vmode="zoom_id">🆔 Zoom ID</button>
           <button class="v-view-tab" data-vmode="zoom_pg">📝 Zoom PG</button>
-          <button class="v-view-tab" data-vmode="corners">🎯 Atur 4 Sudut LJK</button>
-          <button class="v-view-tab" data-vmode="blocks">🔧 Kalibrasi Blok</button>
+          <button class="v-view-tab" data-vmode="blocks">🎯 Kalibrasi Blok</button>
         </div>
 
         <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;gap:4px;">
           <div class="row-flex" style="gap:4px;">
             <button id="btnVerRotCCW" class="btn btn-xs">↺ -90°</button>
             <button id="btnVerRotCW" class="btn btn-xs">↻ +90°</button>
-            <button class="btn btn-xs ver-sens-btn" data-delta="9">Tipis</button>
-            <button class="btn btn-xs ver-sens-btn" data-delta="15">Cerdas</button>
-            <button class="btn btn-xs ver-sens-btn" data-delta="23">Ketat</button>
+            <button class="btn btn-xs ver-sens-btn" data-sens="thin">Tipis</button>
+            <button class="btn btn-xs ver-sens-btn" data-sens="smart">Cerdas</button>
+            <button class="btn btn-xs ver-sens-btn" data-sens="strict">Ketat</button>
           </div>
-          <button id="btnVerSaveTpl" class="btn btn-teal btn-xs hidden">💾 Simpan Template Global</button>
+          <button id="btnVerAiAssist" class="btn btn-purple btn-xs">🤖 Bantu Baca AI</button>
         </div>
 
         <!-- Sub-bar Kalibrasi Blok di dalam Modal -->
-        <div id="vBlockCalibBar" class="hidden" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 9px;margin-bottom:6px;">
+        <div id="vBlockCalibBar" class="hidden" style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:7px 9px;margin-bottom:6px;">
           <div id="vBlockPills" class="row-flex" style="gap:4px;margin-bottom:6px;"></div>
           <div class="row-flex" style="gap:4px;">
-            <span style="font-size:11px;font-weight:700;color:#1e3a8a;">Geser Halus:</span>
+            <span style="font-size:11px;font-weight:700;color:#115e59;">Geser Halus:</span>
             <button id="btnVerNudgeU" class="btn btn-xs">↑</button>
             <button id="btnVerNudgeD" class="btn btn-xs">↓</button>
             <button id="btnVerNudgeL" class="btn btn-xs">←</button>
@@ -925,11 +802,11 @@
         <div id="vAnswerStrip" class="key-strip" style="max-height:150px;"></div>
       </div>
 
-      <!-- FOOTER STICKY (SELALU BISA DIKLIK) -->
+      <!-- FOOTER STICKY -->
       <div class="verify-footer-sticky">
         <button id="btnVerCancel" class="btn btn-danger-soft btn-sm">🗑️ Foto Ulang</button>
         <div class="row-flex" style="gap:6px;">
-          <button id="btnVerSaveFinish" class="btn btn-primary btn-sm">💾 Simpan &amp; Selesai</button>
+          <button id="btnVerSaveFinish" class="btn btn-blue btn-sm">💾 Simpan &amp; Selesai</button>
           <button id="btnVerSaveNext" class="btn btn-success btn-sm">✅ Simpan &amp; Scan PG Selanjutnya ➔</button>
         </div>
       </div>
@@ -944,7 +821,7 @@
         <button id="btnCloseAiModal" class="btn btn-sm">✕</button>
       </div>
       <div class="modal-body">
-        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;font-size:12px;color:#1e3a8a;margin-bottom:10px;">
+        <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:10px;font-size:12px;color:#115e59;margin-bottom:10px;">
           <b>🔒 Aman untuk GitHub Public:</b> API Key hanya tersimpan di <code>localStorage</code> HP/laptop Anda.
         </div>
         <div class="field">
@@ -972,7 +849,7 @@
       </div>
       <div class="modal-foot">
         <button id="btnDeleteAiKey" class="btn btn-danger-soft btn-sm">Hapus</button>
-        <button id="btnTestAiKey" class="btn btn-sm">🔌 Uji Koneksi</button>
+        <button id="btnTestAiKey" class="btn btn-sm">🧪 Uji Koneksi API</button>
         <button id="btnSaveAiKey" class="btn btn-primary btn-sm">💾 Simpan</button>
       </div>
     </div>
@@ -1004,7 +881,7 @@
           <button id="btnOcrUpload" class="btn btn-sm">🖼️ Galeri</button>
           <input id="inputOcrNativeCam" type="file" accept="image/*" capture="environment" class="hidden" />
           <input id="inputOcrUpload" type="file" accept="image/*" class="hidden" />
-          <select id="ocrModeSelect" class="input" style="max-width:260px;padding:6px;">
+          <select id="ocrModeSelect" class="input" style="max-width:260px;padding:6px;min-height:36px;">
             <option value="ai">🤖 Mode AI Vision (gemini-3.5-flash-lite)</option>
             <option value="offline">⚡ Mode Offline (Tesseract.js)</option>
           </select>
@@ -1057,12 +934,8 @@
     <div class="cam-stage">
       <video id="camVideo" autoplay playsinline muted></video>
       <div class="cam-guide">
-        <div class="row-flex" style="justify-content:space-between;width:100%;">
-          <span class="cam-corner-tag">■ TL</span><span class="cam-corner-tag">TR ■</span>
-        </div>
-        <div class="row-flex" style="justify-content:space-between;width:100%;">
-          <span class="cam-corner-tag">■ BL</span><span class="cam-corner-tag">BR ■</span>
-        </div>
+        <span class="cam-guide-lbl">Arahkan ke seluruh bulatan ID &amp; PG dengan jelas</span>
+        <span class="cam-guide-lbl">Bubble-Lattice Auto-Lock aktif otomatis</span>
       </div>
       <div id="camErrorFallback" class="hidden" style="position:absolute;inset:0;background:rgba(2,6,23,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:12px;">
         <div style="font-size:14px;font-weight:800;">Kamera Live Tidak Dapat Diakses</div>
@@ -1081,55 +954,20 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const $ = (id) => document.getElementById(id);
-      const STORAGE_KEY = 'smartscan_omr_v12_state';
-      const AI_KEY_STORAGE = 'smartscan_omr_v12_ai';
+      const STORAGE_KEY = 'smartscan_v13_state';
+      const AI_KEY_STORAGE = 'smartscan_v13_ai';
       const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
-      // Canonical Warped Working Canvas (W=960, H=1392, Marker span Wm=840, Hm=1272)
-      const CW = 960, CH = 1392, MX = 60, MY = 60, MW = 840, MH = 1272;
-
-      // Default Normalized Layout inside Marker Space (u in [0..1], v in [0..1])
-      // Strictly non-overlapping: ZONA ID (v: 0.118..0.305) vs ZONA PG (v: 0.372..0.942)
-      function createDefaultLayoutTemplate() {
-        return {
-          id: [
-            { x: 0.055, y: 0.118 }, { x: 0.440, y: 0.118 },
-            { x: 0.440, y: 0.305 }, { x: 0.055, y: 0.305 }
-          ],
-          blk0: [
-            { x: 0.125, y: 0.372 }, { x: 0.260, y: 0.372 },
-            { x: 0.260, y: 0.942 }, { x: 0.125, y: 0.942 }
-          ],
-          blk1: [
-            { x: 0.348, y: 0.372 }, { x: 0.483, y: 0.372 },
-            { x: 0.483, y: 0.942 }, { x: 0.348, y: 0.942 }
-          ],
-          blk2: [
-            { x: 0.575, y: 0.372 }, { x: 0.710, y: 0.372 },
-            { x: 0.710, y: 0.942 }, { x: 0.575, y: 0.942 }
-          ],
-          blk3: [
-            { x: 0.798, y: 0.372 }, { x: 0.933, y: 0.372 },
-            { x: 0.933, y: 0.942 }, { x: 0.798, y: 0.942 }
-          ]
-        };
-      }
-
-      function cloneLayout(src) {
-        const def = createDefaultLayoutTemplate();
-        const out = {};
-        Object.keys(def).forEach(k => {
-          out[k] = (src && Array.isArray(src[k]) && src[k].length === 4)
-            ? src[k].map(p => ({ x: Number(p.x), y: Number(p.y) }))
-            : def[k].map(p => ({ x: p.x, y: p.y }));
-        });
-        return out;
-      }
+      const SENS_PRESETS = {
+        thin: { minDelta: 8, minAbs: 17, label: 'Ultra Tipis' },
+        smart: { minDelta: 13, minAbs: 21, label: 'Cerdas' },
+        strict: { minDelta: 20, minAbs: 27, label: 'Ketat' }
+      };
 
       const state = {
         numQuestions: 40,
         numOptions: 4,
-        minDelta: 15,
+        sensKey: 'smart',
         ignoreLeadingZero: true,
         formulaMode: 'bonus', // Default Opsi C
         weightPg: 70,
@@ -1137,7 +975,6 @@
         kktp: 75,
         keyAnswers: Array(100).fill(''),
         keySheet: null,
-        globalLayout: null,
         masterStudents: [],
         results: [],
         analysis: [],
@@ -1151,17 +988,16 @@
         // AI
         aiApiKey: '',
         aiModel: DEFAULT_MODEL,
-        // Verification Modal V12
+        // Verification Modal
         pgPendingQueue: [],
         pgVerifyItem: null,
         pgVerifyEditIdx: -1,
-        vViewMode: 'warped', // 'warped' | 'zoom_id' | 'zoom_pg' | 'corners' | 'blocks'
+        vViewMode: 'full', // 'full' | 'zoom_id' | 'zoom_pg' | 'blocks'
         vActiveBlock: 'blk0',
         vDraggingPin: null,
         vSelectedQ: -1,
         // Inspector Tab 5
         inspTarget: '',
-        inspMode: 'corners', // 'corners' | 'blocks'
         inspActiveBlock: 'blk0',
         inspDraggingPin: null,
         // Camera & OCR
@@ -1172,29 +1008,27 @@
         camTorch: false,
         ocrImage: null,
         ocrCrop: { x: 0.06, y: 0.16, w: 0.78, h: 0.70 },
-        ocrDragHandle: null,
         ocrParsedRows: [],
         pendingExportFn: null
       };
 
       const getOptionLetters = () => state.numOptions === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
-      const uvToCanvas = (u, v) => ({ x: MX + u * MW, y: MY + v * MH });
-      const canvasToUv = (x, y) => ({ x: (x - MX) / MW, y: (y - MY) / MH });
+      const getSens = () => SENS_PRESETS[state.sensKey] || SENS_PRESETS.smart;
 
       function getActiveBlockDefs() {
         const defs = [];
-        const total = Math.max(5, Math.min(100, state.numQuestions));
+        const total = Math.max(1, Math.min(100, state.numQuestions));
         for (let b = 0; b < 4; b++) {
           const start = b * 25 + 1;
           if (start > total) break;
           const end = Math.min(total, start + 24);
-          defs.push({ id: `blk${b}`, index: b, startQ: start, endQ: end, label: `Blok ${b + 1}: ${start}–${end}` });
+          defs.push({ id: `blk${b}`, index: b, startQ: start, endQ: end, label: `Blok ${b + 1} (${start}–${end})` });
         }
         return defs;
       }
 
       // =========================================================================
-      // 1. UTILITAS, AUTO-MIGRASI AI & LOCALSTORAGE
+      // 1. UTILITAS, AUTO-MIGRASI AI & LOCALSTORAGE (V5..V12 -> V13)
       // =========================================================================
       function autoMigrateModel(m) {
         const raw = String(m || '').trim();
@@ -1215,6 +1049,19 @@
         if (!s) return '';
         if (state.ignoreLeadingZero && /^\d+$/.test(s)) return s.replace(/^0+/, '') || '0';
         return s.toUpperCase();
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        if (!m) return n; if (!n) return m;
+        const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+          }
+        }
+        return dp[m][n];
       }
 
       function escHtml(s) {
@@ -1270,11 +1117,10 @@
             answers: (r.scan?.questions || []).map(q => q.answer || '')
           }));
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            numQuestions: state.numQuestions, numOptions: state.numOptions, minDelta: state.minDelta,
+            numQuestions: state.numQuestions, numOptions: state.numOptions, sensKey: state.sensKey,
             ignoreLeadingZero: state.ignoreLeadingZero, formulaMode: state.formulaMode,
             weightPg: state.weightPg, weightEssay: state.weightEssay, kktp: state.kktp,
-            keyAnswers: state.keyAnswers, globalLayout: state.globalLayout,
-            masterStudents: state.masterStudents, savedResults,
+            keyAnswers: state.keyAnswers, masterStudents: state.masterStudents, savedResults,
             numEssayQuestions: state.numEssayQuestions, essaySubject: state.essaySubject,
             essayRubric: state.essayRubric, essayResults: state.essayResults
           }));
@@ -1283,38 +1129,45 @@
 
       function loadLocalState() {
         try {
-          const rawAi = localStorage.getItem(AI_KEY_STORAGE) || localStorage.getItem('smartscan_omr_v11_ai') || localStorage.getItem('smartscan_omr_v10_ai') || localStorage.getItem('smartscan_omr_v9_ai');
-          if (rawAi) {
-            const ai = JSON.parse(rawAi);
-            state.aiApiKey = (ai.apiKey || '').trim();
-            state.aiModel = autoMigrateModel(ai.model);
-            localStorage.setItem(AI_KEY_STORAGE, JSON.stringify({ apiKey: state.aiApiKey, model: state.aiModel }));
+          // Non-destructive migration of AI key from V5..V12
+          const aiKeys = [AI_KEY_STORAGE, 'smartscan_omr_v12_ai', 'smartscan_omr_v11_ai', 'smartscan_omr_v10_ai', 'smartscan_omr_v9_ai', 'smartscan_omr_v8_ai', 'smartscan_omr_v7_ai', 'smartscan_omr_v6_ai'];
+          for (const k of aiKeys) {
+            const rawAi = localStorage.getItem(k);
+            if (rawAi) {
+              const ai = JSON.parse(rawAi);
+              state.aiApiKey = (ai.apiKey || '').trim();
+              state.aiModel = autoMigrateModel(ai.model);
+              localStorage.setItem(AI_KEY_STORAGE, JSON.stringify({ apiKey: state.aiApiKey, model: state.aiModel }));
+              break;
+            }
           }
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('smartscan_omr_v11_state') || localStorage.getItem('smartscan_omr_v10_state');
-          if (raw) {
+          // Non-destructive migration of State / Master Siswa from V5..V12
+          const stKeys = [STORAGE_KEY, 'smartscan_omr_v12_state', 'smartscan_omr_v11_state', 'smartscan_omr_v10_state', 'smartscan_omr_v9_state', 'smartscan_omr_v8_state', 'smartscan_omr_v7_state', 'smartscan_omr_v6_state', 'smartscan_omr_v5_state'];
+          for (const k of stKeys) {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
             const d = JSON.parse(raw);
             if (d.numQuestions) state.numQuestions = d.numQuestions;
             if (d.numOptions) state.numOptions = d.numOptions;
-            if (d.minDelta) state.minDelta = d.minDelta;
+            if (d.sensKey && SENS_PRESETS[d.sensKey]) state.sensKey = d.sensKey;
             if (typeof d.ignoreLeadingZero === 'boolean') state.ignoreLeadingZero = d.ignoreLeadingZero;
             if (d.formulaMode) state.formulaMode = d.formulaMode;
             if (typeof d.weightPg === 'number') state.weightPg = d.weightPg;
             if (typeof d.weightEssay === 'number') state.weightEssay = d.weightEssay;
             if (typeof d.kktp === 'number') state.kktp = d.kktp;
             if (Array.isArray(d.keyAnswers)) state.keyAnswers = d.keyAnswers;
-            if (d.globalLayout) state.globalLayout = d.globalLayout;
             if (Array.isArray(d.masterStudents)) state.masterStudents = d.masterStudents;
-            if (Array.isArray(d.savedResults)) {
+            if (Array.isArray(d.savedResults) && k === STORAGE_KEY) {
               state.results = d.savedResults.map(sr => ({
-                fileName: sr.fileName || 'Tersimpan', img: null, origCanvas: null, warpedCanvas: null,
-                isKey: false, rotation: 0, corners: null, markersFound: 0,
-                layout: cloneLayout(state.globalLayout),
+                fileName: sr.fileName || 'Tersimpan', img: null, workCanvas: null, metrics: null,
+                isKey: false, rotation: 0, D: 18, matchedCount: 0, lockQuality: 'saved',
+                blockQuads: null, idQuad: null,
                 id: sr.id || '', name: sr.name || 'BELUM COCOK',
                 identityStatus: sr.identityStatus || 'VERIFIED', manualAssigned: Boolean(sr.manualAssigned),
                 correct: sr.correct || 0, wrong: sr.wrong || 0, score: sr.score || 0,
                 scan: {
                   scannedId: sr.scannedId || sr.id || '', idCols: [],
-                  questions: (sr.answers || []).map((ans, idx) => ({ qNum: idx + 1, blockId: `blk${Math.floor(idx / 25)}`, answer: ans || '', pts: [], deltas: [], step: 16 }))
+                  questions: (sr.answers || []).map((ans, idx) => ({ qNum: idx + 1, blockId: `blk${Math.floor(idx / 25)}`, answer: ans || '', pts: [], scores: [] }))
                 }
               }));
             }
@@ -1322,6 +1175,7 @@
             if (typeof d.essaySubject === 'string') state.essaySubject = d.essaySubject;
             if (Array.isArray(d.essayRubric) && d.essayRubric.length) state.essayRubric = d.essayRubric;
             if (d.essayResults && typeof d.essayResults === 'object') state.essayResults = d.essayResults;
+            break;
           }
         } catch (e) {}
       }
@@ -1332,8 +1186,6 @@
         $('cntEssayTab').textContent = Object.keys(state.essayResults).length;
         $('cntResultsTab').textContent = buildCombinedRows().length;
         $('pgScannedBadge').textContent = `${state.results.length} Lembar PG`;
-        $('globalTemplateBadge').textContent = state.globalLayout ? 'Template: Tersimpan ✓' : 'Template: Default';
-        $('globalTemplateBadge').className = `badge ${state.globalLayout ? 'badge-success' : 'badge-gray'}`;
       }
 
       function switchTab(tabId) {
@@ -1348,38 +1200,8 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
       // =========================================================================
-      // 2. MESIN OMR V12: 4-MARKER FIDUCIAL LOCK + HOMOGRAPHY WARP + ZONA ID/PG
+      // 2. DIRECT BUBBLE-LATTICE AUTO-LOCK OMR ENGINE (V13)
       // =========================================================================
-      function solveHomography(src, dst) {
-        const A = [], B = [];
-        for (let i = 0; i < 4; i++) {
-          const sx = src[i].x, sy = src[i].y, dx = dst[i].x, dy = dst[i].y;
-          A.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy]); B.push(dx);
-          A.push([0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]); B.push(dy);
-        }
-        const n = 8;
-        for (let i = 0; i < n; i++) {
-          let maxR = i;
-          for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[maxR][i])) maxR = r;
-          [A[i], A[maxR]] = [A[maxR], A[i]]; [B[i], B[maxR]] = [B[maxR], B[i]];
-          const piv = A[i][i] || 1e-9;
-          for (let c = i; c < n; c++) A[i][c] /= piv;
-          B[i] /= piv;
-          for (let r = 0; r < n; r++) {
-            if (r === i) continue;
-            const f = A[r][i];
-            for (let c = i; c < n; c++) A[r][c] -= f * A[i][c];
-            B[r] -= f * B[i];
-          }
-        }
-        return [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], 1];
-      }
-
-      function applyH(H, x, y) {
-        const w = H[6] * x + H[7] * y + H[8];
-        return { x: (H[0] * x + H[1] * y + H[2]) / w, y: (H[3] * x + H[4] * y + H[5]) / w };
-      }
-
       function buildIntegralGray(ctx, W, H) {
         const data = ctx.getImageData(0, 0, W, H).data;
         const gray = new Uint8Array(W * H);
@@ -1398,41 +1220,38 @@
       }
 
       function rectMean(integ, W, H, x1, y1, x2, y2) {
-        const ax = Math.max(0, Math.min(W, Math.round(x1)));
-        const ay = Math.max(0, Math.min(H, Math.round(y1)));
-        const bx = Math.max(ax + 1, Math.min(W, Math.round(x2)));
-        const by = Math.max(ay + 1, Math.min(H, Math.round(y2)));
+        const ax = Math.max(0, Math.min(W, x1 | 0));
+        const ay = Math.max(0, Math.min(H, y1 | 0));
+        const bx = Math.max(ax + 1, Math.min(W, x2 | 0));
+        const by = Math.max(ay + 1, Math.min(H, y2 | 0));
         const s = W + 1;
         return (integ[by * s + bx] - integ[ay * s + bx] - integ[by * s + ax] + integ[ay * s + ax]) / ((bx - ax) * (by - ay));
       }
 
-      // 4-Corner Fiducial Marker Detector dengan Anti-Background White-Halo Filter
-      function detectFourCornerMarkers(origCanvas) {
-        const maxD = 640;
-        const scale = Math.min(1, maxD / Math.max(origCanvas.width, origCanvas.height));
-        const W = Math.round(origCanvas.width * scale), H = Math.round(origCanvas.height * scale);
-        const dc = document.createElement('canvas'); dc.width = W; dc.height = H;
-        const dctx = dc.getContext('2d');
-        dctx.drawImage(origCanvas, 0, 0, W, H);
-        const { gray, integ } = buildIntegralGray(dctx, W, H);
+      function median(arr) {
+        if (!arr.length) return 0;
+        const s = [...arr].sort((a, b) => a - b);
+        const m = s.length >> 1;
+        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+      }
 
-        // Adaptive local threshold
-        const winR = Math.max(14, Math.round(Math.min(W, H) * 0.055));
+      // Fast CCL + Modal Bubble Diameter D
+      function detectBubbleCandidates(metrics) {
+        const { gray, integ, W, H } = metrics;
+        const winR = Math.max(12, Math.round(Math.min(W, H) * 0.025));
         const bin = new Uint8Array(W * H);
         for (let y = 0; y < H; y++) {
           for (let x = 0; x < W; x++) {
             const loc = rectMean(integ, W, H, x - winR, y - winR, x + winR, y + winR);
-            if (gray[y * W + x] < loc - 24 && gray[y * W + x] < 145) bin[y * W + x] = 1;
+            if (gray[y * W + x] < loc - 12) bin[y * W + x] = 1;
           }
         }
 
-        // Fast BFS Connected Component Labeling
         const visited = new Uint8Array(W * H);
         const qx = new Int32Array(W * H), qy = new Int32Array(W * H);
-        const minDim = Math.min(W, H);
-        const minSize = Math.max(6, Math.floor(minDim * 0.014));
-        const maxSize = Math.ceil(minDim * 0.095);
-        const candidates = [];
+        const minDim = Math.max(5, Math.floor(W * 0.011));
+        const maxDim = Math.ceil(W * 0.042);
+        const raw = [];
 
         for (let y = 2; y < H - 2; y++) {
           for (let x = 2; x < W - 2; x++) {
@@ -1440,10 +1259,10 @@
             if (!bin[p] || visited[p]) continue;
             let head = 0, tail = 0;
             qx[tail] = x; qy[tail] = y; tail++; visited[p] = 1;
-            let minX = x, maxX = x, minY = y, maxY = y, area = 0, sumX = 0, sumY = 0, sumGray = 0;
+            let minX = x, maxX = x, minY = y, maxY = y, area = 0;
             while (head < tail) {
               const cx = qx[head], cy = qy[head]; head++;
-              area++; sumX += cx; sumY += cy; sumGray += gray[cy * W + cx];
+              area++;
               if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
               if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
               const nbs = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
@@ -1456,268 +1275,430 @@
               }
             }
             const bw = maxX - minX + 1, bh = maxY - minY + 1;
-            if (bw < minSize || bh < minSize || bw > maxSize || bh > maxSize) continue;
+            if (bw < minDim || bh < minDim || bw > maxDim || bh > maxDim) continue;
             const ar = bw / bh;
-            if (ar < 0.5 || ar > 2.0) continue;
+            if (ar < 0.70 || ar > 1.42) continue;
             const fill = area / (bw * bh);
-            if (fill < 0.35 || fill > 0.98) continue;
-
-            // CRITICAL ANTI-BACKGROUND WHITE-HALO FILTER
-            const cx = sumX / area, cy = sumY / area;
-            const blobMean = sumGray / area;
-            const pad = Math.max(4, Math.round(Math.max(bw, bh) * 0.65));
-            const outerMean = rectMean(integ, W, H, minX - pad, minY - pad, maxX + pad, maxY + pad);
-            // Cek sisi mengarah ke pusat kertas (harus terang/putih)
-            const inX = cx < W / 2 ? maxX + pad : minX - pad;
-            const inY = cy < H / 2 ? maxY + pad : minY - pad;
-            const inwardMean = rectMean(integ, W, H, Math.min(cx, inX), Math.min(cy, inY), Math.max(cx, inX), Math.max(cy, inY));
-            const haloMean = Math.max(outerMean, inwardMean);
-            if (haloMean - blobMean < 30) continue;
-
-            candidates.push({
-              x: cx / scale, y: cy / scale,
-              nx: cx / W, ny: cy / H,
-              size: (bw + bh) / 2,
-              score: (haloMean - blobMean) * fill
-            });
+            if (fill < 0.15 || fill > 0.95) continue;
+            raw.push({ cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, w: bw, h: bh, d: (bw + bh) / 2, area });
           }
         }
 
-        // Bagi kandidat ke 4 kuadran (TL, TR, BR, BL)
-        const qTL = candidates.filter(c => c.nx < 0.50 && c.ny < 0.45).sort((a, b) => b.score - a.score).slice(0, 7);
-        const qTR = candidates.filter(c => c.nx >= 0.50 && c.ny < 0.45).sort((a, b) => b.score - a.score).slice(0, 7);
-        const qBR = candidates.filter(c => c.nx >= 0.50 && c.ny >= 0.55).sort((a, b) => b.score - a.score).slice(0, 7);
-        const qBL = candidates.filter(c => c.nx < 0.50 && c.ny >= 0.55).sort((a, b) => b.score - a.score).slice(0, 7);
+        if (raw.length < 20) return { bubbles: raw, D: Math.max(12, Math.round(W * 0.022)) };
 
-        let bestQuad = null, bestScore = -1e9;
-        for (const tl of qTL) {
-          for (const tr of qTR) {
-            const topW = Math.hypot(tr.x - tl.x, tr.y - tl.y);
-            if (topW < origCanvas.width * 0.28) continue;
-            for (const br of qBR) {
-              for (const bl of qBL) {
-                const botW = Math.hypot(br.x - bl.x, br.y - bl.y);
-                const leftH = Math.hypot(bl.x - tl.x, bl.y - tl.y);
-                const rightH = Math.hypot(br.x - tr.x, br.y - tr.y);
-                const avgW = (topW + botW) / 2, avgH = (leftH + rightH) / 2;
-                const ar = avgH / Math.max(1, avgW);
-                if (ar < 1.15 || ar > 1.75) continue;
-                const wRatio = Math.min(topW, botW) / Math.max(topW, botW);
-                const hRatio = Math.min(leftH, rightH) / Math.max(leftH, rightH);
-                if (wRatio < 0.78 || hRatio < 0.78) continue;
-                const sizes = [tl.size, tr.size, br.size, bl.size];
-                const sizeRatio = Math.min(...sizes) / Math.max(...sizes);
-                if (sizeRatio < 0.45) continue;
-                const sc = (tl.score + tr.score + br.score + bl.score) * 0.25
-                  + (1 - Math.abs(ar - 1.45)) * 120
-                  + wRatio * 60 + hRatio * 60 + sizeRatio * 40
-                  + (avgW / origCanvas.width) * 40;
-                if (sc > bestScore) { bestScore = sc; bestQuad = [tl, tr, br, bl]; }
-              }
+        // Smoothed 1px histogram peak for modal diameter D
+        const hist = new Float32Array(maxDim + 4);
+        raw.forEach(b => { const idx = Math.round(b.d); if (idx >= 0 && idx < hist.length) hist[idx]++; });
+        let bestD = Math.round(W * 0.022), bestH = -1;
+        for (let i = minDim; i <= maxDim; i++) {
+          const sm = (hist[i - 1] || 0) * 0.5 + hist[i] + (hist[i + 1] || 0) * 0.5;
+          if (sm > bestH) { bestH = sm; bestD = i; }
+        }
+        const bubbles = raw.filter(b => b.w >= 0.68 * bestD && b.w <= 1.38 * bestD && b.h >= 0.68 * bestD && b.h <= 1.38 * bestD);
+        return { bubbles, D: bestD };
+      }
+
+      // Estimate skew angle from nearest right-neighbor bubbles
+      function estimateSkewAngle(bubbles, D) {
+        const angles = [];
+        const minDist = 1.08 * D, maxDist = 2.25 * D;
+        const maxRad = (24 * Math.PI) / 180;
+        for (let i = 0; i < bubbles.length; i++) {
+          const a = bubbles[i];
+          let bestDist = maxDist, bestAng = null;
+          for (let j = 0; j < bubbles.length; j++) {
+            if (i === j) continue;
+            const b = bubbles[j];
+            const dx = b.cx - a.cx;
+            if (dx <= 0 || dx > maxDist) continue;
+            const dy = b.cy - a.cy;
+            if (Math.abs(dy) > maxDist) continue;
+            const dist = Math.hypot(dx, dy);
+            if (dist >= minDist && dist <= bestDist) {
+              const ang = Math.atan2(dy, dx);
+              if (Math.abs(ang) < maxRad) { bestDist = dist; bestAng = ang; }
             }
           }
+          if (bestAng !== null) angles.push(bestAng);
         }
+        return angles.length >= 15 ? median(angles) : 0;
+      }
 
-        if (bestQuad) {
-          return {
-            corners: bestQuad.map(p => ({ x: p.x / origCanvas.width, y: p.y / origCanvas.height })),
-            markersFound: 4
-          };
+      // Solve 3x3 linear system for 2D affine fit: val = a0 + a1*c + a2*r
+      function solveAffine2D(pairs) {
+        if (pairs.length < 3) return null;
+        let s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
+        let bx0 = 0, bx1 = 0, bx2 = 0, by0 = 0, by1 = 0, by2 = 0;
+        for (const p of pairs) {
+          const c = p.c, r = p.r;
+          s00 += 1; s01 += c; s02 += r;
+          s11 += c * c; s12 += c * r; s22 += r * r;
+          bx0 += p.x; bx1 += p.x * c; bx2 += p.x * r;
+          by0 += p.y; by1 += p.y * c; by2 += p.y * r;
         }
-
-        // Jika hanya 3 kuadran kuat ditemukan, infer sudut ke-4 dengan geometri jajargenjang
-        const quads = [qTL[0], qTR[0], qBR[0], qBL[0]];
-        const present = quads.filter(Boolean).length;
-        if (present === 3) {
-          let [tl, tr, br, bl] = quads;
-          if (!tl) tl = { x: tr.x + bl.x - br.x, y: tr.y + bl.y - br.y };
-          if (!tr) tr = { x: tl.x + br.x - bl.x, y: tl.y + br.y - bl.y };
-          if (!br) br = { x: tr.x + bl.x - tl.x, y: tr.y + bl.y - tl.y };
-          if (!bl) bl = { x: tl.x + br.x - tr.x, y: tl.y + br.y - tr.y };
-          return {
-            corners: [tl, tr, br, bl].map(p => ({
-              x: Math.max(0.02, Math.min(0.98, p.x / origCanvas.width)),
-              y: Math.max(0.02, Math.min(0.98, p.y / origCanvas.height))
-            })),
-            markersFound: 3
-          };
-        }
-
-        // Fallback aman: persegi inset standar (user bisa geser 4 pin sudut kapan saja)
-        return {
-          corners: [
-            { x: 0.10, y: 0.08 }, { x: 0.90, y: 0.08 },
-            { x: 0.90, y: 0.92 }, { x: 0.10, y: 0.92 }
-          ],
-          markersFound: 0
+        const solve3 = (b0, b1, b2) => {
+          const M = [[s00, s01, s02, b0], [s01, s11, s12, b1], [s02, s12, s22, b2]];
+          for (let i = 0; i < 3; i++) {
+            let maxR = i;
+            for (let r = i + 1; r < 3; r++) if (Math.abs(M[r][i]) > Math.abs(M[maxR][i])) maxR = r;
+            [M[i], M[maxR]] = [M[maxR], M[i]];
+            const piv = M[i][i];
+            if (Math.abs(piv) < 1e-8) return null;
+            for (let j = i; j < 4; j++) M[i][j] /= piv;
+            for (let r = 0; r < 3; r++) {
+              if (r === i) continue;
+              const f = M[r][i];
+              for (let j = i; j < 4; j++) M[r][j] -= f * M[i][j];
+            }
+          }
+          return [M[0][3], M[1][3], M[2][3]];
         };
+        const ax = solve3(bx0, bx1, bx2);
+        const ay = solve3(by0, by1, by2);
+        return (ax && ay) ? { ax, ay } : null;
       }
 
-      // Warp Exact 3x3 Projective Homography ke Kanvas Kanonik (960 x 1392)
-      function warpSheetToCanonical(origCanvas, normCorners) {
-        const srcPts = normCorners.map(p => ({ x: p.x * origCanvas.width, y: p.y * origCanvas.height }));
-        const dstPts = [{ x: MX, y: MY }, { x: MX + MW, y: MY }, { x: MX + MW, y: MY + MH }, { x: MX, y: MY + MH }];
-        // Inverse Homography: dst -> src
-        const Hinv = solveHomography(dstPts, srcPts);
-
-        const sctx = origCanvas.getContext('2d');
-        const sw = origCanvas.width, sh = origCanvas.height;
-        const sData = sctx.getImageData(0, 0, sw, sh).data;
-
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = CW; outCanvas.height = CH;
-        const octx = outCanvas.getContext('2d');
-        const oImg = octx.createImageData(CW, CH);
-        const oData = oImg.data;
-
-        for (let y = 0; y < CH; y++) {
-          for (let x = 0; x < CW; x++) {
-            const denom = Hinv[6] * x + Hinv[7] * y + Hinv[8];
-            const sx = (Hinv[0] * x + Hinv[1] * y + Hinv[2]) / denom;
-            const sy = (Hinv[3] * x + Hinv[4] * y + Hinv[5]) / denom;
-            const ix = sx | 0, iy = sy | 0;
-            const oi = (y * CW + x) * 4;
-            if (ix >= 0 && ix < sw - 1 && iy >= 0 && iy < sh - 1) {
-              const fx = sx - ix, fy = sy - iy;
-              const i00 = (iy * sw + ix) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4;
-              const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
-              oData[oi] = (sData[i00] * w00 + sData[i10] * w10 + sData[i01] * w01 + sData[i11] * w11) | 0;
-              oData[oi + 1] = (sData[i00 + 1] * w00 + sData[i10 + 1] * w10 + sData[i01 + 1] * w01 + sData[i11 + 1] * w11) | 0;
-              oData[oi + 2] = (sData[i00 + 2] * w00 + sData[i10 + 2] * w10 + sData[i01 + 2] * w01 + sData[i11 + 2] * w11) | 0;
-              oData[oi + 3] = 255;
-            } else {
-              oData[oi] = 240; oData[oi + 1] = 240; oData[oi + 2] = 240; oData[oi + 3] = 255;
-            }
+      // 1D smoothed histogram peak finder
+      function find1DPeaks(values, minVal, maxVal, minSep, minCount) {
+        const len = Math.max(1, Math.ceil(maxVal - minVal) + 4);
+        const hist = new Float32Array(len);
+        values.forEach(v => {
+          const idx = Math.round(v - minVal);
+          for (let d = -2; d <= 2; d++) {
+            const k = idx + d;
+            if (k >= 0 && k < len) hist[k] += (3 - Math.abs(d)) / 3;
+          }
+        });
+        const peaks = [];
+        for (let i = 2; i < len - 2; i++) {
+          if (hist[i] >= minCount && hist[i] >= hist[i - 1] && hist[i] >= hist[i + 1] && hist[i] >= hist[i - 2] && hist[i] >= hist[i + 2]) {
+            peaks.push({ pos: minVal + i, val: hist[i] });
           }
         }
-        octx.putImageData(oImg, 0, 0);
-        return outCanvas;
+        // Non-maximum suppression
+        peaks.sort((a, b) => b.val - a.val);
+        const kept = [];
+        for (const p of peaks) {
+          if (!kept.some(k => Math.abs(k.pos - p.pos) < minSep)) kept.push(p);
+        }
+        kept.sort((a, b) => a.pos - b.pos);
+        return kept.map(k => k.pos);
       }
 
-      // Interior-only differential darkness (r = 0.55 * bubbleRadius vs local white paper annulus)
-      function sampleBubbleDarkness(gray, integ, W, H, cx, cy, bubbleR) {
-        const innerR = Math.max(2.5, bubbleR * 0.55);
-        const bgR = Math.max(12, Math.round(bubbleR * 2.2));
-        const localBg = rectMean(integ, W, H, cx - bgR, cy - bgR, cx + bgR, cy + bgR);
-        const x0 = Math.max(0, Math.floor(cx - innerR)), x1 = Math.min(W - 1, Math.ceil(cx + innerR));
-        const y0 = Math.max(0, Math.floor(cy - innerR)), y1 = Math.min(H - 1, Math.ceil(cy + innerR));
-        let sumDrop = 0, cnt = 0, darkCnt = 0;
-        const r2 = innerR * innerR;
+      // Bilinear interpolation inside a 4-corner quad [TL, TR, BR, BL]
+      function evalQuad(quad, u, v) {
+        const tx = quad[0].x + (quad[1].x - quad[0].x) * u;
+        const ty = quad[0].y + (quad[1].y - quad[0].y) * u;
+        const bx = quad[3].x + (quad[2].x - quad[3].x) * u;
+        const by = quad[3].y + (quad[2].y - quad[3].y) * u;
+        return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
+      }
+
+      // Auto-Lock Zona PG (25 rows x 4 blocks) & Zona ID (10 rows x 10 cols)
+      function autoLockBubbleLattice(bubbles, D, W, H, numOpts) {
+        // 1. Cluster bubbles into horizontal rows
+        const sortedY = [...bubbles].sort((a, b) => a.cy - b.cy);
+        const rows = [];
+        for (const b of sortedY) {
+          const last = rows[rows.length - 1];
+          if (last && Math.abs(b.cy - last.y) <= 0.42 * D) {
+            last.items.push(b);
+            last.y = last.items.reduce((s, x) => s + x.cy, 0) / last.items.length;
+          } else rows.push({ y: b.cy, items: [b] });
+        }
+
+        // 2. Lock Zona PG (lower half dense rows)
+        const pgRows = rows.filter(r => r.y > H * 0.30 && r.items.length >= 6);
+        const yDiffs = [];
+        for (let i = 1; i < pgRows.length; i++) {
+          const dy = pgRows[i].y - pgRows[i - 1].y;
+          if (dy >= 1.05 * D && dy <= 2.15 * D) yDiffs.push(dy);
+        }
+        let dy_pg = yDiffs.length ? median(yDiffs) : D * 1.48;
+
+        // Fit optimal 25-row progression y_pg(r) = y0 + r * dy_pg
+        let bestY0 = H * 0.42, bestSupport = -1;
+        const candidateY0s = [];
+        pgRows.forEach(r => {
+          for (let offset = 0; offset < 6; offset++) candidateY0s.push(r.y - offset * dy_pg);
+        });
+        for (const y0 of candidateY0s) {
+          if (y0 < H * 0.25 || y0 + 24 * dy_pg > H * 0.99) continue;
+          let sup = 0;
+          for (let r = 0; r < 25; r++) {
+            const ry = y0 + r * dy_pg;
+            const match = pgRows.find(pr => Math.abs(pr.y - ry) <= 0.40 * D);
+            if (match) sup += match.items.length;
+          }
+          if (sup > bestSupport) { bestSupport = sup; bestY0 = y0; }
+        }
+
+        // Refine (y0_pg, dy_pg) via linear regression on matched rows
+        let regPairs = [];
+        for (let r = 0; r < 25; r++) {
+          const ry = bestY0 + r * dy_pg;
+          const match = pgRows.find(pr => Math.abs(pr.y - ry) <= 0.42 * D);
+          if (match) regPairs.push({ r, y: match.y });
+        }
+        let y0_pg = bestY0;
+        if (regPairs.length >= 6) {
+          const mr = regPairs.reduce((a, b) => a + b.r, 0) / regPairs.length;
+          const my = regPairs.reduce((a, b) => a + b.y, 0) / regPairs.length;
+          let num = 0, den = 0;
+          regPairs.forEach(p => { num += (p.r - mr) * (p.y - my); den += (p.r - mr) ** 2; });
+          if (den > 1) { dy_pg = num / den; y0_pg = my - dy_pg * mr; }
+        }
+
+        // Collect bubbles inside PG vertical band
+        const pgBubbles = bubbles.filter(b => b.cy >= y0_pg - 0.65 * dy_pg && b.cy <= y0_pg + 24.65 * dy_pg);
+        const colPeaks = find1DPeaks(pgBubbles.map(b => b.cx), 0, W, D * 0.95, 4);
+
+        // Group column peaks into 4 blocks of numOpts columns
+        const optDiffs = [];
+        for (let i = 1; i < colPeaks.length; i++) {
+          const dx = colPeaks[i] - colPeaks[i - 1];
+          if (dx >= 1.05 * D && dx <= 2.0 * D) optDiffs.push(dx);
+        }
+        const dx_opt = optDiffs.length ? median(optDiffs) : dy_pg * 0.98;
+
+        const rawGroups = [];
+        for (const x of colPeaks) {
+          const g = rawGroups[rawGroups.length - 1];
+          if (g && (x - g[g.length - 1]) <= 2.15 * dx_opt && g.length < numOpts) g.push(x);
+          else rawGroups.push([x]);
+        }
+        const validBlocks = rawGroups.filter(g => g.length >= Math.max(2, numOpts - 1));
+        const blkStarts = validBlocks.map(g => g[0]);
+        const blkDiffs = [];
+        for (let i = 1; i < blkStarts.length; i++) {
+          const d = blkStarts[i] - blkStarts[i - 1];
+          if (d >= 4.2 * dx_opt && d <= 7.8 * dx_opt) blkDiffs.push(d);
+        }
+        const dx_block = blkDiffs.length ? median(blkDiffs) : dx_opt * (numOpts + 1.85);
+
+        // Reconstruct 4 block start X positions
+        let blockX0 = [];
+        if (blkStarts.length >= 4) blockX0 = blkStarts.slice(0, 4);
+        else if (blkStarts.length >= 1) {
+          const firstX = blkStarts[0];
+          for (let b = 0; b < 4; b++) blockX0.push(firstX + b * dx_block);
+        } else {
+          const marginX = W * 0.14;
+          const span = (W * 0.78) / 4;
+          for (let b = 0; b < 4; b++) blockX0.push(marginX + b * span);
+        }
+
+        // Per-Block 2D Affine Least-Squares Fit -> store normalized 4-corner quad per block
+        const blockQuads = {};
+        let totalMatched = 0;
+        for (let b = 0; b < 4; b++) {
+          const x0 = blockX0[b];
+          const pairs = [];
+          for (let r = 0; r < 25; r++) {
+            const ry = y0_pg + r * dy_pg;
+            for (let c = 0; c < numOpts; c++) {
+              const cx = x0 + c * dx_opt;
+              let best = null, bd = 0.45 * D;
+              for (const pb of pgBubbles) {
+                const dist = Math.hypot(pb.cx - cx, pb.cy - ry);
+                if (dist < bd) { bd = dist; best = pb; }
+              }
+              if (best) pairs.push({ c, r, x: best.cx, y: best.cy });
+            }
+          }
+          totalMatched += pairs.length;
+          const aff = solveAffine2D(pairs);
+          const evalPt = (c, r) => aff
+            ? { x: aff.ax[0] + aff.ax[1] * c + aff.ax[2] * r, y: aff.ay[0] + aff.ay[1] * c + aff.ay[2] * r }
+            : { x: x0 + c * dx_opt, y: y0_pg + r * dy_pg };
+          const tl = evalPt(0, 0), tr = evalPt(numOpts - 1, 0), br = evalPt(numOpts - 1, 24), bl = evalPt(0, 24);
+          blockQuads[`blk${b}`] = [
+            { x: tl.x / W, y: tl.y / H }, { x: tr.x / W, y: tr.y / H },
+            { x: br.x / W, y: br.y / H }, { x: bl.x / W, y: bl.y / H }
+          ];
+        }
+
+        // 3. Lock Zona ID (Upper-Left 10x10 Grid — strictly ABOVE y0_pg - 1.25*dy_pg and LEFT 62% of PG span)
+        const pgLeftX = blockX0[0] - dx_opt;
+        const pgRightX = blockX0[3] + (numOpts - 1) * dx_opt;
+        const idMaxX = pgLeftX + (pgRightX - pgLeftX) * 0.62;
+        const idMaxY = y0_pg - 1.25 * dy_pg;
+        const idBubbles = bubbles.filter(b => b.cy < idMaxY && b.cy > H * 0.05 && b.cx < idMaxX);
+
+        // Cluster ID bubbles into rows (bottom-anchored from digit 9 upward)
+        const idSortedY = [...idBubbles].sort((a, b) => a.cy - b.cy);
+        const idRows = [];
+        for (const b of idSortedY) {
+          const last = idRows[idRows.length - 1];
+          if (last && Math.abs(b.cy - last.y) <= 0.42 * D) {
+            last.items.push(b);
+            last.y = last.items.reduce((s, x) => s + x.cy, 0) / last.items.length;
+          } else idRows.push({ y: b.cy, items: [b] });
+        }
+        const denseIdRows = idRows.filter(r => r.items.length >= 4);
+        const idYDiffs = [];
+        for (let i = 1; i < denseIdRows.length; i++) {
+          const dy = denseIdRows[i].y - denseIdRows[i - 1].y;
+          if (dy >= 1.0 * D && dy <= 2.0 * D) idYDiffs.push(dy);
+        }
+        const dy_id = idYDiffs.length ? median(idYDiffs) : dy_pg * 0.96;
+        const yBottomId = denseIdRows.length ? denseIdRows[denseIdRows.length - 1].y : (y0_pg - 2.4 * dy_pg);
+        const y0_id = yBottomId - 9 * dy_id;
+
+        const idColPeaks = find1DPeaks(idBubbles.filter(b => b.cy >= y0_id - 0.5 * dy_id && b.cy <= yBottomId + 0.5 * dy_id).map(b => b.cx), 0, idMaxX, D * 0.95, 3);
+        const idXDiffs = [];
+        for (let i = 1; i < idColPeaks.length; i++) {
+          const dx = idColPeaks[i] - idColPeaks[i - 1];
+          if (dx >= 1.0 * D && dx <= 2.0 * D) idXDiffs.push(dx);
+        }
+        const dx_id = idXDiffs.length ? median(idXDiffs) : dx_opt;
+        const x0_id = idColPeaks.length ? idColPeaks[0] : Math.max(W * 0.08, blockX0[0] - 0.5 * dx_opt);
+
+        const idPairs = [];
+        for (let r = 0; r < 10; r++) {
+          const ry = y0_id + r * dy_id;
+          for (let c = 0; c < 10; c++) {
+            const cx = x0_id + c * dx_id;
+            let best = null, bd = 0.45 * D;
+            for (const ib of idBubbles) {
+              const dist = Math.hypot(ib.cx - cx, ib.cy - ry);
+              if (dist < bd) { bd = dist; best = ib; }
+            }
+            if (best) idPairs.push({ c, r, x: best.cx, y: best.cy });
+          }
+        }
+        totalMatched += idPairs.length;
+        const idAff = solveAffine2D(idPairs);
+        const evalId = (c, r) => idAff
+          ? { x: idAff.ax[0] + idAff.ax[1] * c + idAff.ax[2] * r, y: idAff.ay[0] + idAff.ay[1] * c + idAff.ay[2] * r }
+          : { x: x0_id + c * dx_id, y: y0_id + r * dy_id };
+        const itl = evalId(0, 0), itr = evalId(9, 0), ibr = evalId(9, 9), ibl = evalId(0, 9);
+        const idQuad = [
+          { x: itl.x / W, y: itl.y / H }, { x: itr.x / W, y: itr.y / H },
+          { x: ibr.x / W, y: ibr.y / H }, { x: ibl.x / W, y: ibl.y / H }
+        ];
+
+        return { blockQuads, idQuad, matchedCount: totalMatched };
+      }
+
+      // Shadow-Proof Bubble Fill Scoring (85th percentile local paper white annulus + interior core)
+      function scoreBubbleShadowProof(gray, W, H, cx, cy, R) {
+        const rIn = Math.max(2.5, 0.60 * R);
+        const rOut1 = 1.15 * R, rOut2 = 1.65 * R;
+        const x0 = Math.max(0, Math.floor(cx - rOut2)), x1 = Math.min(W - 1, Math.ceil(cx + rOut2));
+        const y0 = Math.max(0, Math.floor(cy - rOut2)), y1 = Math.min(H - 1, Math.ceil(cy + rOut2));
+        const rIn2 = rIn * rIn, rOut1_2 = rOut1 * rOut1, rOut2_2 = rOut2 * rOut2;
+
+        const ann = [];
+        const core = [];
         for (let y = y0; y <= y1; y++) {
           const dy = y - cy;
+          const rowOff = y * W;
           for (let x = x0; x <= x1; x++) {
             const dx = x - cx;
-            if (dx * dx + dy * dy <= r2) {
-              const drop = Math.max(0, localBg - gray[y * W + x]);
-              sumDrop += drop;
-              if (drop > 24) darkCnt++;
-              cnt++;
-            }
+            const d2 = dx * dx + dy * dy;
+            if (d2 <= rIn2) core.push(gray[rowOff + x]);
+            else if (d2 >= rOut1_2 && d2 <= rOut2_2) ann.push(gray[rowOff + x]);
           }
         }
-        return cnt ? (sumDrop / cnt) * 0.72 + (darkCnt / cnt) * 34 : 0;
+        if (!core.length) return 0;
+        let W_local = 220;
+        if (ann.length >= 6) {
+          ann.sort((a, b) => a - b);
+          W_local = ann[Math.min(ann.length - 1, Math.floor(ann.length * 0.85))];
+        }
+        let sumCore = 0, darkCnt = 0;
+        const darkThresh = W_local * 0.72;
+        for (let i = 0; i < core.length; i++) {
+          sumCore += core[i];
+          if (core[i] < darkThresh) darkCnt++;
+        }
+        const meanCore = sumCore / core.length;
+        const darkRatio = darkCnt / core.length;
+        const raw = ((W_local - meanCore) / Math.max(40, W_local)) * 68 + darkRatio * 32;
+        return Math.max(0, Math.min(100, raw));
       }
 
-      // Micro-alignment grid refinement (±2.2% u/v) agar mengunci pusat bulatan asli
-      function microAlignBlockQuad(gray, W, H, quadUv, cols, rows, maxShiftPx) {
-        const unit = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
-        const pxQ = quadUv.map(p => uvToCanvas(p.x, p.y));
-        const Hblk = solveHomography(unit, pxQ);
-        const samplePts = [];
-        const rStep = Math.max(1, Math.floor(rows / 6));
-        for (let r = 0; r < rows; r += rStep) {
-          const v = rows > 1 ? r / (rows - 1) : 0;
-          for (let c = 0; c < cols; c++) {
-            const u = cols > 1 ? c / (cols - 1) : 0;
-            samplePts.push(applyH(Hblk, u, v));
-          }
-        }
-        let bestDx = 0, bestDy = 0, bestScore = -1e9;
-        const step = Math.max(2, Math.round(maxShiftPx / 4));
-        for (let dy = -maxShiftPx; dy <= maxShiftPx; dy += step) {
-          for (let dx = -maxShiftPx; dx <= maxShiftPx; dx += step) {
-            let sc = 0;
-            for (let i = 0; i < samplePts.length; i++) {
-              const x = Math.round(samplePts[i].x + dx), y = Math.round(samplePts[i].y + dy);
-              if (x < 10 || x >= W - 10 || y < 10 || y >= H - 10) continue;
-              // Tepi ring bulatan cetak lebih gelap daripada pusat/latar
-              const ring = (gray[y * W + (x - 7)] + gray[y * W + (x + 7)] + gray[(y - 7) * W + x] + gray[(y + 7) * W + x]) * 0.25;
-              const outer = (gray[y * W + (x - 12)] + gray[y * W + (x + 12)]) * 0.5;
-              sc += (outer - ring);
-            }
-            if (sc > bestScore) { bestScore = sc; bestDx = dx; bestDy = dy; }
-          }
-        }
-        return pxQ.map(p => ({ x: p.x + bestDx, y: p.y + bestDy }));
-      }
-
-      // Membaca ZONA ID (atas) & ZONA PG (bawah) pada kanvas kanonik
-      function readWarpedSheet(sheet) {
-        if (!sheet || !sheet.warpedMetrics) return;
-        const { gray, integ, W, H } = sheet.warpedMetrics;
-        const unit = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+      // Evaluate Sheet from its locked/calibrated Quads (with optional micro-snap to detected bubbles)
+      function readLatticeSheet(sheet, useMicroSnap = true) {
+        if (!sheet || !sheet.metrics || !sheet.blockQuads) return;
+        const { gray, W, H } = sheet.metrics;
+        const R = Math.max(5, (sheet.D || 18) / 2);
+        const sens = getSens();
         const letters = getOptionLetters();
         const numOpts = letters.length;
+        const bubbles = sheet.bubbles || [];
 
-        // 1. ZONA ID PESERTA (10 kolom x 10 baris digit 0..9, strictly v in [0.10..0.32])
+        const snapPt = (px, py) => {
+          if (!useMicroSnap || !bubbles.length) return { x: px, y: py };
+          let best = null, bd = 0.35 * (sheet.D || 18);
+          for (const b of bubbles) {
+            const d = Math.hypot(b.cx - px, b.cy - py);
+            if (d < bd) { bd = d; best = b; }
+          }
+          return best ? { x: best.cx, y: best.cy } : { x: px, y: py };
+        };
+
+        // 1. ZONA ID (10 cols x 10 rows)
         let scannedId = '';
         const idCols = [];
-        if (!sheet.isKey) {
-          const idPxQuad = microAlignBlockQuad(gray, W, H, sheet.layout.id, 10, 10, 12);
-          const Hid = solveHomography(unit, idPxQuad);
-          const colStep = Math.hypot(idPxQuad[1].x - idPxQuad[0].x, idPxQuad[1].y - idPxQuad[0].y) / 9;
-          const rowStep = Math.hypot(idPxQuad[3].x - idPxQuad[0].x, idPxQuad[3].y - idPxQuad[0].y) / 9;
-          const bubbleR = Math.max(6, Math.min(colStep, rowStep) * 0.38);
-
-          for (let col = 0; col < 10; col++) {
-            const u = col / 9;
+        if (!sheet.isKey && sheet.idQuad) {
+          const pxQ = sheet.idQuad.map(p => ({ x: p.x * W, y: p.y * H }));
+          for (let c = 0; c < 10; c++) {
             const scores = [], pts = [];
-            for (let dgt = 0; dgt <= 9; dgt++) {
-              const pt = applyH(Hid, u, dgt / 9);
+            for (let r = 0; r < 10; r++) {
+              const p0 = evalQuad(pxQ, c / 9, r / 9);
+              const pt = snapPt(p0.x, p0.y);
               pts.push(pt);
-              scores.push(sampleBubbleDarkness(gray, integ, W, H, pt.x, pt.y, bubbleR));
+              scores.push(scoreBubbleShadowProof(gray, W, H, pt.x, pt.y, R));
             }
             const sorted = [...scores].sort((a, b) => a - b);
-            const base = sorted.slice(0, 6).reduce((a, b) => a + b, 0) / 6;
-            let bestDigit = -1, bestD = 0;
-            scores.forEach((sc, dIdx) => { const d = sc - base; if (d > bestD) { bestD = d; bestDigit = dIdx; } });
-            const filled = bestD >= Math.max(10, state.minDelta * 0.85);
+            const base = median(sorted.slice(0, 7));
+            let bestDigit = -1, bestDelta = 0, bestScore = 0;
+            scores.forEach((sc, dIdx) => {
+              const d = sc - base;
+              if (d > bestDelta) { bestDelta = d; bestDigit = dIdx; bestScore = sc; }
+            });
+            const filled = bestDelta >= Math.max(10, sens.minDelta * 0.85) && bestScore >= 19;
             if (filled) scannedId += String(bestDigit);
-            idCols.push({ col, filled, digit: filled ? bestDigit : -1, pt: filled ? pts[bestDigit] : null, topPt: pts[0], bubbleR });
+            idCols.push({ col: c, filled, digit: filled ? bestDigit : -1, pt: filled ? pts[bestDigit] : null, topPt: pts[0] });
           }
         }
 
-        // 2. ZONA PG (4 blok independen 25 baris, strictly v in [0.36..0.96], hanya sampai numQuestions)
+        // 2. ZONA PG (4 blocks x 25 rows x numOpts)
         const questions = [];
         const activeDefs = getActiveBlockDefs();
         activeDefs.forEach(blk => {
-          const blkPxQuad = microAlignBlockQuad(gray, W, H, sheet.layout[blk.id], numOpts, 25, 10);
-          const Hblk = solveHomography(unit, blkPxQuad);
-          const optStep = Math.hypot(blkPxQuad[1].x - blkPxQuad[0].x, blkPxQuad[1].y - blkPxQuad[0].y) / Math.max(1, numOpts - 1);
-          const rowStep = Math.hypot(blkPxQuad[3].x - blkPxQuad[0].x, blkPxQuad[3].y - blkPxQuad[0].y) / 24;
-          const bubbleR = Math.max(6.5, Math.min(optStep, rowStep) * 0.38);
-
+          const qNorm = sheet.blockQuads[blk.id];
+          if (!qNorm) return;
+          const pxQ = qNorm.map(p => ({ x: p.x * W, y: p.y * H }));
           for (let r = 0; r < 25; r++) {
             const qNum = blk.startQ + r;
             if (qNum > state.numQuestions) break;
-            const v = r / 24;
             const scores = [], pts = [];
-            for (let o = 0; o < numOpts; o++) {
-              const u = numOpts > 1 ? o / (numOpts - 1) : 0;
-              const pt = applyH(Hblk, u, v);
+            for (let c = 0; c < numOpts; c++) {
+              const p0 = evalQuad(pxQ, numOpts > 1 ? c / (numOpts - 1) : 0, r / 24);
+              const pt = snapPt(p0.x, p0.y);
               pts.push(pt);
-              scores.push(sampleBubbleDarkness(gray, integ, W, H, pt.x, pt.y, bubbleR));
+              scores.push(scoreBubbleShadowProof(gray, W, H, pt.x, pt.y, R));
             }
             const sorted = [...scores].sort((a, b) => a - b);
-            const baseline = (sorted[0] + sorted[1]) / 2;
-            const deltas = scores.map(s => Math.max(0, s - baseline));
-            const maxDelta = Math.max(...deltas);
+            const base = sorted[1] ?? sorted[0] ?? 0;
+            const deltas = scores.map(s => Math.max(0, s - base));
+            const topScore = Math.max(...scores);
             const marked = [];
-            deltas.forEach((d, idx) => {
-              if (d >= state.minDelta && d >= maxDelta * 0.62) marked.push(letters[idx]);
+            scores.forEach((sc, idx) => {
+              if (deltas[idx] >= sens.minDelta && sc >= sens.minAbs) marked.push({ ltr: letters[idx], sc, d: deltas[idx] });
             });
-            const answer = marked.length === 1 ? marked[0] : (marked.length > 1 ? 'GANDA' : '');
-            questions.push({ qNum, blockId: blk.id, answer, scores, deltas, pts, bubbleR });
+            marked.sort((a, b) => b.sc - a.sc);
+            let answer = '';
+            if (marked.length === 1) answer = marked[0].ltr;
+            else if (marked.length > 1) {
+              // Only flag GANDA if 2nd highest is strong (ignore faint eraser smudges)
+              if (marked[1].sc >= 0.65 * topScore && marked[1].d >= sens.minDelta * 0.85) answer = 'GANDA';
+              else answer = marked[0].ltr;
+            }
+            questions.push({ qNum, blockId: blk.id, answer, scores, deltas, pts });
           }
         });
 
@@ -1725,8 +1706,9 @@
         if (!sheet.isKey && !sheet.manualAssigned) sheet.id = scannedId;
       }
 
-      function buildSheetV12(fileName, img, isKey = false, rotation = 0) {
-        const maxDim = 1500;
+      // Build complete Sheet with Direct Bubble-Lattice Auto-Lock
+      function buildSheetV13(fileName, img, isKey = false, rotation = 0) {
+        const maxDim = 1050;
         const rot = ((rotation % 360) + 360) % 360;
         const swap = rot === 90 || rot === 270;
         const rawW = swap ? img.naturalHeight : img.naturalWidth;
@@ -1734,136 +1716,124 @@
         const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
         const W = Math.round(rawW * scale), H = Math.round(rawH * scale);
 
-        const origCanvas = document.createElement('canvas');
-        origCanvas.width = W; origCanvas.height = H;
-        const octx = origCanvas.getContext('2d');
-        octx.save();
-        octx.translate(W / 2, H / 2);
-        octx.rotate((rot * Math.PI) / 180);
-        octx.drawImage(img, -img.naturalWidth * scale / 2, -img.naturalHeight * scale / 2, img.naturalWidth * scale, img.naturalHeight * scale);
-        octx.restore();
+        const c1 = document.createElement('canvas'); c1.width = W; c1.height = H;
+        const ctx1 = c1.getContext('2d');
+        ctx1.save();
+        ctx1.translate(W / 2, H / 2);
+        ctx1.rotate((rot * Math.PI) / 180);
+        ctx1.drawImage(img, -img.naturalWidth * scale / 2, -img.naturalHeight * scale / 2, img.naturalWidth * scale, img.naturalHeight * scale);
+        ctx1.restore();
 
-        const det = detectFourCornerMarkers(origCanvas);
-        const warpedCanvas = warpSheetToCanonical(origCanvas, det.corners);
-        const warpedMetrics = buildIntegralGray(warpedCanvas.getContext('2d'), CW, CH);
+        const m1 = buildIntegralGray(ctx1, W, H);
+        const det1 = detectBubbleCandidates(m1);
+        const skewRad = estimateSkewAngle(det1.bubbles, det1.D);
+
+        let workCanvas = c1, metrics = m1, bubbles = det1.bubbles, D = det1.D;
+        if (Math.abs(skewRad) > 0.004) {
+          const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+          const ctx2 = c2.getContext('2d');
+          ctx2.fillStyle = '#ffffff'; ctx2.fillRect(0, 0, W, H);
+          ctx2.save();
+          ctx2.translate(W / 2, H / 2);
+          ctx2.rotate(-skewRad);
+          ctx2.drawImage(c1, -W / 2, -H / 2);
+          ctx2.restore();
+          workCanvas = c2;
+          metrics = buildIntegralGray(ctx2, W, H);
+          const cosA = Math.cos(-skewRad), sinA = Math.sin(-skewRad);
+          bubbles = det1.bubbles.map(b => {
+            const dx = b.cx - W / 2, dy = b.cy - H / 2;
+            return { ...b, cx: W / 2 + dx * cosA - dy * sinA, cy: H / 2 + dx * sinA + dy * cosA };
+          });
+        }
+
+        const lock = autoLockBubbleLattice(bubbles, D, W, H, state.numOptions);
+        const lockQuality = lock.matchedCount >= 180 ? 'high' : (lock.matchedCount >= 70 ? 'medium' : 'partial');
 
         const sheet = {
           fileName, img, isKey, rotation: rot,
-          origCanvas, warpedCanvas, warpedMetrics,
-          corners: det.corners, markersFound: det.markersFound,
-          layout: cloneLayout(state.globalLayout),
+          workCanvas, metrics, bubbles, D,
+          blockQuads: lock.blockQuads, idQuad: lock.idQuad,
+          matchedCount: lock.matchedCount, lockQuality,
           scan: null, id: '', name: 'BELUM COCOK', identityStatus: 'UNVERIFIED',
           manualAssigned: false, correct: 0, wrong: 0, score: 0
         };
-        readWarpedSheet(sheet);
+        readLatticeSheet(sheet, true);
         return sheet;
       }
 
-      function reWarpAndRead(sheet) {
-        if (!sheet || !sheet.origCanvas || !sheet.corners) return;
-        sheet.warpedCanvas = warpSheetToCanonical(sheet.origCanvas, sheet.corners);
-        sheet.warpedMetrics = buildIntegralGray(sheet.warpedCanvas.getContext('2d'), CW, CH);
-        readWarpedSheet(sheet);
-      }
-
-      // Crisp Overlay Drawer pada Kanvas Warped
-      function drawWarpedOverlay(ctx, sheet, activeBlockId = null) {
-        ctx.drawImage(sheet.warpedCanvas, 0, 0);
+      // Crisp Overlay Drawer on Deskewed Working Canvas
+      function drawLatticeOverlay(ctx, sheet, activeBlockId = null) {
+        const W = sheet.workCanvas.width, H = sheet.workCanvas.height;
+        ctx.drawImage(sheet.workCanvas, 0, 0);
         const letters = getOptionLetters();
+        const rDraw = Math.max(6, Math.min(11, (sheet.D || 18) * 0.52));
 
-        // 1. ZONA ID Frame (Cyan dashed)
-        if (!sheet.isKey) {
-          const idQ = sheet.layout.id.map(p => uvToCanvas(p.x, p.y));
+        // 1. Zona ID Frame + Large Digit Labels
+        if (!sheet.isKey && sheet.idQuad) {
+          const iq = sheet.idQuad.map(p => ({ x: p.x * W, y: p.y * H }));
           ctx.save();
-          ctx.setLineDash([6, 4]); ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2;
-          ctx.strokeRect(idQ[0].x - 14, idQ[0].y - 26, (idQ[1].x - idQ[0].x) + 28, (idQ[2].y - idQ[0].y) + 40);
+          ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(iq[0].x - 10, iq[0].y - 24); ctx.lineTo(iq[1].x + 10, iq[1].y - 24);
+          ctx.lineTo(iq[2].x + 10, iq[2].y + 10); ctx.lineTo(iq[3].x - 10, iq[3].y + 10); ctx.closePath(); ctx.stroke();
           ctx.restore();
-          ctx.fillStyle = '#0891b2'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillText(`ZONA ID: ${sheet.scan.scannedId || '-'}`, idQ[0].x - 10, idQ[0].y - 32);
+          ctx.fillStyle = '#0369a1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(`ZONA ID: ${sheet.scan.scannedId || '-'}`, iq[0].x - 8, iq[0].y - 30);
 
           (sheet.scan.idCols || []).forEach(c => {
             if (c.filled && c.pt) {
               ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.arc(c.pt.x, c.pt.y, Math.min(10, c.bubbleR), 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#0e7490'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+              ctx.beginPath(); ctx.arc(c.pt.x, c.pt.y, rDraw, 0, Math.PI * 2); ctx.stroke();
+              ctx.fillStyle = '#0c4a6e'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
               ctx.fillText(String(c.digit), c.topPt.x, c.topPt.y - 12);
             }
           });
         }
 
-        // 2. Active PG Block Frames & Crisp Bubble Rings (~9px)
-        const defs = getActiveBlockDefs();
-        defs.forEach(blk => {
-          const bQ = sheet.layout[blk.id].map(p => uvToCanvas(p.x, p.y));
-          ctx.save();
-          ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(37,99,235,0.45)'; ctx.lineWidth = 1.5;
-          ctx.strokeRect(bQ[0].x - 14, bQ[0].y - 14, (bQ[1].x - bQ[0].x) + 28, (bQ[2].y - bQ[0].y) + 28);
-          ctx.restore();
-          ctx.fillStyle = '#1e40af'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillText(`PG ${blk.startQ}-${blk.endQ}`, bQ[0].x - 10, bQ[0].y - 18);
-        });
-
+        // 2. PG Bubbles (Green=Right, Red+KeyDot=Wrong, Amber dashed=Blank/Double)
         sheet.scan.questions.forEach((q, idx) => {
           if (!q.pts || !q.pts.length) return;
-          const rDraw = Math.min(9.5, Math.max(7, q.bubbleR || 8.5));
           const kAns = state.keyAnswers[idx] || '';
+          const kIdx = letters.indexOf(kAns);
           q.pts.forEach((pt, oIdx) => {
             const ltr = letters[oIdx];
             if (q.answer === ltr) {
               ctx.strokeStyle = sheet.isKey ? '#2563eb' : (kAns && ltr === kAns ? '#10b981' : '#ef4444');
-              ctx.lineWidth = 3;
+              ctx.lineWidth = 2.8;
               ctx.beginPath(); ctx.arc(pt.x, pt.y, rDraw, 0, Math.PI * 2); ctx.stroke();
-            } else {
-              ctx.fillStyle = 'rgba(148,163,184,0.38)';
-              ctx.beginPath(); ctx.arc(pt.x, pt.y, 2, 0, Math.PI * 2); ctx.fill();
             }
           });
+          if (!sheet.isKey && kIdx >= 0 && q.answer !== kAns && q.pts[kIdx]) {
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath(); ctx.arc(q.pts[kIdx].x, q.pts[kIdx].y, 3.5, 0, Math.PI * 2); ctx.fill();
+          }
           if (!letters.includes(q.answer)) {
-            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8;
+            ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4;
             ctx.beginPath(); ctx.arc(q.pts[0].x, q.pts[0].y, rDraw, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
           }
         });
 
-        // 3. Jika mode Kalibrasi Blok aktif, gambar 4 pin draggable
-        if (activeBlockId && sheet.layout[activeBlockId]) {
-          const pxQ = sheet.layout[activeBlockId].map(p => uvToCanvas(p.x, p.y));
-          ctx.strokeStyle = activeBlockId === 'id' ? '#0891b2' : '#2563eb';
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(pxQ[0].x, pxQ[0].y);
-          for (let i = 1; i < 4; i++) ctx.lineTo(pxQ[i].x, pxQ[i].y);
-          ctx.closePath(); ctx.stroke();
-          const lbls = ['TL', 'TR', 'BR', 'BL'];
-          pxQ.forEach((p, i) => {
-            ctx.fillStyle = activeBlockId === 'id' ? '#0891b2' : '#ef4444';
-            ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-            ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(lbls[i], p.x, p.y);
-          });
+        // 3. Manual Per-Block Calibration Pins
+        if (activeBlockId) {
+          const qNorm = activeBlockId === 'id' ? sheet.idQuad : sheet.blockQuads?.[activeBlockId];
+          if (qNorm) {
+            const pxQ = qNorm.map(p => ({ x: p.x * W, y: p.y * H }));
+            ctx.strokeStyle = activeBlockId === 'id' ? '#0891b2' : '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(pxQ[0].x, pxQ[0].y);
+            for (let i = 1; i < 4; i++) ctx.lineTo(pxQ[i].x, pxQ[i].y);
+            ctx.closePath(); ctx.stroke();
+            const lbls = ['TL', 'TR', 'BR', 'BL'];
+            pxQ.forEach((p, i) => {
+              ctx.fillStyle = activeBlockId === 'id' ? '#0891b2' : '#ef4444';
+              ctx.beginPath(); ctx.arc(p.x, p.y, 15, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+              ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(lbls[i], p.x, p.y);
+            });
+          }
         }
-      }
-
-      // Gambar Kanvas Asli dengan 4 Pin Sudut Marker (TL, TR, BR, BL)
-      function drawCornerPinsCanvas(canvas, sheet) {
-        const ctx = canvas.getContext('2d');
-        canvas.width = sheet.origCanvas.width;
-        canvas.height = sheet.origCanvas.height;
-        ctx.drawImage(sheet.origCanvas, 0, 0);
-        const pts = sheet.corners.map(p => ({ x: p.x * canvas.width, y: p.y * canvas.height }));
-        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.closePath(); ctx.stroke();
-        const lbls = ['TL', 'TR', 'BR', 'BL'];
-        const pinR = Math.max(18, Math.round(canvas.width * 0.025));
-        pts.forEach((p, i) => {
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(p.x, p.y, pinR, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(pinR * 0.72)}px sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(lbls[i], p.x, p.y);
-        });
       }
 
       function drawLoupe(loupeEl, stageCanvas, srcCanvas, clientX, clientY, imgX, imgY) {
@@ -1880,7 +1850,7 @@
       }
 
       // =========================================================================
-      // 3. MODAL VERIFIKASI MOBILE-FIRST V12 (ID DI ATAS, SELALU BISA DISIMPAN)
+      // 3. MODAL VERIFIKASI MOBILE-FIRST V13 + BANTU BACA AI
       // =========================================================================
       function enqueuePgForVerification(sheet, source = 'upload') {
         state.pgPendingQueue.push({ sheet, source });
@@ -1896,7 +1866,7 @@
         } else {
           const total = state.pgPendingQueue.length + (state.pgVerifyItem ? 1 : 0);
           $('pgVerifyQueueBadge').textContent = `Lembar 1 / ${Math.max(1, total)}`;
-          $('pgVerifyStatusBadge').textContent = '⏳ BELUM TERSIMPAN';
+          $('pgVerifyStatusBadge').textContent = '⏳ BELUM TERSIMPAN — VERIFIKASI';
           $('pgVerifyStatusBadge').className = 'badge badge-warning';
         }
       }
@@ -1920,7 +1890,7 @@
       }
 
       function initVerifyModal(sheet) {
-        state.vViewMode = sheet.warpedCanvas ? 'warped' : 'warped';
+        state.vViewMode = 'full';
         state.vActiveBlock = 'blk0';
         state.vSelectedQ = -1;
         $('vMasterSearch').value = '';
@@ -1985,31 +1955,36 @@
       function renderVerifyCanvas() {
         const c = $('pgVerifyCanvas'), ctx = c.getContext('2d');
         const sheet = state.pgVerifyItem?.sheet;
-        if (!sheet || !sheet.warpedCanvas) {
+        if (!sheet || !sheet.workCanvas) {
           c.width = 400; c.height = 140;
           ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 400, 140);
           ctx.fillStyle = '#cbd5e1'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('Mode edit data tersimpan (tanpa foto).', 200, 70);
           return;
         }
-
-        if (state.vViewMode === 'corners') {
-          drawCornerPinsCanvas(c, sheet);
-        } else if (state.vViewMode === 'zoom_id') {
-          const tmp = document.createElement('canvas'); tmp.width = CW; tmp.height = CH;
-          drawWarpedOverlay(tmp.getContext('2d'), sheet, null);
-          const sx = 20, sy = 150, sw = 540, sh = 350;
-          c.width = sw; c.height = sh;
-          ctx.drawImage(tmp, sx, sy, sw, sh, 0, 0, sw, sh);
-        } else if (state.vViewMode === 'zoom_pg') {
-          const tmp = document.createElement('canvas'); tmp.width = CW; tmp.height = CH;
-          drawWarpedOverlay(tmp.getContext('2d'), sheet, null);
-          const sx = 30, sy = 490, sw = 900, sh = 860;
-          c.width = sw; c.height = sh;
-          ctx.drawImage(tmp, sx, sy, sw, sh, 0, 0, sw, sh);
+        const W = sheet.workCanvas.width, H = sheet.workCanvas.height;
+        if (state.vViewMode === 'zoom_id' && sheet.idQuad) {
+          const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+          drawLatticeOverlay(tmp.getContext('2d'), sheet, null);
+          const xs = sheet.idQuad.map(p => p.x * W), ys = sheet.idQuad.map(p => p.y * H);
+          const sx = Math.max(0, Math.min(...xs) - 35), sy = Math.max(0, Math.min(...ys) - 48);
+          const sw = Math.min(W - sx, (Math.max(...xs) - Math.min(...xs)) + 70);
+          const sh = Math.min(H - sy, (Math.max(...ys) - Math.min(...ys)) + 75);
+          c.width = Math.max(100, Math.round(sw)); c.height = Math.max(100, Math.round(sh));
+          ctx.drawImage(tmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        } else if (state.vViewMode === 'zoom_pg' && sheet.blockQuads?.blk0) {
+          const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+          drawLatticeOverlay(tmp.getContext('2d'), sheet, null);
+          const allPts = Object.values(sheet.blockQuads).flat();
+          const xs = allPts.map(p => p.x * W), ys = allPts.map(p => p.y * H);
+          const sx = Math.max(0, Math.min(...xs) - 30), sy = Math.max(0, Math.min(...ys) - 30);
+          const sw = Math.min(W - sx, (Math.max(...xs) - Math.min(...xs)) + 60);
+          const sh = Math.min(H - sy, (Math.max(...ys) - Math.min(...ys)) + 60);
+          c.width = Math.max(100, Math.round(sw)); c.height = Math.max(100, Math.round(sh));
+          ctx.drawImage(tmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
         } else {
-          c.width = CW; c.height = CH;
-          drawWarpedOverlay(ctx, sheet, state.vViewMode === 'blocks' ? state.vActiveBlock : null);
+          c.width = W; c.height = H;
+          drawLatticeOverlay(ctx, sheet, state.vViewMode === 'blocks' ? state.vActiveBlock : null);
         }
       }
 
@@ -2018,22 +1993,57 @@
         const sheet = item.sheet;
         updateVerifyQueueBadge();
 
-        $('pgVerifyMarkerBadge').textContent = sheet.markersFound >= 3 ? `${sheet.markersFound} Marker ✓` : 'Atur 4 Sudut';
-        $('pgVerifyMarkerBadge').className = `badge ${sheet.markersFound >= 3 ? 'badge-success' : 'badge-warning'}`;
+        // Honest Lock Quality Status (NEVER fake 4 Marker)
+        const lb = $('pgVerifyLockBadge');
+        if (sheet.lockQuality === 'high') {
+          lb.textContent = `🎯 Auto-Lock: ${sheet.matchedCount} Bulatan (Presisi Tinggi)`;
+          lb.className = 'badge badge-success';
+        } else if (sheet.lockQuality === 'medium') {
+          lb.textContent = `🎯 Auto-Lock: ${sheet.matchedCount} Bulatan`;
+          lb.className = 'badge badge-info';
+        } else if (sheet.lockQuality === 'saved') {
+          lb.textContent = '💾 Data Tersimpan';
+          lb.className = 'badge badge-gray';
+        } else {
+          lb.textContent = `⚠️ Lock Parsial (${sheet.matchedCount} Bulatan — Cek Kalibrasi / AI)`;
+          lb.className = 'badge badge-warning';
+        }
 
-        // Identitas
+        // Identitas & Smart 1-Digit Levenshtein Suggestion
         const ident = getVerifyIdentity();
         const badge = $('vIdentStatusBadge');
+        const sugWrap = $('vSuggestWrap');
+        sugWrap.classList.add('hidden'); sugWrap.innerHTML = '';
+
         if (ident.dupIdx >= 0) {
           badge.className = 'badge badge-danger'; badge.textContent = '⚠️ Duplikat ID';
           $('vDupWarnBox').classList.remove('hidden');
         } else if (ident.id && ident.name) {
-          badge.className = 'badge badge-success'; badge.textContent = ident.matched ? '✅ Cocok Master' : '✅ Manual Valid';
+          badge.className = 'badge badge-success'; badge.textContent = ident.matched ? '✓ Cocok Master' : '✓ Manual Valid';
           $('vDupWarnBox').classList.add('hidden');
           $('vIdentPanel').classList.remove('highlight-err');
         } else {
           badge.className = 'badge badge-warning'; badge.textContent = '⚠️ Pilih Siswa';
           $('vDupWarnBox').classList.add('hidden');
+          const rawN = normId($('vOmrIdInput').value);
+          if (rawN.length >= 3 && state.masterStudents.length) {
+            let bestM = -1, bestD = 2;
+            state.masterStudents.forEach((m, idx) => {
+              const d = levenshtein(rawN, normId(m.id));
+              if (d <= bestD && d > 0) { bestD = d; bestM = idx; }
+            });
+            if (bestM >= 0) {
+              const sm = state.masterStudents[bestM];
+              sugWrap.classList.remove('hidden');
+              sugWrap.innerHTML = `<button class="btn btn-xs btn-primary" id="btnApplyIdSuggest">💡 Mirip: [${escHtml(sm.id)}] ${escHtml(sm.name)} — Klik untuk Pilih</button>`;
+              $('btnApplyIdSuggest').addEventListener('click', () => {
+                renderVerifyMasterDropdown(String(bestM));
+                $('vOmrIdInput').value = sm.id;
+                $('vManualNameInput').value = '';
+                renderVerifyModal();
+              });
+            }
+          }
         }
 
         // Skor & Alert Pills
@@ -2057,10 +2067,9 @@
 
         // View tabs & sub-bars
         document.querySelectorAll('.v-view-tab').forEach(b => b.classList.toggle('active', b.dataset.vmode === state.vViewMode));
-        document.querySelectorAll('.ver-sens-btn').forEach(b => b.classList.toggle('btn-primary', parseInt(b.dataset.delta, 10) === state.minDelta));
+        document.querySelectorAll('.ver-sens-btn').forEach(b => b.classList.toggle('btn-primary', b.dataset.sens === state.sensKey));
         const showBlk = state.vViewMode === 'blocks';
         $('vBlockCalibBar').classList.toggle('hidden', !showBlk);
-        $('btnVerSaveTpl').classList.toggle('hidden', !(showBlk || state.vViewMode === 'corners'));
         if (showBlk) {
           const defs = getActiveBlockDefs();
           $('vBlockPills').innerHTML = `<button class="block-pill pill-id ${state.vActiveBlock === 'id' ? 'active' : ''}" data-vb="id">🆔 Zona ID</button>` +
@@ -2092,7 +2101,7 @@
           if (letters.includes(a)) cls = (k && a === k) ? 'right' : 'wrong';
           const btn = document.createElement('button');
           btn.className = `key-chip ${cls}`;
-          if (state.vSelectedQ === i) btn.style.outline = '2.5px solid #2563eb';
+          if (state.vSelectedQ === i) btn.style.outline = '2.5px solid #0f766e';
           btn.textContent = `${i + 1}:${a === 'GANDA' ? '×' : (a || '?')}`;
           btn.addEventListener('click', () => { state.vSelectedQ = i; renderVerifyModal(); });
           frag.appendChild(btn);
@@ -2215,7 +2224,7 @@
             const comp = bytes.subarray(start, start + compSize);
             if (method === 0) return dec.decode(comp);
             if (method === 8) {
-              if (typeof DecompressionStream === 'undefined') throw new Error('Gunakan Tempel Tabel Word.');
+              if (typeof DecompressionStream === 'undefined') throw new Error('Browser tidak mendukung DecompressionStream; gunakan Tempel Tabel Word.');
               const ds = new DecompressionStream('deflate-raw');
               const w = ds.writable.getWriter(); w.write(comp); w.close();
               const chunks = [], r = ds.readable.getReader();
@@ -2277,7 +2286,6 @@
         return out;
       }
 
-      // Attendance OCR Anti-Header Filter
       const ATT_BAN = ['no peserta', 'nama peserta', 'daftar hadir', 'smp negeri', 'mata pelajaran', 'ruang', 'tanggal', 'kelas', 'tanda tangan', 'pengawas', 'nip', 'tahun pelajaran', 'penilaian sumatif'];
       const CLASS_CUT_RE = /\b(VII|VIII|IX|X|XI|XII|[7-9]|1[0-2])\s*[-]?\s*[A-K]\b/i;
       const toTitle = (s) => s.toLowerCase().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -2331,7 +2339,7 @@
           state.keyAnswers[i] = letters.includes(a) ? a : '';
         }
         saveLocalState(); renderKeyUI(); evaluateAllPg(); renderCombinedResults();
-        showToast(`Kunci PG dibaca dari ${fileName} (${sheet.markersFound} Marker).`, 'success');
+        showToast(`Kunci PG dibaca dari ${fileName} (${sheet.matchedCount} bulatan terkunci).`, 'success');
       }
 
       function renderMasterUI() {
@@ -2344,8 +2352,7 @@
             <div class="master-item">
               <div><b>${escHtml(m.id)}</b> — ${escHtml(m.name)}</div>
               <button class="btn btn-danger-soft btn-xs" data-del-master="${idx}">✕</button>
-            </div>
-          `).join('');
+            </div>`).join('');
           box.querySelectorAll('[data-del-master]').forEach(b => b.addEventListener('click', () => {
             state.masterStudents.splice(parseInt(b.dataset.delMaster, 10), 1);
             reconcileIdentities(); saveLocalState(); renderMasterUI(); renderCombinedResults();
@@ -2527,7 +2534,7 @@
         if (state.inspTarget === 'key') return state.keySheet;
         if (state.inspTarget.startsWith('student:')) return state.results[parseInt(state.inspTarget.split(':')[1], 10)] || null;
         if (state.keySheet) { state.inspTarget = 'key'; return state.keySheet; }
-        const firstWithImg = state.results.findIndex(r => r.warpedCanvas);
+        const firstWithImg = state.results.findIndex(r => r.workCanvas);
         if (firstWithImg >= 0) { state.inspTarget = `student:${firstWithImg}`; return state.results[firstWithImg]; }
         return null;
       }
@@ -2535,17 +2542,14 @@
       function renderInspector() {
         const sel = $('inspSheetSelect'), opts = [];
         if (state.keySheet) opts.push(`<option value="key">[KUNCI] ${escHtml(state.keySheet.fileName)}</option>`);
-        state.results.forEach((r, i) => { if (r.warpedCanvas) opts.push(`<option value="student:${i}">[${escHtml(r.id)}] ${escHtml(r.name)}</option>`); });
+        state.results.forEach((r, i) => { if (r.workCanvas) opts.push(`<option value="student:${i}">[${escHtml(r.id)}] ${escHtml(r.name)}</option>`); });
         sel.innerHTML = opts.length ? opts.join('') : '<option value="">Belum ada foto LJK</option>';
         if (state.inspTarget) sel.value = state.inspTarget;
 
-        $('btnInspModeCorners').classList.toggle('btn-primary', state.inspMode === 'corners');
-        $('btnInspModeBlocks').classList.toggle('btn-primary', state.inspMode === 'blocks');
-        $('inspBlockBarWrap').classList.toggle('hidden', state.inspMode !== 'blocks');
-
         const sheet = getActiveInspSheet();
         const c = $('inspectorCanvas'), ctx = c.getContext('2d');
-        if (!sheet || !sheet.warpedCanvas) {
+        if (!sheet || !sheet.workCanvas) {
+          $('inspLockBadge').textContent = '-';
           c.width = 420; c.height = 180;
           ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 420, 180);
           ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
@@ -2553,16 +2557,14 @@
           $('inspLiveStrip').innerHTML = ''; return;
         }
 
-        if (state.inspMode === 'blocks') {
-          const defs = getActiveBlockDefs();
-          $('blockPillBar').innerHTML = (!sheet.isKey ? `<button class="block-pill pill-id ${state.inspActiveBlock === 'id' ? 'active' : ''}" data-ib="id">🆔 Zona ID</button>` : '') +
-            defs.map(d => `<button class="block-pill ${state.inspActiveBlock === d.id ? 'active' : ''}" data-ib="${d.id}">${d.label}</button>`).join('');
-          $('blockPillBar').querySelectorAll('[data-ib]').forEach(b => b.addEventListener('click', () => { state.inspActiveBlock = b.dataset.ib; renderInspector(); }));
-          c.width = CW; c.height = CH;
-          drawWarpedOverlay(ctx, sheet, state.inspActiveBlock);
-        } else {
-          drawCornerPinsCanvas(c, sheet);
-        }
+        $('inspLockBadge').textContent = `🎯 ${sheet.matchedCount} Bulatan (D=${sheet.D}px)`;
+        const defs = getActiveBlockDefs();
+        $('blockPillBar').innerHTML = (!sheet.isKey ? `<button class="block-pill pill-id ${state.inspActiveBlock === 'id' ? 'active' : ''}" data-ib="id">🆔 Zona ID (0–9)</button>` : '') +
+          defs.map(d => `<button class="block-pill ${state.inspActiveBlock === d.id ? 'active' : ''}" data-ib="${d.id}">${d.label}</button>`).join('');
+        $('blockPillBar').querySelectorAll('[data-ib]').forEach(b => b.addEventListener('click', () => { state.inspActiveBlock = b.dataset.ib; renderInspector(); }));
+
+        c.width = sheet.workCanvas.width; c.height = sheet.workCanvas.height;
+        drawLatticeOverlay(ctx, sheet, state.inspActiveBlock);
 
         const strip = $('inspLiveStrip'), frag = document.createDocumentFragment(), letters = getOptionLetters();
         sheet.scan.questions.forEach((q, i) => {
@@ -2592,7 +2594,7 @@
           <div style="border:1px solid var(--border);border-radius:10px;padding:9px;margin-bottom:8px;background:var(--surface-2);">
             <div class="row-flex" style="justify-content:space-between;margin-bottom:5px;">
               <b style="font-size:12px;">Soal No. ${it.no}</b>
-              <div class="row-flex"><span style="font-size:11px;">Maks:</span><input type="number" min="1" max="100" step="0.5" value="${it.maxScore}" class="input" style="width:58px;padding:3px 6px;" data-rmax="${i}" /></div>
+              <div class="row-flex"><span style="font-size:11px;">Maks:</span><input type="number" min="1" max="100" step="0.5" value="${it.maxScore}" class="input" style="width:60px;padding:3px 6px;min-height:30px;" data-rmax="${i}" /></div>
             </div>
             <textarea rows="2" class="input" style="margin-bottom:5px;" placeholder="Kunci jawaban..." data-rkey="${i}">${escHtml(it.keyText)}</textarea>
             <textarea rows="1" class="input" placeholder="Rubrik (opsional)..." data-rrub="${i}">${escHtml(it.rubricText)}</textarea>
@@ -2642,10 +2644,11 @@
                 <div class="row-flex"><b>No. ${it.no}</b><span class="badge" style="background:${c.bg};color:${c.fg};">${it.similarityPct}%</span></div>
                 <div class="row-flex" style="gap:4px;">
                   <button class="btn btn-xs" data-eadj="${idx}" data-d="-0.5">-0.5</button>
-                  <input type="number" step="0.5" value="${it.score}" class="input" style="width:54px;padding:3px;text-align:center;font-weight:800;" data-einp="${idx}" />
+                  <input type="number" step="0.5" value="${it.score}" class="input" style="width:54px;padding:3px;min-height:30px;text-align:center;font-weight:800;" data-einp="${idx}" />
                   <span style="font-size:11px;">/${it.maxScore}</span>
                   <button class="btn btn-xs" data-eadj="${idx}" data-d="0.5">+0.5</button>
                   <button class="btn btn-success btn-xs" data-eset="${idx}" data-v="${it.maxScore}">Penuh</button>
+                  <button class="btn btn-danger-soft btn-xs" data-eset="${idx}" data-v="0">0</button>
                 </div>
               </div>
               <div class="sim-bar-track"><div class="sim-bar-fill" style="width:${it.similarityPct}%;background:${c.bar};"></div></div>
@@ -2726,12 +2729,12 @@
 
       // Tab 1 Events
       const reReadAll = () => {
-        if (state.keySheet?.warpedMetrics) readWarpedSheet(state.keySheet);
-        state.results.forEach(r => { if (r.warpedMetrics) readWarpedSheet(r); });
+        if (state.keySheet?.metrics) readLatticeSheet(state.keySheet, true);
+        state.results.forEach(r => { if (r.metrics) readLatticeSheet(r, true); });
         reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderKeyUI(); renderCombinedResults();
       };
       const setNumQ = (v) => {
-        state.numQuestions = Math.max(5, Math.min(100, parseInt(v, 10) || 40));
+        state.numQuestions = Math.max(1, Math.min(100, parseInt(v, 10) || 40));
         $('numQuestionsInput').value = state.numQuestions;
         document.querySelectorAll('.q-preset').forEach(b => b.classList.toggle('btn-primary', parseInt(b.dataset.q, 10) === state.numQuestions));
         reReadAll();
@@ -2750,18 +2753,17 @@
       $('btnUploadKey').addEventListener('click', () => $('inputUploadKey').click());
       $('btnCamLiveKey').addEventListener('click', () => openCamera('key_pg'));
       $('btnCamNativeKey').addEventListener('click', () => $('inputNativeCamKey').click());
-      const onKeyFile = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; const { img } = await loadImageFromFile(f); applyScannedPgKey(buildSheetV12(f.name, img, true, 0), f.name); };
+      const onKeyFile = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; const { img } = await loadImageFromFile(f); applyScannedPgKey(buildSheetV13(f.name, img, true, 0), f.name); };
       $('inputUploadKey').addEventListener('change', onKeyFile);
       $('inputNativeCamKey').addEventListener('change', onKeyFile);
 
-      function updateSens(v, reEval = true) {
-        state.minDelta = parseInt(v, 10) || 15; $('sensSlider').value = state.minDelta;
-        $('deltaLabel').textContent = state.minDelta <= 11 ? `Ultra Tipis (${state.minDelta})` : state.minDelta <= 18 ? `Cerdas (${state.minDelta})` : `Ketat (${state.minDelta})`;
-        document.querySelectorAll('.sens-preset').forEach(b => b.classList.toggle('btn-primary', parseInt(b.dataset.delta, 10) === state.minDelta));
+      function setSens(key, reEval = true) {
+        if (!SENS_PRESETS[key]) return;
+        state.sensKey = key;
+        document.querySelectorAll('.sens-preset').forEach(b => b.classList.toggle('btn-primary', b.dataset.sens === key));
         if (reEval) reReadAll();
       }
-      document.querySelectorAll('.sens-preset').forEach(b => b.addEventListener('click', () => updateSens(b.dataset.delta)));
-      $('sensSlider').addEventListener('input', () => updateSens($('sensSlider').value));
+      document.querySelectorAll('.sens-preset').forEach(b => b.addEventListener('click', () => setSens(b.dataset.sens)));
 
       // Master Siswa & Attendance OCR
       $('chkIgnoreLeadingZero').addEventListener('change', () => { state.ignoreLeadingZero = $('chkIgnoreLeadingZero').checked; reconcileIdentities(); saveLocalState(); renderCombinedResults(); });
@@ -2781,7 +2783,7 @@
       });
       $('btnUploadMasterCsv').addEventListener('click', () => $('inputMasterCsv').click());
       $('inputMasterCsv').addEventListener('change', (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { $('pasteMasterArea').value = r.result; $('btnImportMasterText').click(); }; r.readAsText(f); });
-      $('btnDownloadTemplateCsv').addEventListener('click', () => downloadCsv('Template_Master.csv', [['Nomor_ID', 'Nama_Lengkap'], ['090301', 'Ahmad Hasbi Mukafi']]));
+      $('btnDownloadTemplateCsv').addEventListener('click', () => downloadCsv('Template_Master.csv', [['Nomor_ID', 'Nama_Lengkap'], ['070237', 'Sifa Aprilia Nirmala']]));
       $('btnClearMaster').addEventListener('click', () => { state.masterStudents = []; reconcileIdentities(); saveLocalState(); renderMasterUI(); renderCombinedResults(); });
 
       function drawOcrCrop() {
@@ -2793,15 +2795,14 @@
         ctx.drawImage(state.ocrImage, 0, 0, c.width, c.height);
         const r = state.ocrCrop, x = r.x * c.width, y = r.y * c.height, w = r.w * c.width, h = r.h * c.height;
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.strokeRect(x, y, w, h);
-        [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].forEach(([hx, hy]) => { ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(hx, hy, 9, 0, Math.PI * 2); ctx.fill(); });
       }
       function renderOcrTable() {
         const tb = $('ocrResultTbody');
         tb.innerHTML = state.ocrParsedRows.length ? state.ocrParsedRows.map((r, i) => `
           <tr>
             <td><input type="checkbox" ${r.checked !== false ? 'checked' : ''} data-oc="${i}" /></td>
-            <td><input class="input" style="padding:4px 7px;" value="${escHtml(r.id)}" data-oi="${i}" /></td>
-            <td><input class="input" style="padding:4px 7px;" value="${escHtml(r.name)}" data-on="${i}" /></td>
+            <td><input class="input" style="padding:4px 7px;min-height:32px;" value="${escHtml(r.id)}" data-oi="${i}" /></td>
+            <td><input class="input" style="padding:4px 7px;min-height:32px;" value="${escHtml(r.name)}" data-on="${i}" /></td>
             <td><button class="btn btn-danger-soft btn-xs" data-od="${i}">✕</button></td>
           </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:12px;">Belum ada hasil.</td></tr>';
         tb.querySelectorAll('[data-oc]').forEach(el => el.addEventListener('change', () => { state.ocrParsedRows[el.dataset.oc].checked = el.checked; }));
@@ -2826,7 +2827,7 @@
           c.getContext('2d').drawImage(img, Math.round(r.x * img.naturalWidth), Math.round(r.y * img.naturalHeight), c.width, c.height, 0, 0, c.width, c.height);
           if ($('ocrModeSelect').value === 'ai') {
             box.textContent = `⏳ AI Vision (${state.aiModel}) membaca Daftar Hadir...`;
-            const txt = await callGeminiVision('Ekstrak HANYA array JSON pasangan Nomor Peserta (angka saja, pertahankan 0 di depan) dan Nama Lengkap Siswa. Abaikan header tabel, kop surat, nomor urut, kode kelas, tanda tangan. Format: [{"id":"090301","name":"Ahmad Hasbi Mukafi"}]', [{ dataUrl: c.toDataURL('image/jpeg', 0.92), mimeType: 'image/jpeg' }], true);
+            const txt = await callGeminiVision('Ekstrak HANYA array JSON pasangan Nomor Peserta (angka saja, pertahankan 0 di depan) dan Nama Lengkap Siswa. Abaikan header tabel ("No Peserta", "Nama Peserta"), kop surat, nomor urut, kode kelas, tanda tangan. Format: [{"id":"090301","name":"Ahmad Hasbi Mukafi"}]', [{ dataUrl: c.toDataURL('image/jpeg', 0.92), mimeType: 'image/jpeg' }], true);
             const arr = extractJsonFromText(txt);
             state.ocrParsedRows = (Array.isArray(arr) ? arr : []).map(x => cleanAttPair(x.id, x.name)).filter(Boolean);
           } else {
@@ -2863,7 +2864,7 @@
       $('inputNativeCamStudent').addEventListener('change', async (e) => {
         const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
         const { img } = await loadImageFromFile(f);
-        enqueuePgForVerification(buildSheetV12(f.name, img, false, 0), 'native_cam');
+        enqueuePgForVerification(buildSheetV13(f.name, img, false, 0), 'native_cam');
       });
       async function processStudentFiles(files) {
         if (!files?.length) return;
@@ -2871,7 +2872,7 @@
         for (let i = 0; i < files.length; i++) {
           $('uploadProgressText').textContent = `Memproses ${i + 1}/${files.length}...`;
           $('uploadProgressFill').style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
-          try { const { img } = await loadImageFromFile(files[i]); enqueuePgForVerification(buildSheetV12(files[i].name, img, false, 0), 'upload'); } catch (e) {}
+          try { const { img } = await loadImageFromFile(files[i]); enqueuePgForVerification(buildSheetV13(files[i].name, img, false, 0), 'upload'); } catch (e) {}
         }
         setTimeout(() => $('uploadProgressWrap').classList.add('hidden'), 400);
       }
@@ -2882,7 +2883,7 @@
       dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('dragover'); processStudentFiles(e.dataTransfer.files); });
       $('inputStudentFiles').addEventListener('change', (e) => { processStudentFiles(e.target.files); e.target.value = ''; });
 
-      // Modal Verifikasi V12 Events
+      // Modal Verifikasi V13 Events
       $('vMasterSearch').addEventListener('input', () => { renderVerifyMasterDropdown(); renderVerifyModal(); });
       $('vMasterSelect').addEventListener('change', () => {
         const idx = parseInt($('vMasterSelect').value, 10);
@@ -2901,69 +2902,79 @@
       document.querySelectorAll('.v-view-tab').forEach(b => b.addEventListener('click', () => { state.vViewMode = b.dataset.vmode; renderVerifyModal(); }));
       const rotVerify = (d) => {
         const it = state.pgVerifyItem; if (!it?.sheet?.img) return;
-        it.sheet = buildSheetV12(it.sheet.fileName, it.sheet.img, false, (it.sheet.rotation || 0) + d);
+        it.sheet = buildSheetV13(it.sheet.fileName, it.sheet.img, false, (it.sheet.rotation || 0) + d);
         $('vOmrIdInput').value = it.sheet.scan?.scannedId || '';
         renderVerifyModal();
       };
       $('btnVerRotCCW').addEventListener('click', () => rotVerify(-90));
       $('btnVerRotCW').addEventListener('click', () => rotVerify(90));
       document.querySelectorAll('.ver-sens-btn').forEach(b => b.addEventListener('click', () => {
-        updateSens(b.dataset.delta, false);
-        if (state.pgVerifyItem?.sheet?.warpedMetrics) readWarpedSheet(state.pgVerifyItem.sheet);
+        setSens(b.dataset.sens, false);
+        if (state.pgVerifyItem?.sheet?.metrics) readLatticeSheet(state.pgVerifyItem.sheet, true);
         renderVerifyModal();
       }));
+
+      // Bantu Baca AI (gemini-3.5-flash-lite) di Modal Verifikasi
+      $('btnVerAiAssist').addEventListener('click', async () => {
+        const s = state.pgVerifyItem?.sheet; if (!s?.workCanvas) return;
+        const btn = $('btnVerAiAssist'); btn.disabled = true; btn.textContent = '⏳ Membaca AI...';
+        try {
+          const letters = getOptionLetters().join('/');
+          const prompt = `Baca Lembar Jawaban OMR ini. Ekstrak Nomor ID Peserta (bulatan angka di kiri atas atau tulisan kotak ID), Nama Siswa (tulisan tangan di kanan atas), dan jawaban Pilihan Ganda nomor 1 sampai ${state.numQuestions} (${letters}, atau "" jika kosong, "GANDA" jika lebih dari 1). Kembalikan HANYA JSON: {"id":"070237","name":"Sifa Aprilia Nirmala","answers":["A","B",...]}`;
+          const parsed = extractJsonFromText(await callGeminiVision(prompt, [{ dataUrl: s.workCanvas.toDataURL('image/jpeg', 0.90), mimeType: 'image/jpeg' }], true));
+          if (parsed.id) {
+            $('vOmrIdInput').value = String(parsed.id).trim();
+            const mIdx = state.masterStudents.findIndex(m => normId(m.id) === normId(parsed.id));
+            if (mIdx >= 0) renderVerifyMasterDropdown(String(mIdx));
+            else if (parsed.name) $('vManualNameInput').value = String(parsed.name).trim();
+          }
+          if (Array.isArray(parsed.answers)) {
+            const validL = getOptionLetters();
+            parsed.answers.slice(0, state.numQuestions).forEach((ans, idx) => {
+              const a = String(ans || '').toUpperCase().trim();
+              if (s.scan.questions[idx]) s.scan.questions[idx].answer = validL.includes(a) ? a : (a === 'GANDA' ? 'GANDA' : '');
+            });
+          }
+          renderVerifyModal();
+          showToast('Bantu Baca AI selesai diterapkan! Silakan cek hasilnya.', 'success');
+        } catch (e) { showToast(`Bantu AI gagal: ${e.message}`, 'error'); }
+        finally { btn.disabled = false; btn.textContent = '🤖 Bantu Baca AI'; }
+      });
+
       const nudgeVerBlk = (dx, dy) => {
-        const s = state.pgVerifyItem?.sheet; if (!s?.layout?.[state.vActiveBlock]) return;
-        s.layout[state.vActiveBlock].forEach(p => { p.x = Math.max(0, Math.min(1, p.x + dx)); p.y = Math.max(0, Math.min(1, p.y + dy)); });
-        readWarpedSheet(s); renderVerifyModal();
+        const s = state.pgVerifyItem?.sheet; if (!s) return;
+        const q = state.vActiveBlock === 'id' ? s.idQuad : s.blockQuads?.[state.vActiveBlock];
+        if (!q) return;
+        q.forEach(p => { p.x = Math.max(0, Math.min(1, p.x + dx)); p.y = Math.max(0, Math.min(1, p.y + dy)); });
+        readLatticeSheet(s, false); renderVerifyModal();
       };
       $('btnVerNudgeU').addEventListener('click', () => nudgeVerBlk(0, -0.003));
       $('btnVerNudgeD').addEventListener('click', () => nudgeVerBlk(0, 0.003));
       $('btnVerNudgeL').addEventListener('click', () => nudgeVerBlk(-0.003, 0));
       $('btnVerNudgeR').addEventListener('click', () => nudgeVerBlk(0.003, 0));
-      $('btnVerSaveTpl').addEventListener('click', () => {
-        const s = state.pgVerifyItem?.sheet; if (!s) return;
-        state.globalLayout = cloneLayout(s.layout);
-        saveLocalState(); updateHeaderPills(); showToast('Template Kalibrasi Global disimpan!', 'success');
-      });
 
-      // Drag Pin + Loupe pada Modal Verifikasi (4 Sudut & Blok)
       const getNormPt = (el, e) => { const r = el.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; };
       $('pgVerifyCanvas').addEventListener('pointerdown', (e) => {
-        const s = state.pgVerifyItem?.sheet; if (!s?.origCanvas) return;
+        const s = state.pgVerifyItem?.sheet; if (!s?.workCanvas || state.vViewMode !== 'blocks') return;
+        const q = state.vActiveBlock === 'id' ? s.idQuad : s.blockQuads?.[state.vActiveBlock]; if (!q) return;
         const pt = getNormPt($('pgVerifyCanvas'), e);
-        if (state.vViewMode === 'corners') {
-          let bi = -1, bd = 0.06;
-          s.corners.forEach((p, i) => { const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < bd) { bd = d; bi = i; } });
-          if (bi >= 0) { state.vDraggingPin = bi; $('pgVerifyCanvas').setPointerCapture(e.pointerId); drawLoupe($('pgVerifyLoupe'), $('pgVerifyCanvas'), s.origCanvas, e.clientX, e.clientY, s.corners[bi].x * s.origCanvas.width, s.corners[bi].y * s.origCanvas.height); }
-        } else if (state.vViewMode === 'blocks' && s.layout[state.vActiveBlock]) {
-          const uvPt = canvasToUv(pt.x * CW, pt.y * CH);
-          let bi = -1, bd = 0.06;
-          s.layout[state.vActiveBlock].forEach((p, i) => { const d = Math.hypot(p.x - uvPt.x, p.y - uvPt.y); if (d < bd) { bd = d; bi = i; } });
-          if (bi >= 0) { state.vDraggingPin = bi; $('pgVerifyCanvas').setPointerCapture(e.pointerId); const cp = uvToCanvas(s.layout[state.vActiveBlock][bi].x, s.layout[state.vActiveBlock][bi].y); drawLoupe($('pgVerifyLoupe'), $('pgVerifyCanvas'), s.warpedCanvas, e.clientX, e.clientY, cp.x, cp.y); }
+        let bi = -1, bd = 0.06;
+        q.forEach((p, i) => { const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < bd) { bd = d; bi = i; } });
+        if (bi >= 0) {
+          state.vDraggingPin = bi; $('pgVerifyCanvas').setPointerCapture(e.pointerId);
+          drawLoupe($('pgVerifyLoupe'), $('pgVerifyCanvas'), s.workCanvas, e.clientX, e.clientY, q[bi].x * s.workCanvas.width, q[bi].y * s.workCanvas.height);
         }
       });
       $('pgVerifyCanvas').addEventListener('pointermove', (e) => {
         if (state.vDraggingPin === null) return;
         const s = state.pgVerifyItem?.sheet; if (!s) return;
+        const q = state.vActiveBlock === 'id' ? s.idQuad : s.blockQuads?.[state.vActiveBlock]; if (!q) return;
         const pt = getNormPt($('pgVerifyCanvas'), e);
-        if (state.vViewMode === 'corners') {
-          s.corners[state.vDraggingPin] = pt;
-          renderVerifyCanvas();
-          drawLoupe($('pgVerifyLoupe'), $('pgVerifyCanvas'), s.origCanvas, e.clientX, e.clientY, pt.x * s.origCanvas.width, pt.y * s.origCanvas.height);
-        } else if (state.vViewMode === 'blocks') {
-          const uvPt = canvasToUv(pt.x * CW, pt.y * CH);
-          s.layout[state.vActiveBlock][state.vDraggingPin] = { x: Math.max(0, Math.min(1, uvPt.x)), y: Math.max(0, Math.min(1, uvPt.y)) };
-          readWarpedSheet(s); renderVerifyModal();
-          drawLoupe($('pgVerifyLoupe'), $('pgVerifyCanvas'), s.warpedCanvas, e.clientX, e.clientY, pt.x * CW, pt.y * CH);
-        }
+        q[state.vDraggingPin] = pt;
+        readLatticeSheet(s, false); renderVerifyModal();
+        drawLoupe($('pgVerifyLoupe'), $('pgVerifyCanvas'), s.workCanvas, e.clientX, e.clientY, pt.x * s.workCanvas.width, pt.y * s.workCanvas.height);
       });
-      $('pgVerifyCanvas').addEventListener('pointerup', () => {
-        if (state.vDraggingPin === null) return;
-        state.vDraggingPin = null; $('pgVerifyLoupe').style.display = 'none';
-        const s = state.pgVerifyItem?.sheet;
-        if (s && state.vViewMode === 'corners') { reWarpAndRead(s); $('vOmrIdInput').value = s.scan?.scannedId || ''; renderVerifyModal(); }
-      });
+      $('pgVerifyCanvas').addEventListener('pointerup', () => { state.vDraggingPin = null; $('pgVerifyLoupe').style.display = 'none'; });
 
       $('btnVerCancel').addEventListener('click', () => {
         const src = state.pgVerifyItem?.source;
@@ -3043,7 +3054,7 @@
         if (!state.essayQueue.length) return showToast('Tambahkan foto lembar essay.', 'warning');
         $('essayAiProgress').classList.remove('hidden'); $('btnRunEssayAi').disabled = true;
         try {
-          const prompt = `Nilai ${state.essayQueue.length} foto essay siswa (tulisan tangan, gambar/sketsa, tabel). Mapel: ${state.essaySubject || 'Umum'}. Kunci: ${JSON.stringify(state.essayRubric)}. Kembalikan HANYA JSON: {"items":[{"no":1,"similarityPct":75,"score":3,"transcript":"...","matchedPoints":["..."],"missingPoints":["..."]}]}`;
+          const prompt = `Nilai ${state.essayQueue.length} foto essay siswa (tulisan tangan acak, sketsa/diagram, tabel). Mapel: ${state.essaySubject || 'Umum'}. Kunci: ${JSON.stringify(state.essayRubric)}. Kembalikan HANYA JSON: {"items":[{"no":1,"similarityPct":75,"score":3,"transcript":"...","matchedPoints":["..."],"missingPoints":["..."]}]}`;
           const parsed = extractJsonFromText(await callGeminiVision(prompt, state.essayQueue, true));
           const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
           const items = state.essayRubric.map(r => {
@@ -3083,7 +3094,7 @@
       $('btnCancelExport').addEventListener('click', () => { state.pendingExportFn = null; $('exportGuardModal').classList.remove('open'); });
       $('btnConfirmExport').addEventListener('click', () => { $('exportGuardModal').classList.remove('open'); if (state.pendingExportFn) { const f = state.pendingExportFn; state.pendingExportFn = null; f(); } });
       const buildExport = () => [['No', 'Nomor_ID', 'Nama_Lengkap', 'Benar_PG', 'Salah_PG', 'Nilai_PG', 'Kesamaan_Essay_%', 'Skor_Essay', 'Nilai_Akhir'], ...buildCombinedRows().map((r, i) => [i + 1, r.id, r.name, r.pg?.correct ?? 0, r.pg?.wrong ?? 0, r.pg ? r.pg.score.toFixed(2) : '', r.essay ? r.essay.avgSimilarity : '', r.essay ? r.essay.rawScore : '', r.finalScore.toFixed(2)])];
-      $('btnExportResultsCsv').addEventListener('click', () => withGuard(() => downloadCsv(`Rekap_V12_${new Date().toISOString().slice(0, 10)}.csv`, buildExport())));
+      $('btnExportResultsCsv').addEventListener('click', () => withGuard(() => downloadCsv(`Rekap_V13_${new Date().toISOString().slice(0, 10)}.csv`, buildExport())));
       $('btnCopyExcelResults').addEventListener('click', () => withGuard(() => showToast(copyTextSafe(buildExport().map(r => r.join('\t')).join('\r\n')) ? 'Disalin! Tinggal Ctrl+V di Excel.' : 'Gagal menyalin.', 'success')));
       $('btnExportAnalysisCsv').addEventListener('click', () => {
         const showE = state.numOptions === 5;
@@ -3092,70 +3103,52 @@
 
       // Tab 5 Inspector Events
       $('inspSheetSelect').addEventListener('change', () => { state.inspTarget = $('inspSheetSelect').value; renderInspector(); });
-      $('btnInspModeCorners').addEventListener('click', () => { state.inspMode = 'corners'; renderInspector(); });
-      $('btnInspModeBlocks').addEventListener('click', () => { state.inspMode = 'blocks'; renderInspector(); });
       const rotInsp = (d) => {
         const s = getActiveInspSheet(); if (!s?.img) return;
-        const nb = buildSheetV12(s.fileName, s.img, s.isKey, (s.rotation || 0) + d);
+        const nb = buildSheetV13(s.fileName, s.img, s.isKey, (s.rotation || 0) + d);
         if (s.isKey) applyScannedPgKey(nb, s.fileName);
         else { state.results[parseInt(state.inspTarget.split(':')[1], 10)] = nb; reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults(); }
         renderInspector();
       };
       $('btnInspRotCCW').addEventListener('click', () => rotInsp(-90));
       $('btnInspRotCW').addEventListener('click', () => rotInsp(90));
-      $('btnInspResetCalib').addEventListener('click', () => { const s = getActiveInspSheet(); if (!s) return; s.layout = createDefaultLayoutTemplate(); readWarpedSheet(s); renderInspector(); });
+      $('btnInspAutoRelock').addEventListener('click', () => rotInsp(0));
       const nudgeInsp = (dx, dy) => {
-        const s = getActiveInspSheet(); if (!s?.layout?.[state.inspActiveBlock]) return;
-        s.layout[state.inspActiveBlock].forEach(p => { p.x = Math.max(0, Math.min(1, p.x + dx)); p.y = Math.max(0, Math.min(1, p.y + dy)); });
-        readWarpedSheet(s); if (s.isKey) applyScannedPgKey(s, s.fileName); else { evaluateAllPg(); renderCombinedResults(); } renderInspector();
+        const s = getActiveInspSheet(); if (!s) return;
+        const q = state.inspActiveBlock === 'id' ? s.idQuad : s.blockQuads?.[state.inspActiveBlock]; if (!q) return;
+        q.forEach(p => { p.x = Math.max(0, Math.min(1, p.x + dx)); p.y = Math.max(0, Math.min(1, p.y + dy)); });
+        readLatticeSheet(s, false); if (s.isKey) applyScannedPgKey(s, s.fileName); else { evaluateAllPg(); renderCombinedResults(); } renderInspector();
       };
       $('btnNudgeUp').addEventListener('click', () => nudgeInsp(0, -0.003));
       $('btnNudgeDown').addEventListener('click', () => nudgeInsp(0, 0.003));
       $('btnNudgeLeft').addEventListener('click', () => nudgeInsp(-0.003, 0));
       $('btnNudgeRight').addEventListener('click', () => nudgeInsp(0.003, 0));
-      $('btnSaveGlobalTemplate').addEventListener('click', () => {
-        const s = getActiveInspSheet(); if (!s) return;
-        state.globalLayout = cloneLayout(s.layout);
-        if (state.keySheet?.warpedMetrics) { state.keySheet.layout = cloneLayout(state.globalLayout); readWarpedSheet(state.keySheet); applyScannedPgKey(state.keySheet, state.keySheet.fileName); }
-        state.results.forEach(r => { if (r.warpedMetrics) { r.layout = cloneLayout(state.globalLayout); readWarpedSheet(r); } });
-        reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults(); renderInspector();
-        showToast('Template Kalibrasi Global diterapkan ke semua lembar!', 'success');
-      });
 
       $('inspectorCanvas').addEventListener('pointerdown', (e) => {
-        const s = getActiveInspSheet(); if (!s?.origCanvas) return;
+        const s = getActiveInspSheet(); if (!s?.workCanvas) return;
+        const q = state.inspActiveBlock === 'id' ? s.idQuad : s.blockQuads?.[state.inspActiveBlock]; if (!q) return;
         const pt = getNormPt($('inspectorCanvas'), e);
-        if (state.inspMode === 'corners') {
-          let bi = -1, bd = 0.06;
-          s.corners.forEach((p, i) => { const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < bd) { bd = d; bi = i; } });
-          if (bi >= 0) { state.inspDraggingPin = bi; $('inspectorCanvas').setPointerCapture(e.pointerId); drawLoupe($('inspLoupe'), $('inspectorCanvas'), s.origCanvas, e.clientX, e.clientY, s.corners[bi].x * s.origCanvas.width, s.corners[bi].y * s.origCanvas.height); }
-        } else if (s.layout[state.inspActiveBlock]) {
-          const uvPt = canvasToUv(pt.x * CW, pt.y * CH);
-          let bi = -1, bd = 0.06;
-          s.layout[state.inspActiveBlock].forEach((p, i) => { const d = Math.hypot(p.x - uvPt.x, p.y - uvPt.y); if (d < bd) { bd = d; bi = i; } });
-          if (bi >= 0) { state.inspDraggingPin = bi; $('inspectorCanvas').setPointerCapture(e.pointerId); const cp = uvToCanvas(s.layout[state.inspActiveBlock][bi].x, s.layout[state.inspActiveBlock][bi].y); drawLoupe($('inspLoupe'), $('inspectorCanvas'), s.warpedCanvas, e.clientX, e.clientY, cp.x, cp.y); }
+        let bi = -1, bd = 0.06;
+        q.forEach((p, i) => { const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < bd) { bd = d; bi = i; } });
+        if (bi >= 0) {
+          state.inspDraggingPin = bi; $('inspectorCanvas').setPointerCapture(e.pointerId);
+          drawLoupe($('inspLoupe'), $('inspectorCanvas'), s.workCanvas, e.clientX, e.clientY, q[bi].x * s.workCanvas.width, q[bi].y * s.workCanvas.height);
         }
       });
       $('inspectorCanvas').addEventListener('pointermove', (e) => {
         if (state.inspDraggingPin === null) return;
         const s = getActiveInspSheet(); if (!s) return;
+        const q = state.inspActiveBlock === 'id' ? s.idQuad : s.blockQuads?.[state.inspActiveBlock]; if (!q) return;
         const pt = getNormPt($('inspectorCanvas'), e);
-        if (state.inspMode === 'corners') {
-          s.corners[state.inspDraggingPin] = pt; renderInspector();
-          drawLoupe($('inspLoupe'), $('inspectorCanvas'), s.origCanvas, e.clientX, e.clientY, pt.x * s.origCanvas.width, pt.y * s.origCanvas.height);
-        } else {
-          const uvPt = canvasToUv(pt.x * CW, pt.y * CH);
-          s.layout[state.inspActiveBlock][state.inspDraggingPin] = { x: Math.max(0, Math.min(1, uvPt.x)), y: Math.max(0, Math.min(1, uvPt.y)) };
-          readWarpedSheet(s); renderInspector();
-          drawLoupe($('inspLoupe'), $('inspectorCanvas'), s.warpedCanvas, e.clientX, e.clientY, pt.x * CW, pt.y * CH);
-        }
+        q[state.inspDraggingPin] = pt;
+        readLatticeSheet(s, false); renderInspector();
+        drawLoupe($('inspLoupe'), $('inspectorCanvas'), s.workCanvas, e.clientX, e.clientY, pt.x * s.workCanvas.width, pt.y * s.workCanvas.height);
       });
       $('inspectorCanvas').addEventListener('pointerup', () => {
         if (state.inspDraggingPin === null) return;
         state.inspDraggingPin = null; $('inspLoupe').style.display = 'none';
         const s = getActiveInspSheet();
         if (s) {
-          if (state.inspMode === 'corners') reWarpAndRead(s);
           if (s.isKey) applyScannedPgKey(s, s.fileName);
           else { reconcileIdentities(); evaluateAllPg(); saveLocalState(); renderCombinedResults(); }
           renderInspector();
@@ -3173,10 +3166,10 @@
         const im = new Image();
         im.onload = () => {
           const fn = `Kamera_${Date.now()}.jpg`;
-          if (state.camTarget === 'key_pg') { applyScannedPgKey(buildSheetV12(fn, im, true, 0), fn); closeCamera(); }
+          if (state.camTarget === 'key_pg') { applyScannedPgKey(buildSheetV13(fn, im, true, 0), fn); closeCamera(); }
           else if (state.camTarget === 'attendance') { state.ocrImage = im; closeCamera(); $('attendanceModal').classList.add('open'); drawOcrCrop(); }
           else if (state.camTarget === 'essay_page') { if (state.essayQueue.length < 6) { state.essayQueue.push({ dataUrl: c.toDataURL('image/jpeg', 0.88), mimeType: 'image/jpeg' }); renderEssayPagesGrid(); } closeCamera(); }
-          else { closeCamera(); enqueuePgForVerification(buildSheetV12(fn, im, false, 0), 'live_cam'); }
+          else { closeCamera(); enqueuePgForVerification(buildSheetV13(fn, im, false, 0), 'live_cam'); }
         };
         im.src = c.toDataURL('image/jpeg', 0.92);
       });
@@ -3191,7 +3184,7 @@
       $('btnCamFallbackNative').addEventListener('click', triggerNative);
 
       // =========================================================================
-      // 8. INISIALISASI AWAL V12
+      // 8. INISIALISASI AWAL V13
       // =========================================================================
       loadLocalState();
       $('numQuestionsInput').value = state.numQuestions;
@@ -3204,7 +3197,7 @@
       $('weightPgInput').value = state.weightPg;
       $('weightEssayInput').value = state.weightEssay;
       setFormula(state.formulaMode);
-      updateSens(state.minDelta, false);
+      setSens(state.sensKey, false);
       renderKeyUI();
       renderMasterUI();
       renderEssayRubricList();
