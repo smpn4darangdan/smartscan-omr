@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartScan OMR &amp; Essay Pro V14.3 — Smart Auto-Lock &amp; Presisi Tinggi</title>
+  <title>SmartScan OMR &amp; Essay Pro V15 — Kalibrasi Adaptif</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -296,11 +296,11 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo">V14.3</div>
+        <div class="brand-logo">V14.4</div>
         <div>
           <h1 class="brand-title">
             SmartScan OMR &amp; Essay Pro
-            <span class="pill pill-v14">V14.3 Smart-OMR</span>
+            <span class="pill pill-v14">V14.4 Stabil</span>
           </h1>
           <div class="brand-sub">
             <span class="pill">🔒 Data Lokal Perangkat Ini</span>
@@ -754,19 +754,7 @@
             <button class="btn btn-xs insp-sens-btn" data-sens="thin">Tipis</button>
             <button class="btn btn-xs insp-sens-btn" data-sens="smart">Cerdas</button>
             <button class="btn btn-xs insp-sens-btn" data-sens="strict">Ketat</button>
-            <span style="font-size:11px;color:var(--muted);margin-left:auto;">Seret 4 pin sudut berlabel (misal 1A, 1D, 25D, 25A)</span>
-          </div>
-        </div>
-
-        <div id="inspBlockBarWrap">
-          <div id="blockPillBar" class="block-pill-bar"></div>
-          <div class="row-flex" style="margin-bottom:10px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">
-            <span style="font-size:11.5px;font-weight:700;">Geser Halus Blok Aktif:</span>
-            <button class="btn btn-xs" id="btnNudgeUp">↑</button>
-            <button class="btn btn-xs" id="btnNudgeDown">↓</button>
-            <button class="btn btn-xs" id="btnNudgeLeft">←</button>
-            <button class="btn btn-xs" id="btnNudgeRight">→</button>
-            <span style="font-size:11px;color:var(--muted);margin-left:auto;">Seret 4 pin sudut blok pada kanvas untuk koreksi manual</span>
+            <button class="btn btn-xs btn-success" id="btnInspApplyAll" style="margin-left:auto;">📋 Terapkan Kalibrasi ke Semua</button>
           </div>
         </div>
 
@@ -974,6 +962,7 @@
         </div>
         <div class="row-flex" style="margin-bottom:10px;">
           <button id="btnRunOcrScan" class="btn btn-primary" style="flex:1;">🔍 Baca Daftar Hadir Sekarang</button>
+          <button id="btnResetOcrCrop" class="btn btn-sm">✂️ Reset Area</button>
           <button id="btnAddOcrRow" class="btn btn-sm">+ Baris</button>
         </div>
         <div id="ocrProgressBox" class="hidden" style="margin-bottom:8px;padding:8px;background:#dbeafe;color:#1e40af;border-radius:8px;font-size:12px;font-weight:700;">Memproses...</div>
@@ -1041,9 +1030,9 @@
       const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
       const SENS_PRESETS = {
-        thin: { minRel: 14, minGap: 8, label: 'Ultra Tipis' },
-        smart: { minRel: 21, minGap: 12, label: 'Cerdas' },
-        strict: { minRel: 31, minGap: 17, label: 'Ketat' }
+        thin: { minRel: 14, minGap: 8, zFill: 2.0, zGap: 1.4, label: 'Ultra Tipis' },
+        smart: { minRel: 21, minGap: 12, zFill: 2.6, zGap: 2.0, label: 'Cerdas' },
+        strict: { minRel: 31, minGap: 17, zFill: 3.4, zGap: 3.0, label: 'Ketat' }
       };
 
       const state = {
@@ -1090,10 +1079,320 @@
         camTorchOn: false,
         // OCR Attendance
         ocrImage: null,
-        ocrCropRect: { x: 0.04, y: 0.08, w: 0.92, h: 0.84 },
+        ocrCropRect: { x: 0, y: 0, w: 1, h: 1 },
+        ocrDragStart: null,
         ocrRows: [],
         pendingExportFn: null
       };
+
+      // =========================================================================
+      // 1. UTILITAS INTI, ANTI-SPAM TOAST, PENYIMPANAN & MIGRASI OTOMATIS
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg, type = 'info') {
+        const wrap = $('toastWrap');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        el.title = 'Ketuk untuk menutup';
+        el.addEventListener('click', () => { el.remove(); });
+        wrap.appendChild(el);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { if (el.parentNode) el.remove(); }, 3200);
+      }
+
+      function escHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normId(id) {
+        let s = String(id ?? '').trim().toUpperCase().replace(/\s+/g, '');
+        if (state.ignoreLeadingZero && /^0+\d+$/.test(s)) s = s.replace(/^0+/, '') || '0';
+        return s;
+      }
+
+      function optLetters() {
+        return state.numOptions === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
+      }
+
+      function getActiveBlockDefs() {
+        const defs = [{ key: 'id', label: 'Area ID (10×10)', isId: true, rows: 10, cols: 10 }];
+        const N = Math.max(1, Math.min(100, Number(state.numQuestions) || 40));
+        const numBlks = Math.ceil(N / 25);
+        for (let b = 0; b < numBlks; b++) {
+          const startIdx = b * 25;
+          const rows = Math.min(25, N - startIdx);
+          defs.push({
+            key: `blk${b}`,
+            label: `Blok ${b + 1} (${startIdx + 1}–${startIdx + rows})`,
+            isId: false,
+            startIdx,
+            rows,
+            cols: state.numOptions
+          });
+        }
+        return defs;
+      }
+
+      function levenshtein(a, b) {
+        const s1 = String(a || ''), s2 = String(b || '');
+        const m = s1.length, n = s2.length;
+        if (!m) return n;
+        if (!n) return m;
+        const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[m][n];
+      }
+
+      function sanitizeModelName(raw) {
+        const cleaned = String(raw || '').trim().toLowerCase().replace(/^models\//, '');
+        if (!cleaned || cleaned === 'gemini-2.5-flash' || cleaned === 'gemini-1.5-flash' || cleaned === 'gemini-1.5-pro') {
+          return DEFAULT_MODEL;
+        }
+        return cleaned;
+      }
+
+      function updateAiHeaderBadge() {
+        const el = $('hdrAiStatus');
+        if (!el) return;
+        if (state.aiApiKey) {
+          el.textContent = `AI: Aktif (${state.aiModel})`;
+          el.style.background = 'rgba(16, 185, 129, 0.28)';
+          el.style.borderColor = 'rgba(110, 231, 183, 0.5)';
+        } else {
+          el.textContent = 'AI: Belum Diatur';
+          el.style.background = 'rgba(255, 255, 255, 0.16)';
+          el.style.borderColor = 'rgba(255, 255, 255, 0.22)';
+        }
+      }
+
+      function saveAiSettings() {
+        state.aiModel = sanitizeModelName(state.aiModel);
+        try {
+          localStorage.setItem(AI_KEY_STORAGE, JSON.stringify({
+            apiKey: state.aiApiKey,
+            model: state.aiModel
+          }));
+        } catch (e) {}
+        updateAiHeaderBadge();
+      }
+
+      function saveLocalState() {
+        try {
+          const compactResults = state.results.map(r => ({
+            fileName: r.fileName || 'LJK.jpg',
+            id: r.id || '',
+            name: r.name || '',
+            manualAssigned: !!r.manualAssigned,
+            identityStatus: r.identityStatus || 'UNVERIFIED',
+            correct: r.correct || 0,
+            wrong: r.wrong || 0,
+            emptyCount: r.emptyCount || 0,
+            doubleCount: r.doubleCount || 0,
+            score: r.score || 0,
+            lockedCount: r.lockedCount || 0,
+            scan: r.scan ? {
+              scannedId: r.scan.scannedId || '',
+              lockedCount: r.scan.lockedCount || 0,
+              questions: (r.scan.questions || []).slice(0, 100).map(q => ({
+                qNum: q.qNum,
+                answer: q.answer || '',
+                manualEdited: !!q.manualEdited
+              }))
+            } : null
+          }));
+          const payload = {
+            numQuestions: state.numQuestions,
+            numOptions: state.numOptions,
+            sensKey: state.sensKey,
+            ignoreLeadingZero: state.ignoreLeadingZero,
+            formulaMode: state.formulaMode,
+            weightPg: state.weightPg,
+            weightEssay: state.weightEssay,
+            keyAnswers: state.keyAnswers,
+            masterStudents: state.masterStudents,
+            results: compactResults,
+            numEssayQuestions: state.numEssayQuestions,
+            essaySubject: state.essaySubject,
+            essayRubric: state.essayRubric,
+            essayPolicy: state.essayPolicy,
+            essayResults: state.essayResults
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function loadLocalState() {
+        // 1. Muat & migrasi pengaturan AI dari perangkat
+        const aiKeys = [AI_KEY_STORAGE, 'smartscan_v13_ai', 'smartscan_v12_ai', 'smartscan_v11_ai', 'smartscan_v10_ai', 'smartscan_v9_ai', 'smartscan_v8_ai', 'smartscan_v7_ai', 'smartscan_v6_ai', 'smartscan_ai_config'];
+        for (const k of aiKeys) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (parsed && (parsed.apiKey || parsed.model)) {
+              state.aiApiKey = String(parsed.apiKey || '').trim();
+              state.aiModel = sanitizeModelName(parsed.model);
+              if (k !== AI_KEY_STORAGE) saveAiSettings();
+              break;
+            }
+          } catch (e) {}
+        }
+
+        // 2. Muat & migrasi state utama
+        const stateKeys = [STORAGE_KEY, 'smartscan_v13_state', 'smartscan_v12_state', 'smartscan_v11_state', 'smartscan_v10_state', 'smartscan_v9_state', 'smartscan_v8_state', 'smartscan_v7_state', 'smartscan_v6_state'];
+        for (const k of stateKeys) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const d = JSON.parse(raw);
+            if (!d || typeof d !== 'object') continue;
+            if (Number(d.numQuestions) >= 1 && Number(d.numQuestions) <= 100) state.numQuestions = Number(d.numQuestions);
+            if (Number(d.numOptions) === 5 || Number(d.numOptions) === 4) state.numOptions = Number(d.numOptions);
+            if (d.sensKey && SENS_PRESETS[d.sensKey]) state.sensKey = d.sensKey;
+            if (typeof d.ignoreLeadingZero === 'boolean') state.ignoreLeadingZero = d.ignoreLeadingZero;
+            if (['bonus', 'weight', 'raw_combined'].includes(d.formulaMode)) state.formulaMode = d.formulaMode;
+            if (typeof d.weightPg === 'number') state.weightPg = d.weightPg;
+            if (typeof d.weightEssay === 'number') state.weightEssay = d.weightEssay;
+            if (Array.isArray(d.keyAnswers)) {
+              state.keyAnswers = Array.from({ length: 100 }, (_, i) => String(d.keyAnswers[i] || ''));
+            }
+            if (Array.isArray(d.masterStudents)) {
+              state.masterStudents = d.masterStudents.filter(m => m && m.id && m.name).map(m => ({ id: String(m.id), name: String(m.name) }));
+            }
+            if (Array.isArray(d.results)) {
+              state.results = d.results.map(r => ({
+                ...r,
+                img: null,
+                workCanvas: null,
+                grayInfo: null,
+                bubbles: [],
+                quads: null
+              }));
+            }
+            if (Number(d.numEssayQuestions) >= 1 && Number(d.numEssayQuestions) <= 20) state.numEssayQuestions = Number(d.numEssayQuestions);
+            if (typeof d.essaySubject === 'string') state.essaySubject = d.essaySubject;
+            if (Array.isArray(d.essayRubric) && d.essayRubric.length) {
+              state.essayRubric = d.essayRubric.map((r, idx) => ({
+                no: idx + 1,
+                keyText: String(r.keyText || ''),
+                rubricText: String(r.rubricText || ''),
+                maxScore: Math.max(0.5, Number(r.maxScore) || 4)
+              }));
+            }
+            if (d.essayPolicy && typeof d.essayPolicy === 'object') {
+              state.essayPolicy = {
+                minAttemptScore: Math.max(0, Number(d.essayPolicy.minAttemptScore) || 1),
+                roundStep: Number(d.essayPolicy.roundStep) === 1 ? 1 : 0.5
+              };
+            }
+            if (d.essayResults && typeof d.essayResults === 'object') {
+              state.essayResults = d.essayResults;
+            }
+            if (k !== STORAGE_KEY) saveLocalState();
+            break;
+          } catch (e) {}
+        }
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
+        if (tabId === 'tabEssay') {
+          renderEssayRubric();
+          renderEssayStudentSelect();
+          renderEssaySavedTable();
+        } else if (tabId === 'tabResults') {
+          renderCombinedResults();
+        } else if (tabId === 'tabAnalysis') {
+          renderAnalysisTable();
+        } else if (tabId === 'tabInspector') {
+          renderInspector();
+        }
+      }
+
+      function downloadCsv(filename, rows) {
+        const csvText = '\uFEFF' + rows.map(row => row.map(cell => {
+          const s = String(cell ?? '');
+          return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        }).join(',')).join('\r\n');
+        const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function copyTextSafe(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadImageFromDataUrl(dataUrl) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Gambar tidak valid atau rusak.'));
+          img.src = dataUrl;
+        });
+      }
+
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => loadImageFromDataUrl(reader.result).then(resolve).catch(reject);
+          reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function imageToBase64Jpeg(img, maxDim = 1600, quality = 0.86, cropRect = null) {
+        const r = cropRect || { x: 0, y: 0, w: 1, h: 1 };
+        const sx = Math.max(0, Math.round(r.x * img.width));
+        const sy = Math.max(0, Math.round(r.y * img.height));
+        const sw = Math.max(10, Math.min(img.width - sx, Math.round(r.w * img.width)));
+        const sh = Math.max(10, Math.min(img.height - sy, Math.round(r.h * img.height)));
+        const sc = Math.min(1, maxDim / Math.max(sw, sh));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(sw * sc));
+        c.height = Math.max(1, Math.round(sh * sc));
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL('image/jpeg', quality);
+        return { dataUrl, base64: dataUrl.split(',')[1] };
+      }
 
       // =========================================================================
       // 2. MESIN OMR DIRECT BUBBLE-LATTICE AUTO-LOCK V14.3 (SMART + HOMOGRAPHY)
@@ -1583,6 +1882,56 @@
         return { score: Math.max(0, bestScore), x: bestX, y: bestY };
       }
 
+      // ---- KALIBRASI ADAPTIF PER LEMBAR (v15) ----
+      // Ambang tidak lagi tetap: diturunkan dari derau kosong yang benar-benar terukur
+      // di lembar itu, sehingga tetap akurat untuk foto gelap/terang dan kertas kusam.
+      function sigmaFromGroups(groups) {
+        // Skor besar = lebih gelap (terisi). Sel kosong = skor rendah. Estimasi iteratif:
+        // varians gabungan hanya dari sel yang wajar dianggap kosong (tidak terlalu gelap),
+        // dikoreksi derajat kebebasan. Hasil dikalibrasi terhadap simulasi (lihat catatan).
+        let sigma = 4;
+        for (let it = 0; it < 3; it++) {
+          let ss = 0, dof = 0;
+          groups.forEach(cells => {
+            if (!cells || cells.length < 3) return;
+            const s = cells.map(c => c.score).sort((a, b) => a - b);
+            const lo = (s[0] + s[1]) * 0.5;
+            const cand = s.filter(x => x <= lo + 2.5 * sigma);
+            if (cand.length < 2) return;
+            const m = cand.reduce((a, b) => a + b, 0) / cand.length;
+            cand.forEach(x => { ss += (x - m) * (x - m); });
+            dof += cand.length - 1;
+          });
+          if (dof > 0) sigma = Math.sqrt(ss / dof) / 0.86;
+        }
+        return Math.min(14, Math.max(1.5, sigma));
+      }
+
+      function calibrateFromGroups(sens, groups) {
+        const sigma = sigmaFromGroups(groups);
+        const fill = Math.min(sens.minRel * 2.2, Math.max(sens.minRel * 0.5, sens.zFill * sigma));
+        const gap = Math.min(sens.minGap * 2.2, Math.max(sens.minGap * 0.5, sens.zGap * sigma));
+        return { sigma, th: { fill, gap } };
+      }
+
+      // Menentukan: kosong / tunggal / ganda, plus skor keyakinan 0..1 untuk ditinjau manusia
+      function decideCells(cells, th) {
+        const clamp01 = v => Math.max(0, Math.min(1, v));
+        const order = cells.map((c, i) => i).sort((a, b) => cells[b].score - cells[a].score);
+        const bestIdx = order[0];
+        const best = cells[bestIdx];
+        const second = order.length > 1 ? cells[order[1]] : { score: 0 };
+        const lightA = cells[order[order.length - 1]].score;
+        const lightB = order.length > 2 ? cells[order[order.length - 2]].score : lightA;
+        const base = (lightA + lightB) * 0.5;
+        const relBest = best.score - base;
+        const relSecond = second.score - base;
+        const margin = relBest - relSecond;
+        if (relBest < th.fill) return { kind: 'blank', bestIdx, conf: clamp01(1 - relBest / th.fill) };
+        if (relSecond >= th.fill * 0.85 && margin < th.gap) return { kind: 'double', bestIdx, conf: clamp01(1 - margin / th.gap) };
+        return { kind: 'single', bestIdx, conf: 0.5 * clamp01(relBest / (2 * th.fill)) + 0.5 * clamp01(margin / (2 * th.gap)) };
+      }
+
       function scoreSheetFromQuads(sheet) {
         if (!sheet || !sheet.grayInfo || !sheet.quads) return;
         const sens = SENS_PRESETS[state.sensKey] || SENS_PRESETS.smart;
@@ -1595,8 +1944,7 @@
         const idRowPitch = Math.hypot(idQuad[3].x - idQuad[0].x, idQuad[3].y - idQuad[0].y) / 9;
         const rId = Math.max(4, Math.min(24, Math.min(idColPitch, idRowPitch) * 0.30));
 
-        let idDigits = '';
-        const idPts = [];
+        const idGroups = [];
         for (let col = 0; col < 10; col++) {
           const u = col / 9;
           const pTop = idProj(u, 0), pBot = idProj(u, 1);
@@ -1611,14 +1959,17 @@
             const m = measureBubbleFill(sheet.grayInfo, pt.x, pt.y, rId, colWhite, sheet.bubbles);
             colScores.push({ row, score: m.score, x: m.x, y: m.y });
           }
-          const sorted = [...colScores].sort((a, b) => b.score - a.score);
-          const base = sorted[5] ? sorted[5].score : 0;
-          const relBest = sorted[0].score - base;
-          const relSecond = sorted[1].score - base;
-          const isFilled = relBest >= sens.minRel * 0.9 && (relBest - relSecond) >= sens.minGap * 0.7;
-          if (isFilled) idDigits += String(sorted[0].row);
-          idPts.push({ col, chosen: isFilled ? sorted[0].row : -1, cells: colScores });
+          idGroups.push(colScores);
         }
+        const idCal = calibrateFromGroups(sens, idGroups);
+        let idDigits = '';
+        const idPts = [];
+        idGroups.forEach((colScores, col) => {
+          const d = decideCells(colScores, idCal.th);
+          const chosen = d.kind === 'single' ? colScores[d.bestIdx].row : -1;
+          if (chosen >= 0) idDigits += String(chosen);
+          idPts.push({ col, chosen, cells: colScores, conf: d.conf });
+        });
 
         // 2. Baca Zona PG per blok dengan Homography 3x3 & Pemetaan Baris Aktif Eksak (Blok 1: 1-25, Blok 2: 26-40/50)
         const prevQs = sheet.scan?.questions || [];
@@ -1630,6 +1981,8 @@
         }));
 
         const defs = getActiveBlockDefs().filter(d => !d.isId);
+        const pgGroups = [];
+        const pgMeta = [];
         defs.forEach(def => {
           const quad = sheet.quads[def.key];
           if (!quad) return;
@@ -1647,7 +2000,6 @@
               Math.min(pL.x, pR.x) - rBlk * 1.4, Math.min(pL.y, pR.y) - rBlk * 1.4,
               Math.max(pL.x, pR.x) + rBlk * 1.4, Math.max(pL.y, pR.y) + rBlk * 1.4
             );
-
             const rowCells = [];
             for (let cIdx = 0; cIdx < def.cols; cIdx++) {
               const u = def.cols > 1 ? cIdx / (def.cols - 1) : 0;
@@ -1657,31 +2009,30 @@
             }
             questions[qIdx].cells = rowCells;
             if (questions[qIdx].manualEdited) continue;
-
-            const sorted = [...rowCells].sort((a, b) => b.score - a.score);
-            const best = sorted[0], second = sorted[1] || { score: 0 };
-            // Baseline kosong = rata-rata 2 bulatan paling terang di baris tersebut
-            const light1 = sorted[sorted.length - 1]?.score || 0;
-            const light2 = sorted[sorted.length - 2]?.score || light1;
-            const rowBase = (light1 + light2) * 0.5;
-            const relBest = best.score - rowBase;
-            const relSecond = second.score - rowBase;
-
-            if (relBest < sens.minRel) {
-              questions[qIdx].answer = '';
-            } else if (relSecond >= sens.minRel * 0.85 && (relBest - relSecond) < sens.minGap) {
-              questions[qIdx].answer = 'DOUBLE';
-            } else {
-              questions[qIdx].answer = best.opt;
-            }
+            pgGroups.push(rowCells);
+            pgMeta.push(qIdx);
           }
         });
+
+        const pgCal = calibrateFromGroups(sens, pgGroups);
+        pgGroups.forEach((rowCells, k) => {
+          const d = decideCells(rowCells, pgCal.th);
+          const q = questions[pgMeta[k]];
+          q.conf = d.conf;
+          q.answer = d.kind === 'single' ? rowCells[d.bestIdx].opt : (d.kind === 'double' ? 'DOUBLE' : '');
+        });
+        const lowConfCount = questions.filter(q => q.answer && q.conf < 0.35).length;
 
         sheet.scan = {
           scannedId: idDigits,
           lockedCount: sheet.lockedCount || 0,
           idPts,
-          questions
+          questions,
+          lowConfCount,
+          calib: {
+            idSigma: +idCal.sigma.toFixed(2), idFill: +idCal.th.fill.toFixed(2),
+            pgSigma: +pgCal.sigma.toFixed(2), pgFill: +pgCal.th.fill.toFixed(2), pgGap: +pgCal.th.gap.toFixed(2)
+          }
         };
       }
 
@@ -2603,6 +2954,7 @@
         calibBar.classList.toggle('hidden', state.vViewMode !== 'blocks');
         if (state.vViewMode === 'blocks') {
           const defs = getActiveBlockDefs();
+          if (!defs.some(d => d.key === state.vActiveBlock)) state.vActiveBlock = 'blk0';
           $('vBlockPills').innerHTML = defs.map(d => `<button type="button" class="block-pill ${d.isId ? 'pill-id' : ''} ${state.vActiveBlock === d.key ? 'active' : ''}" data-vblk="${d.key}">${d.label}</button>`).join('');
           $('vBlockPills').querySelectorAll('[data-vblk]').forEach(b => b.addEventListener('click', () => {
             state.vActiveBlock = b.dataset.vblk;
@@ -2610,11 +2962,20 @@
           }));
         }
 
+        const vCv = $('pgVerifyCanvas');
         if (sheet.workCanvas) {
-          item.lastCrop = drawSheetOverlay($('pgVerifyCanvas'), sheet, {
+          item.lastCrop = drawSheetOverlay(vCv, sheet, {
             viewMode: state.vViewMode,
             activeBlock: state.vViewMode === 'blocks' ? state.vActiveBlock : null
           });
+        } else {
+          vCv.width = 520; vCv.height = 140;
+          const ctx = vCv.getContext('2d');
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, vCv.width, vCv.height);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('Data tersimpan dari sesi sebelumnya (tanpa foto).', vCv.width / 2, 58);
+          ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+          ctx.fillText('Anda tetap bisa mengedit Identitas & Jawaban di Strip 1-Tap.', vCv.width / 2, 84);
         }
         renderVerifyAnswerStrip();
       }
@@ -2734,6 +3095,7 @@
 
         const sheet = getActiveInspSheet();
         const defs = getActiveBlockDefs();
+        if (!defs.some(d => d.key === state.inspActiveBlock)) state.inspActiveBlock = 'blk0';
         const bar = $('blockPillBar');
         bar.innerHTML = defs.map(d => `<button type="button" class="block-pill ${d.isId ? 'pill-id' : ''} ${state.inspActiveBlock === d.key ? 'active' : ''}" data-iblk="${d.key}">${d.label}</button>`).join('');
         bar.querySelectorAll('[data-iblk]').forEach(b => b.addEventListener('click', () => {
@@ -2866,19 +3228,55 @@
       function parseDocxRubricRows(xmlText) {
         const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
         const rows = [];
-        doc.querySelectorAll('tr').forEach(tr => {
-          const cells = Array.from(tr.querySelectorAll('tc')).map(tc =>
-            Array.from(tc.querySelectorAll('p')).map(p => p.textContent.trim()).filter(Boolean).join(' ')
+        const trs = Array.from(doc.getElementsByTagNameNS('*', 'tr'));
+        trs.forEach(tr => {
+          const tcs = Array.from(tr.getElementsByTagNameNS('*', 'tc'));
+          const cells = tcs.map(tc =>
+            Array.from(tc.getElementsByTagNameNS('*', 'p'))
+              .map(p => (p.textContent || '').trim())
+              .filter(Boolean)
+              .join(' ')
           );
-          if (cells.length >= 2 && /^\d{1,2}$/.test(cells[0].trim())) {
+          if (cells.length >= 2 && /^\d{1,2}\.?$/.test(cells[0].trim())) {
             const no = parseInt(cells[0].trim(), 10);
             const keyText = cells[1] || '';
             const rubricText = cells.length >= 3 ? cells[2] : '';
-            const maxRaw = cells[cells.length - 1];
+            const maxRaw = cells[cells.length - 1] || '';
             const maxNum = /^\d+(\.\d+)?$/.test(maxRaw.trim()) ? parseFloat(maxRaw.trim()) : 4;
-            if (keyText.length > 8) rows.push({ no, keyText, rubricText: rubricText === maxRaw ? '' : rubricText, maxScore: maxNum });
+            if (keyText.length > 5) rows.push({ no, keyText, rubricText: rubricText === maxRaw ? '' : rubricText, maxScore: maxNum });
           }
         });
+        return rows;
+      }
+
+      function parsePastedWordHtml(container) {
+        const rows = [];
+        container.querySelectorAll('tr').forEach(tr => {
+          const cells = Array.from(tr.querySelectorAll('td,th')).map(td => td.innerText.replace(/\s+/g, ' ').trim());
+          if (cells.length >= 2 && /^\d{1,2}\.?$/.test(cells[0])) {
+            const no = parseInt(cells[0], 10);
+            const keyText = cells[1] || '';
+            const rubricText = cells.length >= 3 ? cells[2] : '';
+            const last = cells[cells.length - 1];
+            const maxScore = /^\d+(\.\d+)?$/.test(last) ? parseFloat(last) : 4;
+            if (keyText.length > 4) rows.push({ no, keyText, rubricText: rubricText === last ? '' : rubricText, maxScore });
+          }
+        });
+        if (!rows.length) {
+          const lines = String(container.innerText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          lines.forEach(line => {
+            const parts = line.split('\t').map(s => s.trim()).filter(Boolean);
+            if (parts.length >= 2 && /^\d{1,2}\.?$/.test(parts[0])) {
+              const no = parseInt(parts[0], 10);
+              const last = parts[parts.length - 1];
+              const hasMax = parts.length >= 3 && /^\d+(\.\d+)?$/.test(last);
+              const maxScore = hasMax ? parseFloat(last) : 4;
+              const keyText = parts[1];
+              const rubricText = parts.length >= 4 ? parts[2] : (!hasMax && parts.length === 3 ? parts[2] : '');
+              if (keyText.length > 4) rows.push({ no, keyText, rubricText, maxScore });
+            }
+          });
+        }
         return rows;
       }
 
@@ -3578,7 +3976,7 @@ Catatan PENTING:
       $('inspSheetSelect').addEventListener('change', () => { state.inspTarget = $('inspSheetSelect').value; renderInspector(); });
       const rotateInsp = (delta) => {
         const s = getActiveInspSheet();
-        if (!s?.img) return;
+        if (!s?.img) return showToast('Foto asli tidak tersedia pada lembar ini. Unggah ulang foto untuk rotasi/Auto-Lock.', 'warning');
         const rebuilt = buildSheetFromImage(s.img, s.fileName, (s.rotation || 0) + delta);
         if (state.inspTarget === 'key') applyScannedKey(rebuilt, true);
         else {
@@ -3593,49 +3991,28 @@ Catatan PENTING:
       $('btnInspRotCW').addEventListener('click', () => rotateInsp(90));
       $('btnInspAutoRelock').addEventListener('click', () => rotateInsp(0));
 
-      document.querySelectorAll('.insp-sens-btn').forEach(b => b.addEventListener('click', () => {
-        state.sensKey = b.dataset.sens;
-        document.querySelectorAll('.sens-preset').forEach(x => x.classList.toggle('btn-primary', x.dataset.sens === state.sensKey));
-        const s = getActiveInspSheet();
-        if (s) {
-          scoreSheetFromQuads(s);
-          if (state.inspTarget === 'key') applyScannedKey(s, true);
-          else { evaluateAllPg(); saveLocalState(); renderCombinedResults(); }
-        }
-        renderInspector();
-        showToast(`Sensitivitas: ${SENS_PRESETS[state.sensKey].label}.`, 'info');
-      }));
-
-      $('btnInspAiRead').addEventListener('click', async () => {
-        const s = getActiveInspSheet();
-        if (!s?.workCanvas) return showToast('Unggah atau pindai foto terlebih dahulu.', 'warning');
-        if (!state.aiApiKey) return showToast('Atur API Key Gemini di ⚙️ Pengaturan AI.', 'warning');
-        const btn = $('btnInspAiRead');
-        btn.disabled = true; btn.textContent = '⏳ Membaca AI...';
-        try {
-          const base64 = s.workCanvas.toDataURL('image/jpeg', 0.88).split(',')[1];
-          const prompt = `Baca seluruh jawaban bulatan yang dihitamkan pada lembar LJK pilihan ganda ini untuk nomor 1 sampai ${state.numQuestions}. Kembalikan HANYA JSON valid: {"answers":{"1":"A","2":"B",...}}. Kosong = "", ganda = "DOUBLE".`;
-          const txt = await callGemini([{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }], 2048);
-          const parsed = extractJsonFromText(txt);
-          const ansMap = parsed.answers || parsed || {};
-          const letters = optLetters();
-          for (let i = 0; i < state.numQuestions; i++) {
-            const raw = String(ansMap[String(i + 1)] || '').toUpperCase().trim();
-            const clean = (letters.includes(raw) || raw === 'DOUBLE') ? raw : '';
-            if (s.scan?.questions?.[i]) {
-              s.scan.questions[i].answer = clean;
-              s.scan.questions[i].manualEdited = true;
-            }
-            if (state.inspTarget === 'key') state.keyAnswers[i] = clean === 'DOUBLE' ? '' : clean;
-          }
-          if (state.inspTarget === 'key') renderKeyStrip();
-          evaluateAllPg(); saveLocalState(); renderCombinedResults(); renderInspector();
-          showToast('✓ Bantu Baca AI selesai! Periksa Strip Verifikasi di bawah.', 'success');
-        } catch (err) {
-          showToast(`Gagal Bantu Baca AI: ${err.message}`, 'error');
-        } finally {
-          btn.disabled = false; btn.textContent = '🤖 Bantu Baca AI';
-        }
+      $('btnInspApplyAll').addEventListener('click', () => {
+        const src = getActiveInspSheet();
+        if (!src?.quads || !src?.workCanvas) return showToast('Pilih lembar yang memiliki foto & kalibrasi terlebih dahulu.', 'warning');
+        const sw = src.workCanvas.width, sh = src.workCanvas.height;
+        const normQuads = {};
+        Object.keys(src.quads).forEach(k => {
+          normQuads[k] = src.quads[k].map(p => ({ x: p.x / sw, y: p.y / sh }));
+        });
+        let applied = 0;
+        const targets = [state.keySheet, ...state.results].filter(t => t && t !== src && t.workCanvas);
+        targets.forEach(t => {
+          const tw = t.workCanvas.width, th = t.workCanvas.height;
+          t.quads = {};
+          Object.keys(normQuads).forEach(k => {
+            t.quads[k] = normQuads[k].map(p => ({ x: p.x * tw, y: p.y * th }));
+          });
+          scoreSheetFromQuads(t);
+          if (t === state.keySheet) syncKeyAnswersFromSheet(t);
+          applied++;
+        });
+        evaluateAllPg(); saveLocalState(); renderCombinedResults(); renderInspector();
+        showToast(applied ? `✓ Kalibrasi diterapkan ke ${applied} lembar lainnya.` : 'Belum ada lembar lain dengan foto aktif.', applied ? 'success' : 'info');
       });
 
       const nudgeInsp = (dx, dy) => {
@@ -3748,10 +4125,42 @@ Catatan PENTING:
         const f = e.target.files?.[0]; e.target.value = '';
         if (!f) return;
         state.ocrImage = await loadImageFromFile(f);
+        state.ocrCropRect = { x: 0, y: 0, w: 1, h: 1 };
         renderOcrCropCanvas();
       };
       $('inputOcrNativeCam').addEventListener('change', loadOcrImgFile);
       $('inputOcrUpload').addEventListener('change', loadOcrImgFile);
+      $('btnResetOcrCrop').addEventListener('click', () => {
+        state.ocrCropRect = { x: 0, y: 0, w: 1, h: 1 };
+        renderOcrCropCanvas();
+        showToast('Area potong direset ke foto penuh.', 'info');
+      });
+      const ocrCv = $('ocrCropCanvas');
+      const getOcrNormPt = (e) => {
+        const r = ocrCv.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))),
+          y: Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)))
+        };
+      };
+      ocrCv.addEventListener('pointerdown', (e) => {
+        if (!state.ocrImage) return;
+        state.ocrDragStart = getOcrNormPt(e);
+        ocrCv.setPointerCapture(e.pointerId);
+      });
+      ocrCv.addEventListener('pointermove', (e) => {
+        if (!state.ocrDragStart || !state.ocrImage) return;
+        const p = getOcrNormPt(e);
+        const x = Math.min(state.ocrDragStart.x, p.x);
+        const y = Math.min(state.ocrDragStart.y, p.y);
+        const w = Math.max(0.05, Math.abs(p.x - state.ocrDragStart.x));
+        const h = Math.max(0.05, Math.abs(p.y - state.ocrDragStart.y));
+        state.ocrCropRect = { x, y, w: Math.min(1 - x, w), h: Math.min(1 - y, h) };
+        renderOcrCropCanvas();
+      });
+      const endOcrDrag = () => { state.ocrDragStart = null; };
+      ocrCv.addEventListener('pointerup', endOcrDrag);
+      ocrCv.addEventListener('pointercancel', endOcrDrag);
       $('btnAddOcrRow').addEventListener('click', () => { state.ocrRows.push({ checked: true, id: '', name: '' }); renderOcrResultTable(); });
 
       $('btnRunOcrScan').addEventListener('click', async () => {
@@ -3760,7 +4169,7 @@ Catatan PENTING:
         const box = $('ocrProgressBox');
         box.classList.remove('hidden');
         try {
-          const { base64, dataUrl } = imageToBase64Jpeg(state.ocrImage, 1800, 0.9);
+          const { base64, dataUrl } = imageToBase64Jpeg(state.ocrImage, 1800, 0.9, state.ocrCropRect);
           if (mode === 'ai') {
             box.textContent = `⏳ Membaca Daftar Hadir via AI Vision (${state.aiModel})...`;
             const prompt = 'Ekstrak daftar peserta ujian dari gambar ini. Abaikan kop surat, judul, header tabel, nomor urut baris, kelas, dan kolom tanda tangan. Kembalikan HANYA JSON array: [{"id":"nomor peserta","name":"Nama Lengkap Siswa"}].';
@@ -3844,8 +4253,15 @@ Catatan PENTING:
           showToast(`Halaman Essay ke-${state.essayQueue.length} ditambahkan.`, 'success');
         } else if (mode === 'attendance') {
           state.ocrImage = img;
+          state.ocrCropRect = { x: 0, y: 0, w: 1, h: 1 };
           renderOcrCropCanvas();
         }
+      });
+
+      // Tutup modal non-kritis saat klik area luar (backdrop)
+      ['aiSettingsModal', 'pasteWordModal', 'attendanceModal', 'exportGuardModal'].forEach(id => {
+        const el = $(id);
+        el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('open'); });
       });
 
       // =========================================================================
