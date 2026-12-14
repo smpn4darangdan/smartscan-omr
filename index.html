@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SmartScan OMR &amp; Essay Pro V14.2 — Auto-Essay &amp; Alur Cepat</title>
+  <title>SmartScan OMR &amp; Essay Pro V14.3 — Smart Auto-Lock &amp; Presisi Tinggi</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -296,11 +296,11 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo">V14.2</div>
+        <div class="brand-logo">V14.3</div>
         <div>
           <h1 class="brand-title">
             SmartScan OMR &amp; Essay Pro
-            <span class="pill pill-v14">V14.2 Stabil</span>
+            <span class="pill pill-v14">V14.3 Smart-OMR</span>
           </h1>
           <div class="brand-sub">
             <span class="pill">🔒 Data Lokal Perangkat Ini</span>
@@ -738,6 +738,23 @@
             <button id="btnInspRotCCW" class="btn btn-xs">↺ -90°</button>
             <button id="btnInspRotCW" class="btn btn-xs">↻ +90°</button>
             <button id="btnInspAutoRelock" class="btn btn-primary btn-xs">🎯 Auto-Lock Ulang</button>
+            <button id="btnInspAiRead" class="btn btn-purple btn-xs">🤖 Bantu Baca AI</button>
+          </div>
+        </div>
+
+        <div id="inspBlockBarWrap">
+          <div id="blockPillBar" class="block-pill-bar"></div>
+          <div class="row-flex" style="margin-bottom:10px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;">
+            <span style="font-size:11.5px;font-weight:700;">Geser Halus:</span>
+            <button class="btn btn-xs" id="btnNudgeUp">↑</button>
+            <button class="btn btn-xs" id="btnNudgeDown">↓</button>
+            <button class="btn btn-xs" id="btnNudgeLeft">←</button>
+            <button class="btn btn-xs" id="btnNudgeRight">→</button>
+            <span style="font-size:11.5px;font-weight:700;margin-left:6px;">Sensitivitas:</span>
+            <button class="btn btn-xs insp-sens-btn" data-sens="thin">Tipis</button>
+            <button class="btn btn-xs insp-sens-btn" data-sens="smart">Cerdas</button>
+            <button class="btn btn-xs insp-sens-btn" data-sens="strict">Ketat</button>
+            <span style="font-size:11px;color:var(--muted);margin-left:auto;">Seret 4 pin sudut berlabel (misal 1A, 1D, 25D, 25A)</span>
           </div>
         </div>
 
@@ -1024,9 +1041,9 @@
       const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
       const SENS_PRESETS = {
-        thin: { minDelta: 8, minAbs: 17, label: 'Ultra Tipis' },
-        smart: { minDelta: 13, minAbs: 21, label: 'Cerdas' },
-        strict: { minDelta: 20, minAbs: 27, label: 'Ketat' }
+        thin: { minRel: 14, minGap: 8, label: 'Ultra Tipis' },
+        smart: { minRel: 21, minGap: 12, label: 'Cerdas' },
+        strict: { minRel: 31, minGap: 17, label: 'Ketat' }
       };
 
       const state = {
@@ -1079,246 +1096,7 @@
       };
 
       // =========================================================================
-      // 1. UTILITIES, TOAST, CLIPBOARD, STORAGE & MIGRATION
-      // =========================================================================
-      let toastTimer = null;
-      function showToast(msg, type = 'info') {
-        const w = $('toastWrap');
-        if (!w) return;
-        w.innerHTML = '';
-        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
-        const t = document.createElement('div');
-        t.className = `toast ${type}`;
-        t.textContent = msg;
-        t.title = 'Ketuk untuk menutup';
-        t.style.cursor = 'pointer';
-        t.addEventListener('click', () => t.remove());
-        w.appendChild(t);
-        toastTimer = setTimeout(() => {
-          t.style.opacity = '0';
-          t.style.transition = 'opacity 0.25s';
-          setTimeout(() => { if (t.parentNode) t.remove(); }, 260);
-        }, 2800);
-      }
-
-      function escHtml(s) {
-        return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-      }
-
-      function optLetters() {
-        return state.numOptions === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
-      }
-
-      function normId(raw) {
-        const s = String(raw || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
-        if (!s) return '';
-        return state.ignoreLeadingZero ? s.replace(/^0+(?=\d)/, '') : s;
-      }
-
-      function levenshtein(a, b) {
-        const m = a.length, n = b.length;
-        const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-        for (let i = 0; i <= m; i++) dp[i][0] = i;
-        for (let j = 0; j <= n; j++) dp[0][j] = j;
-        for (let i = 1; i <= m; i++) {
-          for (let j = 1; j <= n; j++) {
-            dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-          }
-        }
-        return dp[m][n];
-      }
-
-      function sanitizeModelName(m) {
-        let s = String(m || '').trim().toLowerCase();
-        if (!s || s === 'gemini-2.5-flash' || s === 'gemini-1.5-flash' || s === 'gemini-1.5-pro') return DEFAULT_MODEL;
-        return s;
-      }
-
-      function copyTextSafe(text) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          const ok = document.execCommand('copy');
-          ta.remove();
-          if (ok) return true;
-        } catch (e) {}
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text);
-            return true;
-          }
-        } catch (e) {}
-        return false;
-      }
-
-      function downloadCsv(filename, rows) {
-        const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      function loadImageFromFile(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error('Gagal memuat gambar'));
-            img.src = reader.result;
-          };
-          reader.onerror = () => reject(new Error('Gagal membaca file'));
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function loadImageFromDataUrl(url) {
-        return new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => reject(new Error('Gagal memuat gambar'));
-          img.src = url;
-        });
-      }
-
-      function imageToBase64Jpeg(img, maxDim = 1600, quality = 0.86) {
-        const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.width * sc));
-        c.height = Math.max(1, Math.round(img.height * sc));
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        const dataUrl = c.toDataURL('image/jpeg', quality);
-        return { dataUrl, base64: dataUrl.split(',')[1] };
-      }
-
-      function saveLocalState() {
-        try {
-          const compactPg = state.results.map(r => ({
-            fileName: r.fileName, id: r.id, name: r.name, manualAssigned: !!r.manualAssigned,
-            identityStatus: r.identityStatus, correct: r.correct, wrong: r.wrong, emptyCount: r.emptyCount,
-            doubleCount: r.doubleCount, score: r.score,
-            scan: r.scan ? { scannedId: r.scan.scannedId, lockedCount: r.scan.lockedCount, questions: r.scan.questions } : null
-          }));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            numQuestions: state.numQuestions, numOptions: state.numOptions, sensKey: state.sensKey,
-            ignoreLeadingZero: state.ignoreLeadingZero, formulaMode: state.formulaMode,
-            weightPg: state.weightPg, weightEssay: state.weightEssay,
-            keyAnswers: state.keyAnswers, masterStudents: state.masterStudents,
-            results: compactPg, numEssayQuestions: state.numEssayQuestions,
-            essaySubject: state.essaySubject, essayRubric: state.essayRubric,
-            essayPolicy: state.essayPolicy, essayResults: state.essayResults
-          }));
-        } catch (e) {}
-      }
-
-      function saveAiSettings() {
-        try {
-          localStorage.setItem(AI_KEY_STORAGE, JSON.stringify({ apiKey: state.aiApiKey, model: state.aiModel }));
-        } catch (e) {}
-        updateAiHeaderBadge();
-      }
-
-      function loadLocalState() {
-        const aiKeys = [AI_KEY_STORAGE, 'smartscan_v13_ai', 'smartscan_v12_ai', 'smartscan_v11_ai', 'smartscan_v10_ai', 'smartscan_v9_ai', 'smartscan_v8_ai', 'smartscan_v7_ai', 'smartscan_v6_ai'];
-        for (const k of aiKeys) {
-          try {
-            const raw = localStorage.getItem(k);
-            if (raw) {
-              const d = JSON.parse(raw);
-              if (d.apiKey) state.aiApiKey = String(d.apiKey).trim();
-              if (d.model) state.aiModel = sanitizeModelName(d.model);
-              if (state.aiApiKey) break;
-            }
-          } catch (e) {}
-        }
-        state.aiModel = sanitizeModelName(state.aiModel);
-
-        const stateKeys = [STORAGE_KEY, 'smartscan_v13_state', 'smartscan_v12_state', 'smartscan_v11_state', 'smartscan_v10_state', 'smartscan_v9_state', 'smartscan_v8_state', 'smartscan_v7_state'];
-        for (const k of stateKeys) {
-          try {
-            const raw = localStorage.getItem(k);
-            if (!raw) continue;
-            const d = JSON.parse(raw);
-            if (d.numQuestions) state.numQuestions = Math.max(1, Math.min(100, parseInt(d.numQuestions, 10) || 40));
-            if (d.numOptions) state.numOptions = parseInt(d.numOptions, 10) === 5 ? 5 : 4;
-            if (d.sensKey && SENS_PRESETS[d.sensKey]) state.sensKey = d.sensKey;
-            if (typeof d.ignoreLeadingZero === 'boolean') state.ignoreLeadingZero = d.ignoreLeadingZero;
-            if (d.formulaMode && ['bonus', 'weight', 'raw_combined'].includes(d.formulaMode)) state.formulaMode = d.formulaMode;
-            if (typeof d.weightPg === 'number') state.weightPg = d.weightPg;
-            if (typeof d.weightEssay === 'number') state.weightEssay = d.weightEssay;
-            if (Array.isArray(d.keyAnswers) && d.keyAnswers.length) {
-              state.keyAnswers = Array(100).fill('').map((_, i) => d.keyAnswers[i] || '');
-            }
-            if (Array.isArray(d.masterStudents)) state.masterStudents = d.masterStudents;
-            if (Array.isArray(d.results)) state.results = d.results;
-            if (d.numEssayQuestions) state.numEssayQuestions = Math.max(1, Math.min(20, parseInt(d.numEssayQuestions, 10) || 5));
-            if (typeof d.essaySubject === 'string') state.essaySubject = d.essaySubject;
-            if (Array.isArray(d.essayRubric) && d.essayRubric.length) state.essayRubric = d.essayRubric;
-            if (d.essayPolicy) {
-              state.essayPolicy = {
-                minAttemptScore: typeof d.essayPolicy.minAttemptScore === 'number' ? d.essayPolicy.minAttemptScore : 1,
-                roundStep: d.essayPolicy.roundStep === 1 ? 1 : 0.5
-              };
-            }
-            if (d.essayResults && typeof d.essayResults === 'object') state.essayResults = d.essayResults;
-            break;
-          } catch (e) {}
-        }
-      }
-
-      function updateAiHeaderBadge() {
-        const b = $('hdrAiStatus');
-        if (!b) return;
-        if (state.aiApiKey) {
-          b.textContent = `AI: Aktif (${state.aiModel})`;
-          b.style.background = 'rgba(16,185,129,0.28)';
-          b.style.borderColor = 'rgba(110,231,183,0.5)';
-        } else {
-          b.textContent = 'AI: Belum Diatur';
-          b.style.background = 'rgba(255,255,255,0.16)';
-          b.style.borderColor = 'rgba(255,255,255,0.22)';
-        }
-      }
-
-      function switchTab(tabId) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
-        if (tabId === 'tabResults') renderCombinedResults();
-        else if (tabId === 'tabAnalysis') renderAnalysisTable();
-        else if (tabId === 'tabInspector') renderInspector();
-        else if (tabId === 'tabEssay') {
-          renderEssayRubric();
-          renderEssayStudentSelect();
-          renderEssayPagesGrid();
-          renderEssaySavedTable();
-        }
-      }
-
-      function getActiveBlockDefs() {
-        const defs = [{ key: 'id', label: 'Area ID (10×10)', rows: 10, cols: 10, isId: true }];
-        const N = state.numQuestions;
-        const blocksCount = Math.ceil(N / 25);
-        for (let b = 0; b < blocksCount; b++) {
-          const start = b * 25 + 1;
-          const end = Math.min(N, (b + 1) * 25);
-          defs.push({ key: `blk${b}`, label: `Blok ${b + 1} (${start}–${end})`, startIdx: b * 25, rows: end - start + 1, cols: state.numOptions, isId: false });
-        }
-        return defs;
-      }
-
-      // =========================================================================
-      // 2. MESIN OMR DIRECT BUBBLE-LATTICE AUTO-LOCK (SHADOW-PROOF)
+      // 2. MESIN OMR DIRECT BUBBLE-LATTICE AUTO-LOCK V14.3 (SMART + HOMOGRAPHY)
       // =========================================================================
       function makeWorkCanvas(img, rotationDeg = 0, maxDim = 1150) {
         const rot = ((rotationDeg % 360) + 360) % 360;
@@ -1376,20 +1154,21 @@
 
       function detectBubblesCCL(grayInfo) {
         const { w, h, gray, integ } = grayInfo;
-        const winR = Math.max(12, Math.round(Math.min(w, h) * 0.022));
+        const winR = Math.max(12, Math.round(Math.min(w, h) * 0.024));
         const bin = new Uint8Array(w * h);
         for (let y = 0; y < h; y++) {
           const y0 = Math.max(0, y - winR), y1 = Math.min(h, y + winR + 1);
           for (let x = 0; x < w; x++) {
             const x0 = Math.max(0, x - winR), x1 = Math.min(w, x + winR + 1);
             const localBg = rectMean(integ, w, h, x0, y0, x1, y1);
-            if (gray[y * w + x] < localBg - 14) bin[y * w + x] = 1;
+            // Threshold adaptif lebih peka agar ring bulatan kosong tipis ikut tertangkap utuh
+            if (gray[y * w + x] < localBg - 11) bin[y * w + x] = 1;
           }
         }
 
         const visited = new Uint8Array(w * h);
         const minD = Math.max(6, Math.round(w * 0.011));
-        const maxD = Math.max(18, Math.round(w * 0.042));
+        const maxD = Math.max(22, Math.round(w * 0.052));
         const raw = [];
         const qx = new Int32Array(w * h);
         const qy = new Int32Array(w * h);
@@ -1407,10 +1186,8 @@
               count++;
               if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
               if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
-              if (count > maxD * maxD * 2) continue;
-              const nbrs = [
-                [cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]
-              ];
+              if (count > maxD * maxD * 2.2) continue;
+              const nbrs = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
               for (let k = 0; k < 4; k++) {
                 const nx = nbrs[k][0], ny = nbrs[k][1];
                 if (nx <= 0 || nx >= w - 1 || ny <= 0 || ny >= h - 1) continue;
@@ -1424,14 +1201,14 @@
             const bw = maxX - minX + 1, bh = maxY - minY + 1;
             if (bw < minD || bh < minD || bw > maxD || bh > maxD) continue;
             const ar = bw / bh;
-            if (ar < 0.65 || ar > 1.55) continue;
+            if (ar < 0.68 || ar > 1.48) continue;
             const fillRatio = count / (bw * bh);
-            if (fillRatio < 0.16 || fillRatio > 0.94) continue;
+            if (fillRatio < 0.10 || fillRatio > 0.96) continue;
             raw.push({ cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, d: (bw + bh) / 2, bw, bh });
           }
         }
 
-        if (raw.length < 18) return { bubbles: raw, medianD: Math.max(12, Math.round(w * 0.02)) };
+        if (raw.length < 18) return { bubbles: raw, medianD: Math.max(12, Math.round(w * 0.025)) };
 
         // Diameter modus via histogram 2px
         const hist = new Map();
@@ -1441,14 +1218,14 @@
         });
         let modeD = 16, bestCnt = 0;
         hist.forEach((cnt, dVal) => { if (cnt > bestCnt) { bestCnt = cnt; modeD = dVal; } });
-        const filtered = raw.filter(b => b.d >= modeD * 0.68 && b.d <= modeD * 1.42);
+        const filtered = raw.filter(b => b.d >= modeD * 0.72 && b.d <= modeD * 1.38);
         return { bubbles: filtered, medianD: modeD };
       }
 
       function estimateSkewDeg(bubbles, medianD) {
         if (bubbles.length < 30) return 0;
         const angles = [];
-        const minDx = medianD * 1.05, maxDx = medianD * 2.8, maxDy = medianD * 0.7;
+        const minDx = medianD * 1.05, maxDx = medianD * 2.8, maxDy = medianD * 0.65;
         for (let i = 0; i < bubbles.length; i++) {
           const a = bubbles[i];
           for (let j = i + 1; j < bubbles.length; j++) {
@@ -1466,6 +1243,22 @@
         return angles[Math.floor(angles.length / 2)];
       }
 
+      function fitLineXofY(pts, fallbackX) {
+        if (!pts || pts.length < 2) return () => fallbackX;
+        let sx = 0, sy = 0, syy = 0, sxy = 0;
+        const n = pts.length;
+        for (let i = 0; i < n; i++) {
+          sx += pts[i].x; sy += pts[i].y;
+          syy += pts[i].y * pts[i].y; sxy += pts[i].x * pts[i].y;
+        }
+        const denom = n * syy - sy * sy;
+        if (Math.abs(denom) < 1e-4) return () => sx / n;
+        const m = (n * sxy - sx * sy) / denom;
+        const b = (sx - m * sy) / n;
+        if (Math.abs(m) > 0.16) return () => sx / n; // Tolak kemiringan ekstrem akibat outlier
+        return (y) => m * y + b;
+      }
+
       function buildDefaultQuads(w, h) {
         const quads = {
           id: [
@@ -1476,17 +1269,23 @@
           ]
         };
         const blkX = [
-          [0.215, 0.345],
-          [0.405, 0.535],
-          [0.595, 0.725],
-          [0.785, 0.915]
+          [0.19, 0.34],
+          [0.42, 0.57],
+          [0.65, 0.80],
+          [0.84, 0.96]
         ];
+        const defs = getActiveBlockDefs().filter(d => !d.isId);
         for (let b = 0; b < 4; b++) {
+          const def = defs[b];
+          const activeRows = def ? def.rows : 25;
+          const yStart = h * 0.43;
+          const yEnd25 = h * 0.87;
+          const yEnd = yStart + (yEnd25 - yStart) * ((activeRows - 1) / 24);
           quads[`blk${b}`] = [
-            { x: w * blkX[b][0], y: h * 0.43 },
-            { x: w * blkX[b][1], y: h * 0.43 },
-            { x: w * blkX[b][1], y: h * 0.87 },
-            { x: w * blkX[b][0], y: h * 0.87 }
+            { x: w * blkX[b][0], y: yStart },
+            { x: w * blkX[b][1], y: yStart },
+            { x: w * blkX[b][1], y: yEnd },
+            { x: w * blkX[b][0], y: yEnd }
           ];
         }
         return quads;
@@ -1494,103 +1293,334 @@
 
       function fitQuadsFromBubbles(bubbles, medianD, w, h) {
         const quads = buildDefaultQuads(w, h);
-        if (bubbles.length < 40) return quads;
+        if (bubbles.length < 36) return quads;
 
-        // Pisahkan Zona ID (atas, y < 0.42*h, kiri x < 0.62*w) dan Zona PG (bawah, y >= 0.37*h)
-        const ys = bubbles.map(b => b.cy).sort((a, b) => a - b);
-        const minYAll = ys[0], maxYAll = ys[ys.length - 1];
-        const spanY = Math.max(100, maxYAll - minYAll);
-        const splitY = minYAll + spanY * 0.36;
+        // 1. Kelompokkan bulatan menjadi baris-baris horizontal
+        const byY = [...bubbles].sort((a, b) => a.cy - b.cy);
+        const rows = [];
+        for (let i = 0; i < byY.length; i++) {
+          const b = byY[i];
+          const last = rows[rows.length - 1];
+          if (!last || Math.abs(b.cy - last.meanY) > medianD * 0.55) {
+            rows.push({ items: [b], sumY: b.cy, meanY: b.cy });
+          } else {
+            last.items.push(b);
+            last.sumY += b.cy;
+            last.meanY = last.sumY / last.items.length;
+          }
+        }
+        const validRows = rows.filter(r => r.items.length >= 4);
+        if (validRows.length < 8) return quads;
 
-        const pgBubbles = bubbles.filter(b => b.cy >= splitY - medianD * 0.5);
-        const idBubbles = bubbles.filter(b => b.cy < splitY + medianD * 0.4 && b.cx < w * 0.66);
+        // Hitung jarak antar-baris normal (rowPitch)
+        const dys = [];
+        for (let i = 1; i < validRows.length; i++) {
+          const dy = validRows[i].meanY - validRows[i - 1].meanY;
+          if (dy > medianD * 0.85 && dy < medianD * 2.8) dys.push(dy);
+        }
+        dys.sort((a, b) => a - b);
+        const rowPitch = dys.length ? dys[Math.floor(dys.length / 2)] : medianD * 1.6;
 
-        // Lock Zona ID jika cukup bulatan
-        if (idBubbles.length >= 25) {
-          const ixs = idBubbles.map(b => b.cx).sort((a, b) => a - b);
-          const iys = idBubbles.map(b => b.cy).sort((a, b) => a - b);
-          const x0 = ixs[Math.floor(ixs.length * 0.02)], x1 = ixs[Math.floor(ixs.length * 0.98)];
-          const y0 = iys[Math.floor(iys.length * 0.02)], y1 = iys[Math.floor(iys.length * 0.98)];
-          if (x1 - x0 > medianD * 4 && y1 - y0 > medianD * 4) {
-            quads.id = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+        // 2. Pisahkan pita vertikal berdasarkan celah kosong nyata (> 1.55 * rowPitch)
+        // Ini mencegah foto Kunci PG yang ter-zoom memotong PG di baris 9!
+        const bands = [[validRows[0]]];
+        for (let i = 1; i < validRows.length; i++) {
+          const gap = validRows[i].meanY - validRows[i - 1].meanY;
+          if (gap > rowPitch * 1.55) bands.push([validRows[i]]);
+          else bands[bands.length - 1].push(validRows[i]);
+        }
+
+        // Pilih Pita PG = pita dengan jumlah bulatan terbanyak (dan minimal 10 baris)
+        let pgBandIdx = 0, bestScore = -1;
+        bands.forEach((bnd, idx) => {
+          const totalBub = bnd.reduce((s, r) => s + r.items.length, 0);
+          const sc = totalBub + (bnd.length >= 15 ? 200 : 0) + idx * 15;
+          if (sc > bestScore) { bestScore = sc; pgBandIdx = idx; }
+        });
+        const pgRows = bands[pgBandIdx];
+        const pgBubbles = pgRows.flatMap(r => r.items);
+
+        // 3. Kunci Zona ID hanya dari pita di ATAS Pita PG (jika terlihat)
+        if (pgBandIdx > 0) {
+          const idRows = bands.slice(0, pgBandIdx).flat();
+          const idBubbles = idRows.flatMap(r => r.items).filter(b => b.cx < w * 0.68);
+          if (idRows.length >= 3 && idBubbles.length >= 18) {
+            const idDys = [];
+            for (let i = 1; i < idRows.length; i++) {
+              const d = idRows[i].meanY - idRows[i - 1].meanY;
+              if (d > medianD * 0.8 && d < medianD * 2.6) idDys.push(d);
+            }
+            idDys.sort((a, b) => a - b);
+            const idRowPitch = idDys.length ? idDys[Math.floor(idDys.length / 2)] : rowPitch;
+            // Jangkar bawah tepat di baris angka 9 (baris terakhir Zona ID) agar kotak tulis tangan tidak ikut terbaca
+            const idYBot = idRows[idRows.length - 1].meanY;
+            const idYTop = Math.max(8, idYBot - 9 * idRowPitch);
+            const ixs = idBubbles.map(b => b.cx).sort((a, b) => a - b);
+            const idX0 = ixs[Math.floor(ixs.length * 0.02)];
+            const idX1 = ixs[Math.floor(ixs.length * 0.98)];
+            if (idX1 - idX0 > medianD * 4) {
+              quads.id = [
+                { x: idX0, y: idYTop },
+                { x: idX1, y: idYTop },
+                { x: idX1, y: idYBot },
+                { x: idX0, y: idYBot }
+              ];
+            }
           }
         }
 
-        // Cluster kolom PG berdasarkan celah horizontal > 1.9 * medianD
-        if (pgBubbles.length >= 40) {
-          const sortedX = [...pgBubbles].sort((a, b) => a.cx - b.cx);
-          const clusters = [];
-          let cur = [sortedX[0]];
-          for (let i = 1; i < sortedX.length; i++) {
-            if (sortedX[i].cx - sortedX[i - 1].cx > medianD * 2.15) {
-              if (cur.length >= 16) clusters.push(cur);
-              cur = [sortedX[i]];
+        // 4. Hitung garis Y presisi untuk baris PG 0..24
+        const pgDys = [];
+        for (let i = 1; i < pgRows.length; i++) {
+          const d = pgRows[i].meanY - pgRows[i - 1].meanY;
+          if (d > medianD * 0.85 && d < medianD * 2.5) pgDys.push(d);
+        }
+        pgDys.sort((a, b) => a - b);
+        const pgPitchY = pgDys.length ? pgDys[Math.floor(pgDys.length / 2)] : rowPitch;
+        const yTopPG = pgRows[0].meanY;
+        const getPgRowY = (rIdx) => {
+          const targetY = yTopPG + rIdx * pgPitchY;
+          // Jika ada baris nyata sangat dekat, gunakan Y aktual baris tersebut
+          let bestRow = null, bestDiff = pgPitchY * 0.35;
+          for (let i = 0; i < pgRows.length; i++) {
+            const diff = Math.abs(pgRows[i].meanY - targetY);
+            if (diff < bestDiff) { bestDiff = diff; bestRow = pgRows[i]; }
+          }
+          return bestRow ? bestRow.meanY : targetY;
+        };
+
+        // 5. Deteksi kolom PG via 1D X-Density Histogram + Pencocokan Sisir Blok (K = numOptions)
+        const hist = new Float32Array(w);
+        const sig = Math.max(2, medianD * 0.24);
+        const rad = Math.ceil(sig * 2.5);
+        for (let i = 0; i < pgBubbles.length; i++) {
+          const cx = Math.round(pgBubbles[i].cx);
+          const x0 = Math.max(0, cx - rad), x1 = Math.min(w - 1, cx + rad);
+          for (let x = x0; x <= x1; x++) {
+            const d = (x - cx) / sig;
+            hist[x] += Math.exp(-0.5 * d * d);
+          }
+        }
+
+        const minPeakHeight = Math.max(3.8, pgRows.length * 0.24);
+        const rawPeaks = [];
+        for (let x = 3; x < w - 3; x++) {
+          const v = hist[x];
+          if (v >= minPeakHeight && v >= hist[x - 1] && v >= hist[x + 1] && v >= hist[x - 2] && v >= hist[x + 2]) {
+            rawPeaks.push({ x, v });
+          }
+        }
+        // Gabungkan puncak terlalu berdekatan (< 0.9 * medianD)
+        const peaks = [];
+        rawPeaks.forEach(p => {
+          const last = peaks[peaks.length - 1];
+          if (last && (p.x - last.x) < medianD * 0.92) {
+            if (p.v > last.v) { last.x = p.x; last.v = p.v; }
+          } else {
+            peaks.push({ ...p });
+          }
+        });
+
+        const K = state.numOptions;
+        if (peaks.length >= K) {
+          // Cari jarak kolom internal (dx) antar A->B->C->D
+          const dxs = [];
+          for (let i = 1; i < peaks.length; i++) {
+            const d = peaks[i].x - peaks[i - 1].x;
+            if (d >= medianD * 1.0 && d <= medianD * 2.8) dxs.push(d);
+          }
+          dxs.sort((a, b) => a - b);
+          const dx = dxs.length ? dxs[Math.floor(dxs.length * 0.38)] : medianD * 1.65;
+
+          // Kelompokkan puncak menjadi blok K kolom berturut-turut dari kiri ke kanan
+          const foundBlocks = [];
+          let i = 0;
+          while (i <= peaks.length - K && foundBlocks.length < 4) {
+            let validBlock = true;
+            for (let j = 0; j < K - 1; j++) {
+              const gap = peaks[i + j + 1].x - peaks[i + j].x;
+              if (gap < dx * 0.72 || gap > dx * 1.38) { validBlock = false; break; }
+            }
+            if (validBlock) {
+              foundBlocks.push({ xLeft: peaks[i].x, xRight: peaks[i + K - 1].x });
+              i += K;
             } else {
-              cur.push(sortedX[i]);
+              i += 1;
             }
           }
-          if (cur.length >= 16) clusters.push(cur);
 
-          // Ambil sampai 4 blok utama dari kiri ke kanan
-          const validBlocks = clusters.slice(0, 4);
-          validBlocks.forEach((grp, idx) => {
-            const gxs = grp.map(b => b.cx).sort((a, b) => a - b);
-            const gys = grp.map(b => b.cy).sort((a, b) => a - b);
-            const x0 = gxs[Math.floor(gxs.length * 0.02)], x1 = gxs[Math.floor(gxs.length * 0.98)];
-            const y0 = gys[Math.floor(gys.length * 0.02)], y1 = gys[Math.floor(gys.length * 0.98)];
-            if (x1 - x0 > medianD * 2.2 && y1 - y0 > medianD * 5) {
-              quads[`blk${idx}`] = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
-            }
+          // Hitung quad tiap blok dengan regresi garis tepi kiri/kanan + panjang baris sesuai soal aktif (misal Blok 2: 26-40)
+          const defs = getActiveBlockDefs().filter(d => !d.isId);
+          foundBlocks.forEach((fb, bIdx) => {
+            const def = defs[bIdx];
+            const activeRows = def ? def.rows : 25;
+            const yStart = getPgRowY(0);
+            const yEnd = getPgRowY(activeRows - 1);
+
+            const leftPts = pgBubbles.filter(b => Math.abs(b.cx - fb.xLeft) <= dx * 0.36).map(b => ({ x: b.cx, y: b.cy }));
+            const rightPts = pgBubbles.filter(b => Math.abs(b.cx - fb.xRight) <= dx * 0.36).map(b => ({ x: b.cx, y: b.cy }));
+            const fnLeft = fitLineXofY(leftPts, fb.xLeft);
+            const fnRight = fitLineXofY(rightPts, fb.xRight);
+
+            quads[`blk${bIdx}`] = [
+              { x: fnLeft(yStart), y: yStart },
+              { x: fnRight(yStart), y: yStart },
+              { x: fnRight(yEnd), y: yEnd },
+              { x: fnLeft(yEnd), y: yEnd }
+            ];
           });
         }
+
         return quads;
       }
 
-      function interpQuad(quad, u, v) {
-        const tl = quad[0], tr = quad[1], br = quad[2], bl = quad[3];
-        const topX = tl.x + (tr.x - tl.x) * u;
-        const topY = tl.y + (tr.y - tl.y) * u;
-        const botX = bl.x + (br.x - bl.x) * u;
-        const botY = bl.y + (br.y - bl.y) * u;
-        return { x: topX + (botX - topX) * v, y: topY + (botY - topY) * v };
+      // Projective Homography 3x3 eksak dari unit square [0,1]x[0,1] ke quad (TL, TR, BR, BL)
+      function makeQuadProjector(quad) {
+        const x0 = quad[0].x, y0 = quad[0].y;
+        const x1 = quad[1].x, y1 = quad[1].y;
+        const x2 = quad[2].x, y2 = quad[2].y;
+        const x3 = quad[3].x, y3 = quad[3].y;
+
+        const dx1 = x1 - x2, dy1 = y1 - y2;
+        const dx2 = x3 - x2, dy2 = y3 - y2;
+        const sx = x0 - x1 + x2 - x3;
+        const sy = y0 - y1 + y2 - y3;
+        const denom = dx1 * dy2 - dx2 * dy1;
+
+        if (Math.abs(denom) < 1e-6 || (Math.abs(sx) < 1e-4 && Math.abs(sy) < 1e-4)) {
+          return (u, v) => ({
+            x: x0 + (x1 - x0) * u + (x3 - x0) * v + (x0 - x1 + x2 - x3) * u * v,
+            y: y0 + (y1 - y0) * u + (y3 - y0) * v + (y0 - y1 + y2 - y3) * u * v
+          });
+        }
+        const g = (sx * dy2 - sy * dx2) / denom;
+        const h = (dx1 * sy - dy1 * sx) / denom;
+        const a = x1 - x0 + g * x1;
+        const b = x3 - x0 + h * x3;
+        const c = x0;
+        const d = y1 - y0 + g * y1;
+        const e = y3 - y0 + h * y3;
+        const f = y0;
+        return (u, v) => {
+          const w = g * u + h * v + 1;
+          return { x: (a * u + b * v + c) / w, y: (d * u + e * v + f) / w };
+        };
       }
 
-      function sampleBubbleDarkness(grayInfo, cx, cy, r) {
-        const { w, h, integ } = grayInfo;
-        const ir = Math.max(2.5, r * 0.56);
-        const bgR = Math.max(14, r * 2.6);
-        const inner = rectMean(integ, w, h, cx - ir, cy - ir, cx + ir, cy + ir);
-        const bg = rectMean(integ, w, h, cx - bgR, cy - bgR, cx + bgR, cy + bgR);
-        return Math.max(0, bg - inner);
+      // Putih kertas lokal (persentil ke-85) agar kebal bayangan & tidak terpengaruh bulatan hitam tetangga
+      function computeLocalPaperWhite(grayInfo, x0, y0, x1, y1) {
+        const { w, h, gray } = grayInfo;
+        const ax = Math.max(0, Math.min(w - 1, Math.floor(x0)));
+        const ay = Math.max(0, Math.min(h - 1, Math.floor(y0)));
+        const bx = Math.max(ax + 1, Math.min(w - 1, Math.ceil(x1)));
+        const by = Math.max(ay + 1, Math.min(h - 1, Math.ceil(y1)));
+        const vals = [];
+        for (let y = ay; y <= by; y += 2) {
+          const off = y * w;
+          for (let x = ax; x <= bx; x += 2) vals.push(gray[off + x]);
+        }
+        if (!vals.length) return 210;
+        vals.sort((a, b) => a - b);
+        return vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.85))];
+      }
+
+      // Circular Disk Micro-Search: mencari pusat arsiran dalam radius kecil ±24% r tanpa menyentuh ring luar
+      function measureBubbleFill(grayInfo, cx, cy, r, paperWhite, bubbles) {
+        const { w, h, gray } = grayInfo;
+        const ir = Math.max(2.6, r * 0.60);
+        const ir2 = ir * ir;
+        const irInt = Math.ceil(ir);
+        const darkThresh = paperWhite - Math.max(22, paperWhite * 0.16);
+        const shift = Math.max(1.5, r * 0.24);
+
+        const cands = [
+          { x: cx, y: cy },
+          { x: cx - shift, y: cy },
+          { x: cx + shift, y: cy },
+          { x: cx, y: cy - shift },
+          { x: cx, y: cy + shift }
+        ];
+        if (bubbles && bubbles.length) {
+          let nearB = null, nearD = r * 0.72;
+          for (let i = 0; i < bubbles.length; i++) {
+            const b = bubbles[i];
+            if (Math.abs(b.cx - cx) > nearD || Math.abs(b.cy - cy) > nearD) continue;
+            const d = Math.hypot(b.cx - cx, b.cy - cy);
+            if (d < nearD) { nearD = d; nearB = b; }
+          }
+          if (nearB) cands.push({ x: nearB.cx, y: nearB.cy });
+        }
+
+        let bestScore = -1, bestX = cx, bestY = cy;
+        for (let ci = 0; ci < cands.length; ci++) {
+          const tx = cands[ci].x, ty = cands[ci].y;
+          const xMin = Math.max(0, Math.floor(tx - irInt));
+          const xMax = Math.min(w - 1, Math.ceil(tx + irInt));
+          const yMin = Math.max(0, Math.floor(ty - irInt));
+          const yMax = Math.min(h - 1, Math.ceil(ty + irInt));
+          let sum = 0, darkCnt = 0, tot = 0;
+          for (let y = yMin; y <= yMax; y++) {
+            const dy = y - ty;
+            const dy2 = dy * dy;
+            const off = y * w;
+            for (let x = xMin; x <= xMax; x++) {
+              const dx = x - tx;
+              if (dx * dx + dy2 > ir2) continue;
+              const g = gray[off + x];
+              sum += g;
+              if (g < darkThresh) darkCnt++;
+              tot++;
+            }
+          }
+          if (!tot) continue;
+          const meanG = sum / tot;
+          const darkFrac = darkCnt / tot;
+          const score = Math.max(0, paperWhite - meanG) * 0.78 + darkFrac * 58;
+          if (score > bestScore) {
+            bestScore = score; bestX = tx; bestY = ty;
+          }
+        }
+        return { score: Math.max(0, bestScore), x: bestX, y: bestY };
       }
 
       function scoreSheetFromQuads(sheet) {
         if (!sheet || !sheet.grayInfo || !sheet.quads) return;
         const sens = SENS_PRESETS[state.sensKey] || SENS_PRESETS.smart;
         const letters = optLetters();
-        const rEst = Math.max(5, (sheet.medianD || 16) * 0.48);
 
-        // 1. Baca Zona ID (10 kolom × 10 baris 0..9)
+        // 1. Baca Zona ID (10 kolom × 10 baris 0..9) dengan Homography & Putih Kertas Per-Kolom
         const idQuad = sheet.quads.id;
+        const idProj = makeQuadProjector(idQuad);
+        const idColPitch = Math.hypot(idQuad[1].x - idQuad[0].x, idQuad[1].y - idQuad[0].y) / 9;
+        const idRowPitch = Math.hypot(idQuad[3].x - idQuad[0].x, idQuad[3].y - idQuad[0].y) / 9;
+        const rId = Math.max(4, Math.min(24, Math.min(idColPitch, idRowPitch) * 0.30));
+
         let idDigits = '';
         const idPts = [];
         for (let col = 0; col < 10; col++) {
           const u = col / 9;
+          const pTop = idProj(u, 0), pBot = idProj(u, 1);
+          const colWhite = computeLocalPaperWhite(
+            sheet.grayInfo,
+            Math.min(pTop.x, pBot.x) - rId * 1.5, Math.min(pTop.y, pBot.y) - rId,
+            Math.max(pTop.x, pBot.x) + rId * 1.5, Math.max(pTop.y, pBot.y) + rId
+          );
           const colScores = [];
           for (let row = 0; row < 10; row++) {
-            const v = row / 9;
-            const pt = interpQuad(idQuad, u, v);
-            const score = sampleBubbleDarkness(sheet.grayInfo, pt.x, pt.y, rEst);
-            colScores.push({ row, score, x: pt.x, y: pt.y });
+            const pt = idProj(u, row / 9);
+            const m = measureBubbleFill(sheet.grayInfo, pt.x, pt.y, rId, colWhite, sheet.bubbles);
+            colScores.push({ row, score: m.score, x: m.x, y: m.y });
           }
           const sorted = [...colScores].sort((a, b) => b.score - a.score);
-          const best = sorted[0], second = sorted[1];
-          const isFilled = best.score >= sens.minAbs && (best.score - second.score) >= sens.minDelta * 0.75;
-          if (isFilled) idDigits += String(best.row);
-          idPts.push({ col, chosen: isFilled ? best.row : -1, cells: colScores });
+          const base = sorted[5] ? sorted[5].score : 0;
+          const relBest = sorted[0].score - base;
+          const relSecond = sorted[1].score - base;
+          const isFilled = relBest >= sens.minRel * 0.9 && (relBest - relSecond) >= sens.minGap * 0.7;
+          if (isFilled) idDigits += String(sorted[0].row);
+          idPts.push({ col, chosen: isFilled ? sorted[0].row : -1, cells: colScores });
         }
 
-        // 2. Baca Zona PG per blok (25 soal per blok)
+        // 2. Baca Zona PG per blok dengan Homography 3x3 & Pemetaan Baris Aktif Eksak (Blok 1: 1-25, Blok 2: 26-40/50)
         const prevQs = sheet.scan?.questions || [];
         const questions = Array.from({ length: 100 }, (_, i) => ({
           qNum: i + 1,
@@ -1603,30 +1633,46 @@
         defs.forEach(def => {
           const quad = sheet.quads[def.key];
           if (!quad) return;
-          const fullRows = 25; // LJK standar 25 baris per blok
+          const proj = makeQuadProjector(quad);
+          const colPitch = Math.hypot(quad[1].x - quad[0].x, quad[1].y - quad[0].y) / Math.max(1, def.cols - 1);
+          const rowPitch = Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y) / Math.max(1, def.rows - 1);
+          const rBlk = Math.max(4, Math.min(26, Math.min(colPitch, rowPitch) * 0.30));
+
           for (let rIdx = 0; rIdx < def.rows; rIdx++) {
             const qIdx = def.startIdx + rIdx;
-            const v = fullRows > 1 ? rIdx / (fullRows - 1) : 0;
+            const v = def.rows > 1 ? rIdx / (def.rows - 1) : 0;
+            const pL = proj(0, v), pR = proj(1, v);
+            const rowWhite = computeLocalPaperWhite(
+              sheet.grayInfo,
+              Math.min(pL.x, pR.x) - rBlk * 1.4, Math.min(pL.y, pR.y) - rBlk * 1.4,
+              Math.max(pL.x, pR.x) + rBlk * 1.4, Math.max(pL.y, pR.y) + rBlk * 1.4
+            );
+
             const rowCells = [];
             for (let cIdx = 0; cIdx < def.cols; cIdx++) {
               const u = def.cols > 1 ? cIdx / (def.cols - 1) : 0;
-              const pt = interpQuad(quad, u, v);
-              const score = sampleBubbleDarkness(sheet.grayInfo, pt.x, pt.y, rEst);
-              rowCells.push({ opt: letters[cIdx], score, x: pt.x, y: pt.y });
+              const pt = proj(u, v);
+              const m = measureBubbleFill(sheet.grayInfo, pt.x, pt.y, rBlk, rowWhite, sheet.bubbles);
+              rowCells.push({ opt: letters[cIdx], score: m.score, x: m.x, y: m.y, r: rBlk });
             }
             questions[qIdx].cells = rowCells;
             if (questions[qIdx].manualEdited) continue;
 
             const sorted = [...rowCells].sort((a, b) => b.score - a.score);
             const best = sorted[0], second = sorted[1] || { score: 0 };
-            if (best.score < sens.minAbs) {
+            // Baseline kosong = rata-rata 2 bulatan paling terang di baris tersebut
+            const light1 = sorted[sorted.length - 1]?.score || 0;
+            const light2 = sorted[sorted.length - 2]?.score || light1;
+            const rowBase = (light1 + light2) * 0.5;
+            const relBest = best.score - rowBase;
+            const relSecond = second.score - rowBase;
+
+            if (relBest < sens.minRel) {
               questions[qIdx].answer = '';
-            } else if (second.score >= sens.minAbs && (best.score - second.score) < sens.minDelta * 0.65) {
+            } else if (relSecond >= sens.minRel * 0.85 && (relBest - relSecond) < sens.minGap) {
               questions[qIdx].answer = 'DOUBLE';
-            } else if ((best.score - second.score) >= sens.minDelta * 0.7 || best.score >= sens.minAbs + 14) {
-              questions[qIdx].answer = best.opt;
             } else {
-              questions[qIdx].answer = '';
+              questions[qIdx].answer = best.opt;
             }
           }
         });
@@ -1667,6 +1713,7 @@
           rotation: ((rotation % 360) + 360) % 360,
           workCanvas,
           grayInfo,
+          bubbles: det.bubbles,
           medianD: det.medianD,
           lockedCount: det.bubbles.length,
           quads,
@@ -2330,15 +2377,16 @@
             const key = state.keyAnswers[i] || '';
             q.cells.forEach(c => {
               const cx = c.x - sx, cy = c.y - sy;
+              const cr = c.r || rDraw;
               if (cx < -15 || cy < -15 || cx > canvas.width + 15 || cy > canvas.height + 15) return;
-              ctx.beginPath(); ctx.arc(cx, cy, rDraw, 0, Math.PI * 2);
+              ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2);
               if (q.answer === c.opt) {
                 const isOk = opts.isKey || !key || q.answer === key;
                 ctx.strokeStyle = isOk ? '#10b981' : '#ef4444';
-                ctx.lineWidth = 2.8;
+                ctx.lineWidth = 3;
                 ctx.stroke();
               } else if (q.answer === 'DOUBLE') {
-                ctx.strokeStyle = 'rgba(124,58,237,0.65)'; ctx.lineWidth = 1.6; ctx.stroke();
+                ctx.strokeStyle = 'rgba(147,51,234,0.85)'; ctx.lineWidth = 2; ctx.stroke();
               } else {
                 ctx.strokeStyle = 'rgba(245,158,11,0.34)'; ctx.lineWidth = 1; ctx.stroke();
               }
@@ -2346,10 +2394,10 @@
           }
         }
 
-        // Gambar 4 pin blok aktif jika mode kalibrasi
+        // Gambar 4 pin blok aktif dengan label eksak (misal 1A, 1D, 25D, 25A atau 26A, 26D, 40D, 40A)
         if (opts.activeBlock && sheet.quads?.[opts.activeBlock]) {
           const qd = sheet.quads[opts.activeBlock];
-          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
           ctx.beginPath();
           qd.forEach((p, idx) => {
             const px = p.x - sx, py = p.y - sy;
@@ -2357,13 +2405,25 @@
           });
           ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
 
-          const pinLabels = ['TL', 'TR', 'BR', 'BL'];
+          let pinLabels = ['TL', 'TR', 'BR', 'BL'];
+          const def = getActiveBlockDefs().find(d => d.key === opts.activeBlock);
+          if (def) {
+            if (def.isId) {
+              pinLabels = ['0·1', '0·10', '9·10', '9·1'];
+            } else {
+              const firstQ = def.startIdx + 1;
+              const lastQ = def.startIdx + def.rows;
+              const lastOpt = optLetters()[def.cols - 1] || 'D';
+              pinLabels = [`${firstQ}A`, `${firstQ}${lastOpt}`, `${lastQ}${lastOpt}`, `${lastQ}A`];
+            }
+          }
+
           qd.forEach((p, idx) => {
             const px = p.x - sx, py = p.y - sy;
-            ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2);
             ctx.fillStyle = '#ef4444'; ctx.fill();
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9.5px sans-serif';
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(pinLabels[idx], px, py);
           });
@@ -2680,6 +2740,7 @@
           state.inspActiveBlock = b.dataset.iblk;
           renderInspector();
         }));
+        document.querySelectorAll('.insp-sens-btn').forEach(b => b.classList.toggle('btn-primary', b.dataset.sens === state.sensKey));
 
         const cv = $('inspectorCanvas');
         const strip = $('inspLiveStrip');
@@ -3010,6 +3071,11 @@
         state.numQuestions = Math.max(1, Math.min(100, parseInt($('numQuestionsInput').value, 10) || 40));
         $('numQuestionsInput').value = state.numQuestions;
         document.querySelectorAll('.q-preset').forEach(b => b.classList.toggle('btn-primary', parseInt(b.dataset.q, 10) === state.numQuestions));
+        if (state.keySheet?.bubbles) {
+          state.keySheet.quads = fitQuadsFromBubbles(state.keySheet.bubbles, state.keySheet.medianD, state.keySheet.workCanvas.width, state.keySheet.workCanvas.height);
+          scoreSheetFromQuads(state.keySheet);
+          syncKeyAnswersFromSheet(state.keySheet);
+        }
         evaluateAllPg(); saveLocalState(); renderKeyStrip(); renderCombinedResults();
       });
       document.querySelectorAll('.q-preset').forEach(b => b.addEventListener('click', () => {
@@ -3018,7 +3084,11 @@
       }));
       $('numOptionsSelect').addEventListener('change', () => {
         state.numOptions = parseInt($('numOptionsSelect').value, 10) === 5 ? 5 : 4;
-        if (state.keySheet) scoreSheetFromQuads(state.keySheet);
+        if (state.keySheet?.bubbles) {
+          state.keySheet.quads = fitQuadsFromBubbles(state.keySheet.bubbles, state.keySheet.medianD, state.keySheet.workCanvas.width, state.keySheet.workCanvas.height);
+          scoreSheetFromQuads(state.keySheet);
+          syncKeyAnswersFromSheet(state.keySheet);
+        }
         state.results.forEach(s => { if (s.workCanvas) scoreSheetFromQuads(s); });
         evaluateAllPg(); saveLocalState(); renderKeyStrip(); renderCombinedResults();
       });
@@ -3149,6 +3219,7 @@
         const qd = state.pgVerifyItem?.sheet?.quads?.[state.vActiveBlock];
         if (!qd) return;
         qd.forEach(p => { p.x += dx; p.y += dy; });
+        clearBlockManualEdits(state.pgVerifyItem.sheet, state.vActiveBlock);
         scoreSheetFromQuads(state.pgVerifyItem.sheet);
         renderVerifyModalContent();
       };
@@ -3156,6 +3227,15 @@
       $('btnVerNudgeD').addEventListener('click', () => nudgeVerifyBlk(0, 3));
       $('btnVerNudgeL').addEventListener('click', () => nudgeVerifyBlk(-3, 0));
       $('btnVerNudgeR').addEventListener('click', () => nudgeVerifyBlk(3, 0));
+
+      function clearBlockManualEdits(sheet, blockKey) {
+        const def = getActiveBlockDefs().find(d => d.key === blockKey && !d.isId);
+        if (!def || !sheet?.scan?.questions) return;
+        for (let r = 0; r < def.rows; r++) {
+          const q = sheet.scan.questions[def.startIdx + r];
+          if (q) q.manualEdited = false;
+        }
+      }
 
       // Drag Pin di Modal Verifikasi
       const vCanvas = $('pgVerifyCanvas');
@@ -3172,6 +3252,7 @@
         qd.forEach((p, i) => { const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < bestD) { bestD = d; best = i; } });
         if (best >= 0) {
           state.vDragPinIdx = best;
+          clearBlockManualEdits(state.pgVerifyItem.sheet, state.vActiveBlock);
           vCanvas.setPointerCapture(e.pointerId);
           drawLoupe($('pgVerifyLoupe'), vCanvas.parentElement, e.clientX, e.clientY, pt.x, pt.y, state.pgVerifyItem.sheet.workCanvas);
         }
@@ -3512,11 +3593,57 @@ Catatan PENTING:
       $('btnInspRotCW').addEventListener('click', () => rotateInsp(90));
       $('btnInspAutoRelock').addEventListener('click', () => rotateInsp(0));
 
+      document.querySelectorAll('.insp-sens-btn').forEach(b => b.addEventListener('click', () => {
+        state.sensKey = b.dataset.sens;
+        document.querySelectorAll('.sens-preset').forEach(x => x.classList.toggle('btn-primary', x.dataset.sens === state.sensKey));
+        const s = getActiveInspSheet();
+        if (s) {
+          scoreSheetFromQuads(s);
+          if (state.inspTarget === 'key') applyScannedKey(s, true);
+          else { evaluateAllPg(); saveLocalState(); renderCombinedResults(); }
+        }
+        renderInspector();
+        showToast(`Sensitivitas: ${SENS_PRESETS[state.sensKey].label}.`, 'info');
+      }));
+
+      $('btnInspAiRead').addEventListener('click', async () => {
+        const s = getActiveInspSheet();
+        if (!s?.workCanvas) return showToast('Unggah atau pindai foto terlebih dahulu.', 'warning');
+        if (!state.aiApiKey) return showToast('Atur API Key Gemini di ⚙️ Pengaturan AI.', 'warning');
+        const btn = $('btnInspAiRead');
+        btn.disabled = true; btn.textContent = '⏳ Membaca AI...';
+        try {
+          const base64 = s.workCanvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+          const prompt = `Baca seluruh jawaban bulatan yang dihitamkan pada lembar LJK pilihan ganda ini untuk nomor 1 sampai ${state.numQuestions}. Kembalikan HANYA JSON valid: {"answers":{"1":"A","2":"B",...}}. Kosong = "", ganda = "DOUBLE".`;
+          const txt = await callGemini([{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }], 2048);
+          const parsed = extractJsonFromText(txt);
+          const ansMap = parsed.answers || parsed || {};
+          const letters = optLetters();
+          for (let i = 0; i < state.numQuestions; i++) {
+            const raw = String(ansMap[String(i + 1)] || '').toUpperCase().trim();
+            const clean = (letters.includes(raw) || raw === 'DOUBLE') ? raw : '';
+            if (s.scan?.questions?.[i]) {
+              s.scan.questions[i].answer = clean;
+              s.scan.questions[i].manualEdited = true;
+            }
+            if (state.inspTarget === 'key') state.keyAnswers[i] = clean === 'DOUBLE' ? '' : clean;
+          }
+          if (state.inspTarget === 'key') renderKeyStrip();
+          evaluateAllPg(); saveLocalState(); renderCombinedResults(); renderInspector();
+          showToast('✓ Bantu Baca AI selesai! Periksa Strip Verifikasi di bawah.', 'success');
+        } catch (err) {
+          showToast(`Gagal Bantu Baca AI: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = '🤖 Bantu Baca AI';
+        }
+      });
+
       const nudgeInsp = (dx, dy) => {
         const s = getActiveInspSheet();
         const qd = s?.quads?.[state.inspActiveBlock];
         if (!qd) return;
         qd.forEach(p => { p.x += dx; p.y += dy; });
+        clearBlockManualEdits(s, state.inspActiveBlock);
         scoreSheetFromQuads(s);
         if (state.inspTarget === 'key') applyScannedKey(s, true);
         else { evaluateAllPg(); saveLocalState(); renderCombinedResults(); }
@@ -3541,6 +3668,7 @@ Catatan PENTING:
         qd.forEach((p, i) => { const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < bestD) { bestD = d; best = i; } });
         if (best >= 0) {
           state.inspDragPinIdx = best;
+          clearBlockManualEdits(s, state.inspActiveBlock);
           iCanvas.setPointerCapture(e.pointerId);
           drawLoupe($('inspLoupe'), iCanvas.parentElement, e.clientX, e.clientY, pt.x, pt.y, s.workCanvas);
         }
